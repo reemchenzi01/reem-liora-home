@@ -1,0 +1,1510 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="הבית" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#0b1220" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+  <link rel="icon" type="image/png" href="./icon-192.png" />
+  <title>ראם וליאורה — הבית</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0b1220;
+      --bg-elev: #111a2e;
+      --card: #131f35;
+      --card-2: #182742;
+      --ink: #f1f5f9;
+      --muted: #94a3b8;
+      --border: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(148, 163, 184, 0.28);
+      --accent: #2dd4bf;
+      --accent-soft: rgba(45, 212, 191, 0.14);
+      --accent-border: rgba(45, 212, 191, 0.36);
+      --blue: #60a5fa;
+      --blue-soft: rgba(96, 165, 250, 0.14);
+      --amber: #fbbf24;
+      --amber-soft: rgba(251, 191, 36, 0.15);
+      --red: #f87171;
+      --red-soft: rgba(248, 113, 113, 0.15);
+      --emerald: #34d399;
+      --emerald-soft: rgba(52, 211, 153, 0.14);
+      --shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+      --nav-bg: rgba(11, 18, 32, 0.92);
+    }
+
+    html[data-theme="light"] {
+      --bg: #f4f3ef;
+      --bg-elev: #eae7df;
+      --card: #ffffff;
+      --card-2: #f8fafc;
+      --ink: #0f172a;
+      --muted: #5b6777;
+      --border: #e2ddd3;
+      --border-strong: #cbd5e1;
+      --accent: #0f766e;
+      --accent-soft: #ecfdf5;
+      --accent-border: #99f6e4;
+      --blue: #2563eb;
+      --blue-soft: #eff6ff;
+      --amber: #b45309;
+      --amber-soft: #fffbeb;
+      --red: #b91c1c;
+      --red-soft: #fef2f2;
+      --emerald: #059669;
+      --emerald-soft: #ecfdf5;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+      --nav-bg: rgba(255, 255, 255, 0.94);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      width: 100%; max-width: 100%; overflow-x: hidden;
+      font-family: 'Heebo', 'Segoe UI', Arial, sans-serif;
+      background: var(--bg); color: var(--ink);
+      direction: rtl; line-height: 1.45;
+      min-height: 100dvh;
+    }
+
+    body {
+      padding-bottom: calc(78px + env(safe-area-inset-bottom));
+    }
+
+    .app-shell {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: max(12px, env(safe-area-inset-top)) 14px 16px;
+    }
+
+    /* Top Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-badge {
+      width: 38px; height: 38px;
+      border-radius: 12px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      display: grid; place-items: center;
+      font-size: 19px;
+      flex-shrink: 0;
+    }
+    .brand h1 {
+      font-size: 18px; font-weight: 800; line-height: 1.15;
+    }
+    .brand-sub {
+      font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 6px;
+    }
+    .dot {
+      width: 7px; height: 7px; border-radius: 50%; background: var(--emerald); display: inline-block;
+    }
+    .dot.offline { background: var(--red); }
+    .dot.demo { background: var(--amber); }
+
+    .top-actions { display: flex; gap: 6px; align-items: center; }
+    .icon-btn {
+      width: 38px; height: 38px; border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--card); color: var(--ink);
+      display: grid; place-items: center;
+      font-size: 16px; cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.15s ease;
+    }
+    .icon-btn:active { transform: scale(0.95); }
+    .icon-btn:hover { border-color: var(--border-strong); }
+
+    /* Sticky Gemini Command Bar */
+    .cmd-wrap {
+      position: sticky;
+      top: max(8px, env(safe-area-inset-top));
+      z-index: 30;
+      margin-bottom: 12px;
+    }
+    .cmd-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--card);
+      border: 1.5px solid var(--border-strong);
+      border-radius: 18px;
+      padding: 6px 8px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(12px);
+    }
+    .cmd-bar:focus-within {
+      border-color: var(--accent);
+    }
+    .cmd-input {
+      flex: 1;
+      min-width: 0;
+      border: none;
+      outline: none;
+      background: transparent;
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 14.5px;
+      padding: 8px 6px;
+    }
+    .cmd-input::placeholder { color: var(--muted); }
+
+    .mic-btn, .send-btn {
+      height: 40px;
+      border-radius: 13px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--ink);
+      font-family: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+    .mic-btn { width: 42px; font-size: 17px; }
+    .mic-btn.recording {
+      background: var(--red-soft);
+      border-color: var(--red);
+      color: var(--red);
+      animation: pulse 1.1s infinite;
+    }
+    .send-btn {
+      padding: 0 14px;
+      font-size: 13.5px;
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent);
+    }
+    .mic-btn:active, .send-btn:active { transform: scale(0.95); }
+
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(248, 113, 113, 0.45); }
+      50% { box-shadow: 0 0 0 8px rgba(248, 113, 113, 0); }
+    }
+
+    .cmd-reply {
+      margin-top: 8px;
+      background: var(--card);
+      border: 1px solid var(--accent-border);
+      border-radius: 14px;
+      padding: 10px 12px;
+      font-size: 13.5px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .cmd-reply.show { display: flex; }
+    .cmd-reply.error { border-color: var(--red); background: var(--red-soft); color: var(--ink); }
+    .cmd-reply button {
+      border: none; background: transparent; color: var(--muted); cursor: pointer; font-size: 16px;
+    }
+
+    /* Quick Scene Pills */
+    .scenes-row {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 12px;
+      scrollbar-width: none;
+    }
+    .scenes-row::-webkit-scrollbar { display: none; }
+    .scene-chip {
+      flex-shrink: 0;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px;
+      white-space: nowrap;
+    }
+    .scene-chip:active { transform: scale(0.96); background: var(--accent-soft); border-color: var(--accent-border); }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    @media (min-width: 680px) {
+      .kpi-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+    .kpi-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 11px 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .kpi-label { font-size: 11.5px; color: var(--muted); font-weight: 500; }
+    .kpi-val { font-size: 14.5px; font-weight: 800; margin-top: 2px; }
+    .kpi-ico {
+      width: 34px; height: 34px; border-radius: 10px;
+      display: grid; place-items: center;
+      background: var(--card-2); font-size: 16px; flex-shrink: 0;
+    }
+
+    /* Demo / Offline Banner */
+    .banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-radius: 14px;
+      padding: 10px 13px;
+      margin-bottom: 12px;
+      font-size: 13px;
+      border: 1px solid var(--amber);
+      background: var(--amber-soft);
+      color: var(--ink);
+    }
+    .banner.show { display: flex; }
+    .banner.offline { border-color: var(--red); background: var(--red-soft); }
+
+    /* Main Responsive Grid */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    @media (min-width: 780px) {
+      .cards-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .span-2 { grid-column: span 2; }
+    }
+    @media (min-width: 1120px) {
+      .cards-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .span-2 { grid-column: span 2; }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .card-title-wrap {
+      display: flex; align-items: center; gap: 9px;
+    }
+    .card-ico {
+      width: 34px; height: 34px; border-radius: 11px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      display: grid; place-items: center;
+      font-size: 16px;
+    }
+    .card-title { font-size: 15.5px; font-weight: 800; }
+    .card-sub { font-size: 12px; color: var(--muted); }
+
+    .pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 10px; border-radius: 999px;
+      font-size: 11.5px; font-weight: 700;
+      border: 1px solid var(--border);
+      background: var(--card-2); color: var(--muted);
+      white-space: nowrap;
+    }
+    .pill.on { background: var(--emerald-soft); border-color: rgba(52, 211, 153, 0.4); color: var(--emerald); }
+    .pill.warn { background: var(--amber-soft); border-color: rgba(251, 191, 36, 0.45); color: var(--amber); }
+    .pill.danger { background: var(--red-soft); border-color: rgba(248, 113, 113, 0.45); color: var(--red); }
+
+    /* AC Controls */
+    .ac-temp-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 10px 14px;
+    }
+    .ac-temp-val {
+      font-size: 32px; font-weight: 800;
+      direction: ltr; unicode-bidi: embed;
+      letter-spacing: -0.02em;
+    }
+    .step-btn {
+      width: 44px; height: 44px; border-radius: 13px;
+      border: 1px solid var(--border-strong);
+      background: var(--card); color: var(--ink);
+      font-size: 22px; font-weight: 700;
+      cursor: pointer; display: grid; place-items: center;
+    }
+    .step-btn:active { transform: scale(0.94); }
+
+    .chip-group {
+      display: flex; flex-wrap: wrap; gap: 6px;
+    }
+    .ctrl-chip {
+      flex: 1 1 auto;
+      min-width: 58px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 12.5px; font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+    }
+    .ctrl-chip.active {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent);
+    }
+    .ctrl-chip.danger-btn {
+      background: var(--red-soft);
+      border-color: rgba(248, 113, 113, 0.35);
+      color: var(--red);
+    }
+    .ctrl-chip:active { transform: scale(0.96); }
+
+    /* Switch Tiles */
+    .room-label {
+      font-size: 12px; font-weight: 700; color: var(--muted);
+      margin: 4px 0 6px;
+    }
+    .switches-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    @media (min-width: 780px) {
+      .switches-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    .switch-tile {
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      border-radius: 15px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      cursor: pointer;
+      text-align: right;
+      color: var(--ink);
+      font-family: inherit;
+      transition: border-color 0.15s ease, background 0.15s ease, transform 0.1s ease;
+    }
+    .switch-tile.is-on {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+    }
+    .switch-tile:active { transform: scale(0.97); }
+    .sw-top { display: flex; justify-content: space-between; align-items: center; }
+    .sw-name { font-size: 13.5px; font-weight: 700; line-height: 1.25; }
+    .sw-meta { font-size: 11.5px; color: var(--muted); }
+
+    /* Consumables Bars */
+    .cons-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .cons-item {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 10px;
+    }
+    .cons-top { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--muted); margin-bottom: 5px; }
+    .bar-bg { height: 6px; border-radius: 999px; background: rgba(148, 163, 184, 0.2); overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; background: var(--accent); }
+    .bar-fill.low { background: var(--amber); }
+
+    /* Camera Watch Items */
+    .watch-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      background: var(--card-2); border: 1px solid var(--border);
+      border-radius: 13px; padding: 9px 12px; font-size: 13px;
+    }
+    .watch-item button {
+      border: 1px solid rgba(248, 113, 113, 0.35);
+      background: var(--red-soft); color: var(--red);
+      border-radius: 9px; padding: 4px 10px;
+      font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+
+    /* Power toggle button */
+    .power-btn {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--card-2);
+      color: var(--muted);
+      font-family: inherit; font-size: 12px; font-weight: 800;
+      cursor: pointer;
+    }
+    .power-btn.is-on {
+      background: var(--emerald-soft);
+      border-color: rgba(52, 211, 153, 0.5);
+      color: var(--emerald);
+    }
+
+    /* Maaser Tab */
+    .maaser-frame-wrap {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      overflow: hidden;
+      min-height: 76dvh;
+      display: flex;
+      flex-direction: column;
+    }
+    .maaser-toolbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      background: var(--card-2);
+      font-size: 13px;
+    }
+    .maaser-toolbar a, .maaser-toolbar button {
+      color: var(--accent);
+      background: transparent;
+      border: 1px solid var(--accent-border);
+      border-radius: 10px;
+      padding: 5px 10px;
+      font-family: inherit; font-size: 12px; font-weight: 700;
+      text-decoration: none; cursor: pointer;
+    }
+    .maaser-iframe {
+      width: 100%;
+      flex: 1;
+      min-height: 72dvh;
+      border: none;
+      background: #f4f3ef;
+    }
+
+    .tab-view { display: none; }
+    .tab-view.active { display: block; }
+
+    /* Bottom Navigation (Mobile) */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      background: var(--nav-bg);
+      backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      padding: 8px 16px max(10px, env(safe-area-inset-bottom));
+      z-index: 40;
+    }
+    .nav-btn {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      border-radius: 14px;
+      padding: 8px 10px;
+      font-family: inherit;
+      font-size: 13px; font-weight: 700;
+      display: flex; align-items: center; justify-content: center; gap: 7px;
+      cursor: pointer;
+    }
+    .nav-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent);
+    }
+
+    /* Desktop / Wall Tablet Side Rail Adaptation */
+    @media (min-width: 960px) {
+      body { padding-bottom: 18px; padding-right: 196px; }
+      .bottom-nav {
+        top: 0; right: 0; left: auto; bottom: 0;
+        width: 182px;
+        grid-template-columns: 1fr;
+        align-content: start;
+        border-top: none;
+        border-left: 1px solid var(--border);
+        padding: 20px 12px;
+        gap: 8px;
+      }
+      .nav-btn { justify-content: flex-start; padding: 12px 14px; font-size: 14px; }
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed; inset: 0;
+      background: rgba(2, 6, 23, 0.72);
+      backdrop-filter: blur(6px);
+      display: none;
+      place-items: center;
+      padding: 16px;
+      z-index: 100;
+    }
+    .modal-backdrop.open { display: grid; }
+    .modal-card {
+      width: 100%; max-width: 420px;
+      background: var(--card);
+      border: 1px solid var(--border-strong);
+      border-radius: 22px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+      display: flex; flex-direction: column; gap: 13px;
+    }
+    .modal-card h2 { font-size: 18px; font-weight: 800; }
+    .field label { display: block; font-size: 12.5px; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
+    .field input, .field select {
+      width: 100%; height: 42px;
+      border-radius: 12px;
+      border: 1px solid var(--border-strong);
+      background: var(--card-2); color: var(--ink);
+      padding: 0 12px; font-family: inherit; font-size: 14px;
+      outline: none;
+    }
+    .field input:focus { border-color: var(--accent); }
+    .primary-btn {
+      width: 100%; height: 44px;
+      border-radius: 13px;
+      border: 1px solid var(--accent-border);
+      background: var(--accent);
+      color: #042f2e;
+      font-family: inherit; font-size: 14.5px; font-weight: 800;
+      cursor: pointer;
+    }
+    html[data-theme="light"] .primary-btn { color: #ffffff; }
+    .ghost-btn {
+      width: 100%; height: 40px;
+      border-radius: 13px;
+      border: 1px solid var(--border);
+      background: transparent; color: var(--muted);
+      font-family: inherit; font-size: 13.5px; font-weight: 700;
+      cursor: pointer;
+    }
+    .pin-dots {
+      display: flex; justify-content: center; gap: 12px; padding: 6px 0;
+    }
+    .pin-dot {
+      width: 14px; height: 14px; border-radius: 50%;
+      border: 2px solid var(--border-strong);
+    }
+    .pin-dot.filled { background: var(--accent); border-color: var(--accent); }
+    .numpad {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+      direction: ltr;
+    }
+    .numpad button {
+      height: 52px; border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--card-2); color: var(--ink);
+      font-size: 20px; font-weight: 700; cursor: pointer;
+    }
+    .numpad button:active { background: var(--accent-soft); }
+
+    .toast {
+      position: fixed;
+      bottom: 84px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--card);
+      border: 1px solid var(--accent-border);
+      color: var(--ink);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px; font-weight: 700;
+      box-shadow: var(--shadow);
+      display: none;
+      z-index: 90;
+      max-width: 92vw;
+      text-align: center;
+    }
+    .toast.show { display: block; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-badge">🏠</div>
+        <div>
+          <h1>ראם וליאורה</h1>
+          <div class="brand-sub">
+            <span class="dot" id="connDot"></span>
+            <span id="connText">טוען מצב בית...</span>
+          </div>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button class="icon-btn" id="refreshBtn" title="רענן מצב">↻</button>
+        <button class="icon-btn" id="themeBtn" title="מצב בהיר / כהה">☀</button>
+        <button class="icon-btn" id="settingsBtn" title="הגדרות וחיבור">⚙</button>
+      </div>
+    </header>
+
+    <!-- HOME TAB -->
+    <section id="tabHome" class="tab-view active">
+      <div class="banner" id="modeBanner"></div>
+
+      <div class="cmd-wrap">
+        <form class="cmd-bar" id="cmdForm">
+          <button type="button" class="mic-btn" id="micBtn" title="פקודה קולית לג'מיני">🎤</button>
+          <input
+            type="text"
+            class="cmd-input"
+            id="cmdInput"
+            placeholder="כבה סלון, מזגן 23, שואב למטבח..."
+            autocomplete="off"
+          />
+          <button type="submit" class="send-btn" id="sendCmdBtn">שלח</button>
+        </form>
+        <div class="cmd-reply" id="cmdReply">
+          <span id="cmdReplyText"></span>
+          <button type="button" id="cmdReplyClose" aria-label="סגור">✕</button>
+        </div>
+      </div>
+
+      <div class="scenes-row">
+        <button class="scene-chip" data-scene="לילה טוב — כבה הכל">🌙 לילה טוב</button>
+        <button class="scene-chip" data-scene="שלח שואב לסלון ולמטבח">🧹 סלון ומטבח</button>
+        <button class="scene-chip" data-scene="הדלק מזגן סלון על 23">❄ מזגן 23°</button>
+        <button class="scene-chip" data-action="alarm-home">🛡 אזעקה בית</button>
+        <button class="scene-chip" data-action="alarm-arm">🔒 אזעקה יציאה</button>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div>
+            <div class="kpi-label">טויה דחיפה</div>
+            <div class="kpi-val" id="kpiPush">—</div>
+          </div>
+          <div class="kpi-ico">⚡</div>
+        </div>
+        <div class="kpi-card">
+          <div>
+            <div class="kpi-label">מזגן סלון</div>
+            <div class="kpi-val" id="kpiAc">—</div>
+          </div>
+          <div class="kpi-ico">❄</div>
+        </div>
+        <div class="kpi-card">
+          <div>
+            <div class="kpi-label">שואב שיאומי</div>
+            <div class="kpi-val" id="kpiVac">—</div>
+          </div>
+          <div class="kpi-ico">🤖</div>
+        </div>
+        <div class="kpi-card">
+          <div>
+            <div class="kpi-label">אזעקה</div>
+            <div class="kpi-val" id="kpiAlarm">—</div>
+          </div>
+          <div class="kpi-ico">🛡</div>
+        </div>
+      </div>
+
+      <div class="cards-grid">
+        <!-- Electra AC -->
+        <article class="card" id="cardElectra">
+          <div class="card-head">
+            <div class="card-title-wrap">
+              <div class="card-ico">❄</div>
+              <div>
+                <div class="card-title" id="electraName">מזגן אלקטרה</div>
+                <div class="card-sub" id="electraMeta">סלון</div>
+              </div>
+            </div>
+            <button class="power-btn" id="electraPowerBtn">כבוי</button>
+          </div>
+
+          <div class="ac-temp-row">
+            <button class="step-btn" id="acTempMinus" aria-label="הורד טמפרטורה">−</button>
+            <div class="ac-temp-val" id="acTempVal">23°</div>
+            <button class="step-btn" id="acTempPlus" aria-label="העלה טמפרטורה">+</button>
+          </div>
+
+          <div class="chip-group" id="acModeGroup">
+            <button class="ctrl-chip" data-mode="COOL">קירור</button>
+            <button class="ctrl-chip" data-mode="HEAT">חימום</button>
+            <button class="ctrl-chip" data-mode="FAN">אוורור</button>
+            <button class="ctrl-chip" data-mode="DRY">ייבוש</button>
+            <button class="ctrl-chip" data-mode="AUTO">אוטו</button>
+          </div>
+
+          <div class="chip-group" id="acExtrasGroup">
+            <button class="ctrl-chip" data-extra="shabat">שבת</button>
+            <button class="ctrl-chip" data-extra="sleep">שינה</button>
+            <button class="ctrl-chip" data-extra="turbo">טורבו</button>
+            <button class="ctrl-chip" data-extra="vswing">תריס</button>
+          </div>
+        </article>
+
+        <!-- Xiaomi Vacuum -->
+        <article class="card" id="cardVacuum">
+          <div class="card-head">
+            <div class="card-title-wrap">
+              <div class="card-ico">🤖</div>
+              <div>
+                <div class="card-title">שואב שיאומי X20+</div>
+                <div class="card-sub" id="vacStatusText">ממתין...</div>
+              </div>
+            </div>
+            <span class="pill on" id="vacBatteryPill">—%</span>
+          </div>
+
+          <div>
+            <div class="room-label">בחר חדרים לניקוי ממוקד (או השאר ריק לכל הבית):</div>
+            <div class="chip-group" id="vacRoomsGroup"></div>
+          </div>
+
+          <div class="chip-group">
+            <button class="ctrl-chip active" id="vacCleanBtn">נקה עכשיו</button>
+            <button class="ctrl-chip" data-vac="stop">השהה</button>
+            <button class="ctrl-chip" data-vac="dock">לעגינה</button>
+          </div>
+          <div class="chip-group">
+            <button class="ctrl-chip" data-vac="empty_dust">ריקון אבק</button>
+            <button class="ctrl-chip" data-vac="wash_mop">שטיפת מטליות</button>
+            <button class="ctrl-chip" data-vac="start_dry">ייבוש</button>
+          </div>
+
+          <div class="cons-grid" id="vacConsumables"></div>
+        </article>
+
+        <!-- Alarm & Safety -->
+        <article class="card" id="cardAlarm">
+          <div class="card-head">
+            <div class="card-title-wrap">
+              <div class="card-ico">🛡</div>
+              <div>
+                <div class="card-title">אזעקה ובטיחות</div>
+                <div class="card-sub">נטרול מוגן בקוד אישי בלבד</div>
+              </div>
+            </div>
+            <span class="pill" id="alarmStatePill">לא ידוע</span>
+          </div>
+
+          <div class="chip-group">
+            <button class="ctrl-chip" id="alarmHomeBtn">דריכה בית</button>
+            <button class="ctrl-chip" id="alarmArmBtn">דריכה יציאה</button>
+            <button class="ctrl-chip danger-btn" id="alarmDisarmBtn">נטרול בקוד</button>
+          </div>
+
+          <div class="card-sub">חלונות מעקב מצלמה (טקסט בלבד):</div>
+          <div id="watchList" style="display:flex;flex-direction:column;gap:6px;"></div>
+          <div class="chip-group">
+            <button class="ctrl-chip" id="addWatch2hBtn">+ מעקב לשעתיים עכשיו</button>
+          </div>
+        </article>
+
+        <!-- Lights & Switches by Room -->
+        <article class="card span-2" id="cardSwitches">
+          <div class="card-head">
+            <div class="card-title-wrap">
+              <div class="card-ico">💡</div>
+              <div>
+                <div class="card-title">תאורה ושקעים</div>
+                <div class="card-sub">מצב חי מהדחיפה של טויה (אפס שריפת מכסה)</div>
+              </div>
+            </div>
+            <span class="pill" id="switchesCountPill">0 מכשירים</span>
+          </div>
+          <div id="switchesContainer"></div>
+        </article>
+
+        <!-- IR Remotes -->
+        <article class="card" id="cardIr">
+          <div class="card-head">
+            <div class="card-title-wrap">
+              <div class="card-ico">📡</div>
+              <div>
+                <div class="card-title">מזגני שלט (אינפרה־אדום)</div>
+                <div class="card-sub">הדלקה וכיבוי מהירים</div>
+              </div>
+            </div>
+          </div>
+          <div id="irList" style="display:flex;flex-direction:column;gap:8px;"></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- MAASER TAB -->
+    <section id="tabMaaser" class="tab-view">
+      <div class="maaser-frame-wrap">
+        <div class="maaser-toolbar">
+          <span style="font-weight:700;">מעשר כספים (שרת נפרד ועצמאי)</span>
+          <div style="display:flex;gap:6px;">
+            <button type="button" id="maaserReloadBtn">רענן</button>
+            <a id="maaserExternalLink" href="https://reemchenzi01.github.io/maaser-app/" target="_blank" rel="noopener">פתח בנפרד</a>
+          </div>
+        </div>
+        <iframe
+          id="maaserIframe"
+          class="maaser-iframe"
+          title="אפליקציית מעשר כספים"
+          src="about:blank"
+          loading="lazy"
+        ></iframe>
+      </div>
+    </section>
+  </div>
+
+  <!-- Navigation Bar (Bottom on Mobile, Side Rail on Wide Screens) -->
+  <nav class="bottom-nav" aria-label="ניווט ראשי">
+    <button class="nav-btn active" data-tab="home">🏠 <span>בית חכם</span></button>
+    <button class="nav-btn" data-tab="maaser">💚 <span>מעשרות</span></button>
+  </nav>
+
+  <!-- Login Modal -->
+  <div class="modal-backdrop" id="loginModal">
+    <div class="modal-card">
+      <h2>כניסה מאובטחת לבית</h2>
+      <p class="card-sub" id="loginSubtitle">הקוד מאומת בשרת ונשמר כאסימון חתום במכשיר ל־30 יום.</p>
+      <div class="field">
+        <label for="loginUser">משתמש</label>
+        <select id="loginUser">
+          <option value="reem">ראם</option>
+          <option value="liora">ליאורה</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="loginApiUrl">כתובת שרת הבית החכם</label>
+        <input type="url" id="loginApiUrl" placeholder="השאר ריק לחיבור מקומי או הזן כתובת מרוחקת" />
+      </div>
+      <div class="field">
+        <label for="loginPasscode">קוד כניסה</label>
+        <input type="password" id="loginPasscode" inputmode="numeric" placeholder="הזן קוד כניסה" />
+      </div>
+      <div id="loginError" style="color:var(--red);font-size:13px;display:none;"></div>
+      <button class="primary-btn" id="loginSubmitBtn">התחבר</button>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal-card">
+      <h2>הגדרות וחיבורים</h2>
+      <div class="field">
+        <label for="setApiUrl">כתובת שרת הבית החכם</label>
+        <input type="url" id="setApiUrl" placeholder="למשל כתובת ה־HTTPS המאובטחת שלך" />
+      </div>
+      <div class="field">
+        <label for="setMaaserUrl">קישור אישי למעשרות (נשמר במכשיר בלבד)</label>
+        <input type="url" id="setMaaserUrl" placeholder="https://reemchenzi01.github.io/maaser-app/?key=..." />
+      </div>
+      <button class="primary-btn" id="settingsSaveBtn">שמור הגדרות</button>
+      <button class="ghost-btn" id="logoutBtn">נעל והתנתק מהבית החכם</button>
+      <button class="ghost-btn" id="settingsCloseBtn">סגור</button>
+    </div>
+  </div>
+
+  <!-- Alarm PIN Modal (never persisted!) -->
+  <div class="modal-backdrop" id="pinModal">
+    <div class="modal-card">
+      <h2>קוד אישי לנטרול אזעקה</h2>
+      <p class="card-sub" id="pinSubtitle">הקוד נשלח ישירות לשרת לאימות חד־פעמי ואינו נשמר במכשיר.</p>
+      <div class="pin-dots" id="pinDots">
+        <span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span>
+      </div>
+      <div class="numpad" id="pinNumpad">
+        <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button>
+        <button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button>
+        <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
+        <button data-k="clear">C</button><button data-k="0">0</button><button data-k="ok">✓</button>
+      </div>
+      <button class="ghost-btn" id="pinCancelBtn">ביטול</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const LS_TOKEN = "rl_home_token";
+    const LS_API = "rl_home_api_base";
+    const LS_MAASER = "rl_maaser_url";
+    const LS_THEME = "rl_theme";
+    const DEFAULT_MAASER = "https://reemchenzi01.github.io/maaser-app/";
+    const DEFAULT_REMOTE_API = "https://doorstop-clubbing-granny.ngrok-free.dev";
+
+    const MODE_HEB = { COOL: "קירור", HEAT: "חימום", FAN: "אוורור", DRY: "ייבוש", AUTO: "אוטו" };
+    const ALARM_HEB = { armed: "דרוכה יציאה", home: "דרוכה בית", disarmed: "מנוטרלת" };
+
+    let appState = null;
+    let selectedVacRooms = new Set();
+    let pinBuffer = "";
+    let mediaRecorder = null;
+    let audioChunks = [];
+    let isRecording = false;
+    let toastTimer = null;
+
+    const $ = (id) => document.getElementById(id);
+
+    function isLocalDevHost() {
+      return window.location.hostname === "127.0.0.1" || window.location.hostname === "localhost";
+    }
+
+    function getApiBase() {
+      const saved = (localStorage.getItem(LS_API) || "").trim().replace(/\/+$/, "");
+      if (saved) return saved;
+      if (window.location.hostname.endsWith("github.io")) return DEFAULT_REMOTE_API;
+      return window.location.origin;
+    }
+
+    function getMaaserUrl() {
+      return (localStorage.getItem(LS_MAASER) || "").trim() || DEFAULT_MAASER;
+    }
+
+    function showToast(msg) {
+      const el = $("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 3200);
+    }
+
+    function setReply(text, isError = false) {
+      const box = $("cmdReply");
+      $("cmdReplyText").textContent = text;
+      box.classList.toggle("error", isError);
+      box.classList.add("show");
+    }
+
+    async function apiFetch(path, options = {}) {
+      const token = localStorage.getItem(LS_TOKEN) || "";
+      const headers = {
+        "Content-Type": "application/json",
+        "ngrok-skip-browser-warning": "true",
+        ...(options.headers || {}),
+      };
+      if (token) headers["Authorization"] = "Bearer " + token;
+      const res = await fetch(getApiBase() + path, { ...options, headers });
+      if (res.status === 401 && !path.includes("/auth/login")) {
+        openLoginModal();
+        throw new Error("נדרשת התחברות מחדש.");
+      }
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.detail || data.message || "שגיאת תקשורת מול השרת.");
+      return data;
+    }
+
+    function setConnectionStatus(kind, text) {
+      const dot = $("connDot");
+      dot.className = "dot" + (kind === "offline" ? " offline" : kind === "demo" ? " demo" : "");
+      $("connText").textContent = text;
+    }
+
+    function renderState(snap) {
+      if (!snap) return;
+      appState = snap;
+      const sum = snap.summary || {};
+      const isDemo = !!sum.demo_mode;
+      setConnectionStatus(isDemo ? "demo" : "online", isDemo ? "מצב הדגמה מקומי" : "מחובר לבית");
+
+      const banner = $("modeBanner");
+      if (isDemo) {
+        banner.className = "banner show";
+        banner.textContent = "מצב הדגמה מקומי — הפקודות כאן לא משפיעות על הבית האמיתי עד החיבור לשרת.";
+      } else if (sum.tuya_quota_suspended) {
+        banner.className = "banner show";
+        banner.textContent = "מכסת הקריאות החודשית של טויה מושהית כרגע — המצבים מגיעים מהדחיפה והזיכרון החי.";
+      } else {
+        banner.className = "banner";
+      }
+
+      // KPI Strip
+      $("kpiPush").textContent = sum.tuya_push_connected ? "מחובר" : "מנותק";
+      const ac0 = (snap.electra_acs || [])[0];
+      $("kpiAc").textContent = ac0
+        ? (ac0.oper.TURN_ON_OFF === "ON" ? `${ac0.oper.SPT || "—"}° ${MODE_HEB[ac0.oper.AC_MODE] || ""}` : "כבוי")
+        : "—";
+      const vac = snap.xiaomi_vacuum;
+      $("kpiVac").textContent = vac ? `${vac.battery ?? "—"}%` : "—";
+      const alarmKey = sum.alarm_state || "";
+      $("kpiAlarm").textContent = ALARM_HEB[alarmKey] || (sum.alarm_pin_configured ? "מוגן בקוד" : "—");
+
+      // Electra AC Card
+      if (ac0) {
+        const op = ac0.oper || {};
+        const isOn = op.TURN_ON_OFF === "ON";
+        $("electraName").textContent = ac0.name || "מזגן אלקטרה";
+        $("electraMeta").textContent = `${isOn ? "פעיל" : "כבוי"} · ${MODE_HEB[op.AC_MODE] || op.AC_MODE || "—"} · מאוורר ${op.FANSPD || "AUTO"}`;
+        $("acTempVal").textContent = `${op.SPT || 23}°`;
+        const pBtn = $("electraPowerBtn");
+        pBtn.textContent = isOn ? "דלוק" : "כבוי";
+        pBtn.classList.toggle("is-on", isOn);
+        document.querySelectorAll("#acModeGroup .ctrl-chip").forEach((b) => {
+          b.classList.toggle("active", b.dataset.mode === op.AC_MODE && isOn);
+        });
+        document.querySelectorAll("#acExtrasGroup .ctrl-chip").forEach((b) => {
+          const key = b.dataset.extra.toUpperCase();
+          b.classList.toggle("active", op[key] === "ON");
+        });
+      }
+
+      // Xiaomi Vacuum Card
+      if (vac) {
+        $("vacStatusText").textContent = vac.status_label || "—";
+        $("vacBatteryPill").textContent = `${vac.battery ?? "—"}%`;
+        const roomsEl = $("vacRoomsGroup");
+        roomsEl.innerHTML = "";
+        (snap.xiaomi_rooms || []).forEach((rm) => {
+          const b = document.createElement("button");
+          b.className = "ctrl-chip" + (selectedVacRooms.has(rm.name) ? " active" : "");
+          b.textContent = rm.name;
+          b.onclick = () => {
+            if (selectedVacRooms.has(rm.name)) selectedVacRooms.delete(rm.name);
+            else selectedVacRooms.add(rm.name);
+            b.classList.toggle("active");
+          };
+          roomsEl.appendChild(b);
+        });
+        const cons = vac.consumables || {};
+        const consItems = [
+          ["מברשת ראשית", cons.main_brush_pct],
+          ["מברשת צד", cons.side_brush_pct],
+          ["פילטר", cons.filter_pct],
+          ["מטליות", cons.mop_pct],
+        ];
+        $("vacConsumables").innerHTML = consItems.map(([lbl, pct]) => {
+          const val = Number.isFinite(Number(pct)) ? Number(pct) : 0;
+          return `<div class="cons-item"><div class="cons-top"><span>${lbl}</span><span>${val}%</span></div><div class="bar-bg"><div class="bar-fill ${val < 25 ? "low" : ""}" style="width:${Math.max(4, Math.min(100, val))}%"></div></div></div>`;
+        }).join("");
+      }
+
+      // Alarm Card
+      const ap = $("alarmStatePill");
+      ap.textContent = ALARM_HEB[alarmKey] || "פעיל";
+      ap.className = "pill " + (alarmKey === "armed" ? "danger" : alarmKey === "home" ? "warn" : "on");
+
+      // Camera Watch
+      const wl = $("watchList");
+      const wins = snap.camera_windows || [];
+      if (!wins.length) {
+        wl.innerHTML = `<div class="card-sub">אין חלונות מעקב פעילים כרגע.</div>`;
+      } else {
+        wl.innerHTML = wins.map((w) => {
+          const recs = (w.recipients || []).map((r) => r.name || "").filter(Boolean).join(", ");
+          return `<div class="watch-item"><div><strong>${w.start_hhmm}–${w.end_hhmm}</strong> · ${w.recurring ? "קבוע" : "חד־פעמי"} ${recs ? `(${recs})` : ""}</div><button data-cancel-watch="${w.id}">בטל</button></div>`;
+        }).join("");
+        wl.querySelectorAll("button[data-cancel-watch]").forEach((btn) => {
+          btn.onclick = async () => {
+            try {
+              const res = await apiFetch("/api/home/camera-watch", {
+                method: "POST",
+                body: JSON.stringify({ watch_action: "cancel", watch_id: btn.dataset.cancelWatch }),
+              });
+              renderState(res.state);
+              showToast(res.message);
+            } catch (e) { showToast(e.message); }
+          };
+        });
+      }
+
+      // Switches Grouped by Room (skip alarm hub)
+      const devs = (snap.tuya_devices || []).filter((d) => d.category !== "mal" && d.category !== "bjq");
+      $("switchesCountPill").textContent = `${devs.length} מכשירים`;
+      const byRoom = {};
+      devs.forEach((d) => {
+        const rm = d.room || "כללי";
+        (byRoom[rm] = byRoom[rm] || []).push(d);
+      });
+      const sc = $("switchesContainer");
+      sc.innerHTML = "";
+      Object.entries(byRoom).forEach(([room, items]) => {
+        const lbl = document.createElement("div");
+        lbl.className = "room-label";
+        lbl.textContent = room;
+        sc.appendChild(lbl);
+        const grid = document.createElement("div");
+        grid.className = "switches-grid";
+        items.forEach((d) => {
+          const tile = document.createElement("button");
+          tile.className = "switch-tile" + (d.is_on ? " is-on" : "");
+          const ico = d.category === "cz" ? "🔌" : "💡";
+          const meta = d.power_w ? `${d.power_w} ואט` : (d.is_on ? "דלוק" : "כבוי");
+          tile.innerHTML = `<div class="sw-top"><span>${ico}</span><span class="pill ${d.is_on ? "on" : ""}">${d.is_on ? "פעיל" : "כבוי"}</span></div><div class="sw-name">${d.name}</div><div class="sw-meta">${meta}</div>`;
+          tile.onclick = async () => {
+            const targetState = d.is_on ? "off" : "on";
+            d.is_on = !d.is_on;
+            tile.classList.toggle("is-on", d.is_on);
+            try {
+              const res = await apiFetch("/api/home/switch", {
+                method: "POST",
+                body: JSON.stringify({ device_name: d.name, state: targetState }),
+              });
+              renderState(res.state);
+              showToast(res.message);
+            } catch (e) { showToast(e.message); loadState(); }
+          };
+          grid.appendChild(tile);
+        });
+        sc.appendChild(grid);
+      });
+
+      // IR Remotes
+      const irEl = $("irList");
+      const rems = snap.ir_remotes || [];
+      if (!rems.length) {
+        irEl.innerHTML = `<div class="card-sub">לא נטענו שלטי אינפרה־אדום מהמטמון.</div>`;
+      } else {
+        irEl.innerHTML = "";
+        rems.forEach((r) => {
+          const row = document.createElement("div");
+          row.className = "watch-item";
+          row.innerHTML = `<strong>${r.remote_name}</strong><div style="display:flex;gap:6px;"><button data-ir="on" style="border-color:var(--accent-border);background:var(--accent-soft);color:var(--accent);">הדלק</button><button data-ir="off">כבה</button></div>`;
+          row.querySelectorAll("button").forEach((b) => {
+            b.onclick = async () => {
+              try {
+                const res = await apiFetch("/api/home/ir-ac", {
+                  method: "POST",
+                  body: JSON.stringify({ device_name: r.remote_name, power: b.dataset.ir }),
+                });
+                showToast(res.message);
+              } catch (e) { showToast(e.message); }
+            };
+          });
+          irEl.appendChild(row);
+        });
+      }
+    }
+
+    async function loadState() {
+      try {
+        const snap = await apiFetch("/api/home/state");
+        renderState(snap);
+      } catch (e) {
+        setConnectionStatus("offline", "אין חיבור לשרת הבית");
+        const banner = $("modeBanner");
+        banner.className = "banner show offline";
+        banner.textContent = "שרת הבית החכם לא זמין כרגע — לשונית המעשרות ממשיכה לעבוד כרגיל.";
+      }
+    }
+
+    async function sendCommand(text, audioPayload = null) {
+      try {
+        $("sendCmdBtn").textContent = "...";
+        const body = audioPayload ? audioPayload : { text };
+        const res = await apiFetch("/api/home/command", {
+          method: "POST",
+          body: JSON.stringify(body),
+        });
+        if (res.state) renderState(res.state);
+        setReply(res.reply || "בוצע.", !res.ok);
+        if (res.needs_alarm_pin) openPinModal();
+      } catch (e) {
+        setReply(e.message, true);
+      } finally {
+        $("sendCmdBtn").textContent = "שלח";
+      }
+    }
+
+    async function sendElectra(patch) {
+      const ac0 = (appState?.electra_acs || [])[0];
+      try {
+        const res = await apiFetch("/api/home/electra", {
+          method: "POST",
+          body: JSON.stringify({ device_name: ac0?.name || "", ...patch }),
+        });
+        renderState(res.state);
+        showToast(res.message);
+      } catch (e) { showToast(e.message); }
+    }
+
+    async function toggleVoiceRecording() {
+      const btn = $("micBtn");
+      if (isRecording && mediaRecorder) {
+        mediaRecorder.stop();
+        return;
+      }
+      if (!navigator.mediaDevices || !window.MediaRecorder) {
+        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SR) { showToast("הדפדפן לא תומך בהקלטת קול."); return; }
+        const rec = new SR();
+        rec.lang = "he-IL";
+        rec.onresult = (ev) => {
+          const spoken = ev.results?.[0]?.[0]?.transcript || "";
+          if (spoken) { $("cmdInput").value = spoken; sendCommand(spoken); }
+        };
+        rec.start();
+        showToast("מקשיב בעברית...");
+        return;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        audioChunks = [];
+        mediaRecorder = new MediaRecorder(stream);
+        isRecording = true;
+        btn.classList.add("recording");
+        mediaRecorder.ondataavailable = (e) => { if (e.data.size > 0) audioChunks.push(e.data); };
+        mediaRecorder.onstop = async () => {
+          isRecording = false;
+          btn.classList.remove("recording");
+          stream.getTracks().forEach((t) => t.stop());
+          const blob = new Blob(audioChunks, { type: mediaRecorder.mimeType || "audio/webm" });
+          const reader = new FileReader();
+          reader.onloadend = () => {
+            const b64 = String(reader.result || "").split(",")[1] || "";
+            if (b64) sendCommand("", { audio_base64: b64, audio_mime_type: blob.type || "audio/webm" });
+          };
+          reader.readAsDataURL(blob);
+        };
+        mediaRecorder.start();
+        showToast("מקליט — לחץ שוב לסיום ושליחה לג'מיני");
+      } catch (e) {
+        showToast("לא ניתנה הרשאה למיקרופון.");
+      }
+    }
+
+    function openLoginModal() {
+      $("loginApiUrl").value = localStorage.getItem(LS_API) || "";
+      $("loginModal").classList.add("open");
+    }
+
+    function openPinModal() {
+      pinBuffer = "";
+      updatePinDots();
+      $("pinModal").classList.add("open");
+    }
+
+    function updatePinDots() {
+      document.querySelectorAll("#pinDots .pin-dot").forEach((d, i) => {
+        d.classList.toggle("filled", i < pinBuffer.length);
+      });
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll(".tab-view").forEach((v) => v.classList.remove("active"));
+      document.querySelectorAll(".nav-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
+      if (tab === "maaser") {
+        $("tabMaaser").classList.add("active");
+        const url = getMaaserUrl();
+        $("maaserExternalLink").href = url;
+        const iframe = $("maaserIframe");
+        if (iframe.src === "about:blank" || !iframe.src.startsWith("http")) iframe.src = url;
+      } else {
+        $("tabHome").classList.add("active");
+      }
+    }
+
+    // Wire events
+    document.querySelectorAll(".nav-btn").forEach((b) => b.onclick = () => switchTab(b.dataset.tab));
+    $("cmdForm").onsubmit = (e) => {
+      e.preventDefault();
+      const txt = $("cmdInput").value.trim();
+      if (!txt) return;
+      $("cmdInput").value = "";
+      sendCommand(txt);
+    };
+    $("cmdReplyClose").onclick = () => $("cmdReply").classList.remove("show");
+    $("micBtn").onclick = toggleVoiceRecording;
+
+    document.querySelectorAll(".scene-chip").forEach((c) => {
+      c.onclick = async () => {
+        if (c.dataset.scene) { sendCommand(c.dataset.scene); return; }
+        if (c.dataset.action === "alarm-home" || c.dataset.action === "alarm-arm") {
+          const st = c.dataset.action === "alarm-home" ? "home" : "arm";
+          try {
+            const res = await apiFetch("/api/home/alarm", { method: "POST", body: JSON.stringify({ state: st }) });
+            showToast(res.message); loadState();
+          } catch (e) { showToast(e.message); }
+        }
+      };
+    });
+
+    $("electraPowerBtn").onclick = () => {
+      const isOn = appState?.electra_acs?.[0]?.oper?.TURN_ON_OFF === "ON";
+      sendElectra({ power: isOn ? "off" : "on" });
+    };
+    $("acTempMinus").onclick = () => {
+      const cur = parseInt(appState?.electra_acs?.[0]?.oper?.SPT || "23", 10);
+      sendElectra({ temperature: Math.max(16, cur - 1) });
+    };
+    $("acTempPlus").onclick = () => {
+      const cur = parseInt(appState?.electra_acs?.[0]?.oper?.SPT || "23", 10);
+      sendElectra({ temperature: Math.min(30, cur + 1) });
+    };
+    document.querySelectorAll("#acModeGroup .ctrl-chip").forEach((b) => {
+      b.onclick = () => sendElectra({ mode: b.dataset.mode, power: "on" });
+    });
+    document.querySelectorAll("#acExtrasGroup .ctrl-chip").forEach((b) => {
+      b.onclick = () => {
+        const key = b.dataset.extra;
+        const curOn = appState?.electra_acs?.[0]?.oper?.[key.toUpperCase()] === "ON";
+        sendElectra({ [key]: curOn ? "off" : "on" });
+      };
+    });
+
+    $("vacCleanBtn").onclick = async () => {
+      try {
+        const res = await apiFetch("/api/home/vacuum", {
+          method: "POST",
+          body: JSON.stringify({ command: "clean", rooms: Array.from(selectedVacRooms) }),
+        });
+        renderState(res.state); showToast(res.message);
+      } catch (e) { showToast(e.message); }
+    };
+    document.querySelectorAll("button[data-vac]").forEach((b) => {
+      b.onclick = async () => {
+        try {
+          const res = await apiFetch("/api/home/vacuum", { method: "POST", body: JSON.stringify({ command: b.dataset.vac }) });
+          renderState(res.state); showToast(res.message);
+        } catch (e) { showToast(e.message); }
+      };
+    });
+
+    $("alarmHomeBtn").onclick = async () => {
+      try { const r = await apiFetch("/api/home/alarm", { method: "POST", body: JSON.stringify({ state: "home" }) }); showToast(r.message); loadState(); } catch (e) { showToast(e.message); }
+    };
+    $("alarmArmBtn").onclick = async () => {
+      try { const r = await apiFetch("/api/home/alarm", { method: "POST", body: JSON.stringify({ state: "arm" }) }); showToast(r.message); loadState(); } catch (e) { showToast(e.message); }
+    };
+    $("alarmDisarmBtn").onclick = openPinModal;
+    $("pinCancelBtn").onclick = () => { pinBuffer = ""; $("pinModal").classList.remove("open"); };
+    document.querySelectorAll("#pinNumpad button").forEach((b) => {
+      b.onclick = async () => {
+        const k = b.dataset.k;
+        if (k === "clear") { pinBuffer = ""; updatePinDots(); return; }
+        if (k === "ok") {
+          const pin = pinBuffer;
+          pinBuffer = "";
+          $("pinModal").classList.remove("open");
+          try {
+            const res = await apiFetch("/api/home/alarm", { method: "POST", body: JSON.stringify({ state: "disarm", alarm_pin: pin }) });
+            showToast(res.message); loadState();
+          } catch (e) { showToast(e.message); }
+          return;
+        }
+        if (pinBuffer.length < 8) { pinBuffer += k; updatePinDots(); }
+      };
+    });
+
+    $("addWatch2hBtn").onclick = async () => {
+      try {
+        const res = await apiFetch("/api/home/camera-watch", {
+          method: "POST",
+          body: JSON.stringify({ watch_action: "set", watch_start: "עכשיו", watch_end: "+2h", watch_recipients: ["ראם", "ליאורה"] }),
+        });
+        renderState(res.state); showToast(res.message);
+      } catch (e) { showToast(e.message); }
+    };
+
+    $("refreshBtn").onclick = async () => {
+      try {
+        const res = await apiFetch("/api/home/refresh", { method: "POST" });
+        renderState(res); showToast("המצב רוענן.");
+      } catch (e) { showToast(e.message); }
+    };
+
+    $("themeBtn").onclick = () => {
+      const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+      document.documentElement.dataset.theme = next;
+      localStorage.setItem(LS_THEME, next);
+      $("themeBtn").textContent = next === "dark" ? "☀" : "🌙";
+    };
+
+    $("settingsBtn").onclick = () => {
+      $("setApiUrl").value = localStorage.getItem(LS_API) || "";
+      $("setMaaserUrl").value = localStorage.getItem(LS_MAASER) || "";
+      $("settingsModal").classList.add("open");
+    };
+    $("settingsCloseBtn").onclick = () => $("settingsModal").classList.remove("open");
+    $("settingsSaveBtn").onclick = () => {
+      const api = $("setApiUrl").value.trim().replace(/\/+$/, "");
+      const mUrl = $("setMaaserUrl").value.trim();
+      if (api) localStorage.setItem(LS_API, api); else localStorage.removeItem(LS_API);
+      if (mUrl) localStorage.setItem(LS_MAASER, mUrl); else localStorage.removeItem(LS_MAASER);
+      $("settingsModal").classList.remove("open");
+      $("maaserIframe").src = getMaaserUrl();
+      $("maaserExternalLink").href = getMaaserUrl();
+      showToast("ההגדרות נשמרו במכשיר.");
+      loadState();
+    };
+    $("logoutBtn").onclick = () => {
+      localStorage.removeItem(LS_TOKEN);
+      $("settingsModal").classList.remove("open");
+      openLoginModal();
+    };
+    $("maaserReloadBtn").onclick = () => { $("maaserIframe").src = getMaaserUrl(); };
+
+    $("loginSubmitBtn").onclick = async () => {
+      const api = $("loginApiUrl").value.trim().replace(/\/+$/, "");
+      if (api) localStorage.setItem(LS_API, api);
+      const passcode = $("loginPasscode").value.trim();
+      const user_key = $("loginUser").value;
+      const errEl = $("loginError");
+      errEl.style.display = "none";
+      try {
+        const res = await apiFetch("/api/home/auth/login", {
+          method: "POST",
+          body: JSON.stringify({ passcode, user_key, device_label: "android-pwa" }),
+        });
+        localStorage.setItem(LS_TOKEN, res.token);
+        $("loginPasscode").value = "";
+        $("loginModal").classList.remove("open");
+        showToast(`שלום ${res.display_name}!`);
+        loadState();
+      } catch (e) {
+        errEl.textContent = e.message;
+        errEl.style.display = "block";
+      }
+    };
+
+    // Init
+    (function init() {
+      const savedTheme = localStorage.getItem(LS_THEME) || "dark";
+      document.documentElement.dataset.theme = savedTheme;
+      $("themeBtn").textContent = savedTheme === "dark" ? "☀" : "🌙";
+
+      if (isLocalDevHost()) {
+        $("loginSubtitle").textContent = "הקוד מאומת בשרת ונשמר כאסימון חתום במכשיר ל־30 יום (מצב הדגמה מקומי).";
+        $("pinSubtitle").textContent = "הקוד נשלח ישירות לשרת לאימות חד־פעמי ואינו נשמר במכשיר (מצב הדגמה מקומי).";
+      } else {
+        $("loginApiUrl").placeholder = DEFAULT_REMOTE_API;
+      }
+
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("tab") === "maaser") switchTab("maaser");
+      if (params.get("section") === "vacuum") {
+        setTimeout(() => $("cardVacuum")?.scrollIntoView({ behavior: "smooth" }), 400);
+      }
+
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      }
+
+      if (!localStorage.getItem(LS_TOKEN)) {
+        openLoginModal();
+      } else {
+        loadState().then(() => {
+          if (params.get("voice") === "1") toggleVoiceRecording();
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
