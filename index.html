@@ -1973,6 +1973,16 @@
       const row = $("scenesRow");
       const scenes = getConfig().scenes || [];
       row.innerHTML = "";
+
+      const schedBtn = document.createElement("button");
+      const shabbatOn = Boolean(appState?.shabbat_board_enabled);
+      schedBtn.className = "scene-chip";
+      schedBtn.style.borderColor = shabbatOn ? "var(--accent-border)" : "";
+      schedBtn.style.color = shabbatOn ? "var(--accent)" : "";
+      schedBtn.textContent = shabbatOn ? "🕯 שבת פעיל" : "⏰ תזמונים ולוח שבת";
+      schedBtn.onclick = () => openScheduleCenter("spaneShabbat");
+      row.appendChild(schedBtn);
+
       scenes.forEach((sc) => {
         const b = document.createElement("button");
         b.className = "scene-chip";
@@ -1987,15 +1997,6 @@
       editBtn.textContent = "✎";
       editBtn.onclick = () => openSettings("paneScenes");
       row.appendChild(editBtn);
-
-      const schedBtn = document.createElement("button");
-      const shabbatOn = Boolean(appState?.shabbat_board_enabled);
-      schedBtn.className = "scene-chip";
-      schedBtn.style.borderColor = shabbatOn ? "var(--accent-border)" : "";
-      schedBtn.style.color = shabbatOn ? "var(--accent)" : "";
-      schedBtn.textContent = shabbatOn ? "🕯 שבת פעיל" : "⏰ תזמונים ולוח שבת";
-      schedBtn.onclick = () => openScheduleCenter(shabbatOn ? "spaneShabbat" : "spaneShabbat");
-      row.appendChild(schedBtn);
     }
 
     function renderElectraCards(acs) {
