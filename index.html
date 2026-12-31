@@ -688,12 +688,45 @@
       display: flex; flex-direction: column; gap: 11px;
     }
     .modal-card h2 { font-size: 17px; font-weight: 800; }
-    .modal-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; background: var(--box-bg); border: 1px solid var(--border); border-radius: 12px; padding: 4px; }
+    .modal-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; background: var(--box-bg); border: 1px solid var(--border); border-radius: 12px; padding: 4px; }
     .modal-tab {
       border: 1px solid transparent; background: transparent; color: var(--muted);
-      border-radius: 9px; padding: 6px; font-family: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer;
+      border-radius: 9px; padding: 6px 3px; font-family: inherit; font-size: 11.5px; font-weight: 700; cursor: pointer; white-space: nowrap;
     }
     .modal-tab.active { background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent); }
+    .sched-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; background: var(--box-bg); border: 1px solid var(--border); border-radius: 12px; padding: 4px; }
+    .sched-tab {
+      border: 1px solid transparent; background: transparent; color: var(--muted);
+      border-radius: 9px; padding: 6px 4px; font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap;
+    }
+    .sched-tab.active { background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent); }
+    .sched-pane { display: none; flex-direction: column; gap: 9px; }
+    .sched-pane.active { display: flex; }
+    .shabbat-banner {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      border: 1.5px solid var(--border-strong); background: var(--box-bg);
+      border-radius: 14px; padding: 10px 12px;
+    }
+    .shabbat-banner.is-on { border-color: var(--accent-border); background: var(--accent-soft); }
+    .notif-matrix { display: flex; flex-direction: column; gap: 7px; }
+    .notif-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: var(--box-bg); border: 1px solid var(--border);
+      border-radius: 11px; padding: 8px 10px; font-size: 12.5px; font-weight: 700;
+    }
+    .notif-checks { display: flex; gap: 10px; align-items: center; font-weight: 600; font-size: 12px; }
+    .notif-checks label { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; }
+    .notif-checks input { width: 16px; height: 16px; accent-color: var(--accent); }
+    .fam-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+    .fam-chip {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700;
+      border: 1px solid var(--border-strong); background: var(--card-2); color: var(--ink);
+    }
+    .fam-chip button { border: none; background: transparent; color: var(--red); cursor: pointer; font-weight: 800; font-size: 12px; }
+    .chan-pill { font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 999px; border: 1px solid var(--border); background: var(--card-2); color: var(--muted); }
+    .chan-pill.app { border-color: var(--accent-border); background: var(--accent-soft); color: var(--accent); }
+    .chan-pill.wa { border-color: rgba(52,211,153,.4); background: var(--emerald-soft); color: var(--emerald); }
     .set-pane { display: none; flex-direction: column; gap: 9px; }
     .set-pane.active { display: flex; }
 
@@ -1141,6 +1174,7 @@
       <div class="modal-tabs">
         <button class="modal-tab active" data-pane="paneScenes">⚡ קיצורים</button>
         <button class="modal-tab" data-pane="paneRimon">🤖 רימון</button>
+        <button class="modal-tab" data-pane="paneNotif">🔔 התראות</button>
         <button class="modal-tab" data-pane="paneConn">🔗 חיבור</button>
       </div>
 
@@ -1201,6 +1235,57 @@
           <div class="field"><label for="rmFilterRuns">ניקוי פילטר (או כל כמה הפעלות)</label><input type="number" id="rmFilterRuns" min="1" max="50" value="10" /></div>
           <button class="ghost-btn" id="saveMaintIntervalsBtn" style="height:36px;font-size:12px;">שמור זמני תחזוקה</button>
         </div>
+      </div>
+
+      <!-- Notifications Pane (v1.6 per-user & per-channel separation) -->
+      <div class="set-pane" id="paneNotif">
+        <div class="card-sub" id="pushSummaryText" style="text-align:center;">טוען מכשירים רשומים...</div>
+        <div class="ctrl-box" style="flex-direction:column;align-items:stretch;padding:9px;gap:7px;">
+          <div class="card-sub" style="font-weight:700;">התרעות אזעקה ועשן (24/7):</div>
+          <div class="notif-matrix">
+            <div class="notif-row">
+              <span>ראם</span>
+              <div class="notif-checks">
+                <label><input type="checkbox" id="nfSafetyReemApp" checked /> אפליקציה</label>
+                <label><input type="checkbox" id="nfSafetyReemWa" checked /> וואטסאפ</label>
+              </div>
+            </div>
+            <div class="notif-row">
+              <span>ליאורה</span>
+              <div class="notif-checks">
+                <label><input type="checkbox" id="nfSafetyLioraApp" checked /> אפליקציה</label>
+                <label><input type="checkbox" id="nfSafetyLioraWa" checked /> וואטסאפ</label>
+              </div>
+            </div>
+            <div class="notif-row">
+              <span>משפחה</span>
+              <div class="notif-checks">
+                <label><input type="checkbox" id="nfSafetyFamWa" checked /> וואטסאפ לנמענים נוספים</label>
+              </div>
+            </div>
+          </div>
+          <div class="fam-chips" id="safetyFamChips"></div>
+          <div style="display:flex;gap:6px;">
+            <input type="text" id="safetyFamInput" placeholder="הוסף איש קשר מהפנקס..." style="flex:1;height:34px;border-radius:10px;border:1px solid var(--border-strong);background:var(--card-2);color:var(--ink);padding:0 9px;font-family:inherit;font-size:12.5px;" />
+            <button type="button" class="mini-btn" id="safetyFamAddBtn" style="height:34px;padding:0 12px;">הוסף</button>
+          </div>
+        </div>
+
+        <div class="ctrl-box" style="flex-direction:column;align-items:stretch;padding:9px;gap:7px;">
+          <div class="card-sub" style="font-weight:700;">ברירת מחדל להתראות מצלמה (לחיצה מהירה):</div>
+          <div class="notif-row">
+            <span>באפליקציה</span>
+            <div class="notif-checks">
+              <label><input type="checkbox" id="nfCamAppReem" checked /> ראם</label>
+              <label><input type="checkbox" id="nfCamAppLiora" /> ליאורה</label>
+            </div>
+          </div>
+          <div class="field">
+            <label for="nfCamWaInput">בוואטסאפ (שמות מופרדים בפסיק — ריק = ללא וואטסאפ)</label>
+            <input type="text" id="nfCamWaInput" placeholder="למשל: אמא, ראם (או השאר ריק לאפליקציה בלבד)" />
+          </div>
+        </div>
+        <button type="button" class="primary-btn" id="saveNotifPrefsBtn" style="height:38px;font-size:13px;">שמור הגדרות התראות</button>
       </div>
 
       <!-- Connection Pane -->
@@ -1427,10 +1512,123 @@
       <div class="field"><label for="cwCooldown">מרווח בין התרעות (דקות)</label>
         <select id="cwCooldown"><option value="1">1 דקה</option><option value="5" selected>5 דקות</option><option value="10">10 דקות</option><option value="15">15 דקות</option></select>
       </div>
+      <div class="ctrl-box" style="flex-direction:column;align-items:stretch;padding:9px;gap:6px;">
+        <div class="card-sub" style="font-weight:700;">ערוצי קבלת התראה:</div>
+        <div class="notif-row">
+          <span>באפליקציה</span>
+          <div class="notif-checks">
+            <label><input type="checkbox" id="cwPushReem" checked /> ראם</label>
+            <label><input type="checkbox" id="cwPushLiora" /> ליאורה</label>
+          </div>
+        </div>
+        <label class="check-row"><input type="checkbox" id="cwSendWa" /> שלח גם בוואטסאפ</label>
+        <div class="field" id="cwWaRecWrap" style="display:none;">
+          <label for="cwWaRecInput">נמעני וואטסאפ (שמות מופרדים בפסיק)</label>
+          <input type="text" id="cwWaRecInput" placeholder="למשל: ראם, ליאורה, אמא" />
+        </div>
+      </div>
       <div style="display:flex;gap:8px;">
         <button type="button" class="primary-btn" id="cwSaveBtn">שמור חלון</button>
         <button type="button" class="ghost-btn" id="cwCloseBtn" style="height:42px;width:96px;">ביטול</button>
       </div>
+    </div>
+  </div>
+
+  <!-- Unified Schedule Center & Shabbat Board Modal (v1.6) -->
+  <div class="modal-backdrop" id="scheduleCenterModal">
+    <div class="modal-card" style="max-width:500px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <h2>⏰ תזמונים ולוח שבת</h2>
+        <span class="pill" id="scCenterShabbatBadge">כבוי</span>
+      </div>
+      <div class="sched-tabs">
+        <button type="button" class="sched-tab active" data-spane="spaneShabbat">🕯 לוח שבת</button>
+        <button type="button" class="sched-tab" data-spane="spaneRegular">⏰ ימים וחלונות</button>
+        <button type="button" class="sched-tab" data-spane="spaneOther">🤖 רימון ומצלמה</button>
+      </div>
+
+      <!-- Shabbat Board Pane -->
+      <div class="sched-pane active" id="spaneShabbat">
+        <div class="shabbat-banner" id="shabbatToggleCard">
+          <div>
+            <div style="font-size:13.5px;font-weight:800;">🕯 לוח שבת מרכזי</div>
+            <div class="card-sub">כשמופעל, החלונות למטה רצים גם בשבת</div>
+          </div>
+          <button type="button" class="power-btn" id="shabbatBoardToggleBtn">כבוי</button>
+        </div>
+        <div id="shabbatList" style="display:flex;flex-direction:column;gap:6px;"></div>
+      </div>
+
+      <!-- Regular Schedules Pane -->
+      <div class="sched-pane" id="spaneRegular">
+        <div id="regularSchedList" style="display:flex;flex-direction:column;gap:6px;"></div>
+      </div>
+
+      <!-- Shared Add/Edit Form for Shabbat & Regular -->
+      <div class="ctrl-box" id="unifiedSchedFormBox" style="flex-direction:column;align-items:stretch;padding:10px;gap:7px;">
+        <div class="card-sub" style="font-weight:700;" id="hsFormTitle">הוספת חלון חדש</div>
+        <div class="field-row-2">
+          <div class="field"><label for="hsTargetType">מכשיר / פעולה</label>
+            <select id="hsTargetType">
+              <option value="electra_ac">מזגן אלקטרה</option>
+              <option value="tuya_switch">תאורה ושקע</option>
+              <option value="ir_ac">מזגן שלט</option>
+              <option value="scene">קיצור שמור</option>
+            </select>
+          </div>
+          <div class="field"><label for="hsDeviceSelect">בחר</label>
+            <select id="hsDeviceSelect"></select>
+          </div>
+        </div>
+        <div class="field"><label for="hsName">שם קצר</label><input id="hsName" placeholder="למשל: מזגן סלון שבת בוקר" /></div>
+        <div class="field-row-2">
+          <div class="field"><label for="hsStartTime">שעת הפעלה</label><input type="time" id="hsStartTime" value="16:30" /></div>
+          <div class="field"><label for="hsEndTime">כיבוי אוטומטי (רשות)</label><input type="time" id="hsEndTime" value="23:30" /></div>
+        </div>
+        <div id="hsAcOpts" class="field-row-2">
+          <div class="field"><label for="hsAcMode">מצב מזגן</label>
+            <select id="hsAcMode"><option value="HEAT">חימום</option><option value="COOL">קירור</option><option value="FAN">אוורור</option><option value="DRY">ייבוש</option></select>
+          </div>
+          <div class="field"><label for="hsAcTemp">טמפ'</label><input type="number" id="hsAcTemp" min="16" max="30" value="24" /></div>
+        </div>
+        <label class="check-row" id="hsShabatModeWrap"><input type="checkbox" id="hsAcShabat" /> הפעל מצב שבת במזגן</label>
+        <div id="hsShabbatDaysWrap">
+          <div class="card-sub" style="margin-bottom:4px;">ימים בשבת:</div>
+          <div class="chip-group">
+            <button type="button" class="ctrl-chip room-pill active" data-sday="5">ערב שבת (ו')</button>
+            <button type="button" class="ctrl-chip room-pill active" data-sday="6">יום שבת (ש')</button>
+          </div>
+        </div>
+        <div id="hsRegularDaysWrap" style="display:none;">
+          <div class="card-sub" style="margin-bottom:4px;">ימים בשבוע:</div>
+          <div class="days-grid" id="hsDaysGrid">
+            <button type="button" class="day-btn active" data-d="0">א'</button>
+            <button type="button" class="day-btn active" data-d="1">ב'</button>
+            <button type="button" class="day-btn active" data-d="2">ג'</button>
+            <button type="button" class="day-btn active" data-d="3">ד'</button>
+            <button type="button" class="day-btn active" data-d="4">ה'</button>
+            <button type="button" class="day-btn" data-d="5">ו'</button>
+            <button type="button" class="day-btn" data-d="6">ש'</button>
+          </div>
+          <label class="check-row" style="margin-top:6px;"><input type="checkbox" id="hsSkipShabbat" checked /> דלג בשבת ובחג</label>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button type="button" class="primary-btn" id="hsSaveBtn" style="height:38px;font-size:13px;">שמור חלון</button>
+          <button type="button" class="ghost-btn" id="hsCancelEditBtn" style="width:90px;display:none;">ביטול</button>
+        </div>
+      </div>
+
+      <!-- Rimon & Camera Pane -->
+      <div class="sched-pane" id="spaneOther">
+        <div class="card-sub" style="font-weight:700;">🤖 תזמוני רימון:</div>
+        <div id="scCenterVacList" style="display:flex;flex-direction:column;gap:5px;"></div>
+        <button type="button" class="ctrl-chip" id="scCenterOpenVacBtn">+ נהל תזמוני רימון</button>
+        <div class="card-sub" style="font-weight:700;margin-top:6px;">📷 חלונות התראות מצלמה:</div>
+        <div id="scCenterCamList" style="display:flex;flex-direction:column;gap:5px;"></div>
+        <button type="button" class="ctrl-chip" id="scCenterOpenCamBtn">+ הוסף חלון מצלמה</button>
+      </div>
+
+      <button type="button" class="ghost-btn" id="scCenterCloseBtn">סגור</button>
     </div>
   </div>
 
@@ -1598,6 +1796,15 @@
       editBtn.textContent = "✎";
       editBtn.onclick = () => openSettings("paneScenes");
       row.appendChild(editBtn);
+
+      const schedBtn = document.createElement("button");
+      const shabbatOn = Boolean(appState?.shabbat_board_enabled);
+      schedBtn.className = "scene-chip";
+      schedBtn.style.borderColor = shabbatOn ? "var(--accent-border)" : "";
+      schedBtn.style.color = shabbatOn ? "var(--accent)" : "";
+      schedBtn.textContent = shabbatOn ? "🕯 שבת פעיל" : "⏰ תזמונים ולוח שבת";
+      schedBtn.onclick = () => openScheduleCenter(shabbatOn ? "spaneShabbat" : "spaneShabbat");
+      row.appendChild(schedBtn);
     }
 
     function renderElectraCards(acs) {
@@ -1728,7 +1935,8 @@
       const readingTxt = sensorObj.temp_c !== null && sensorObj.temp_c !== undefined
         ? `קריאה נוכחית: ${sensorObj.temp_c}°${sensorObj.humidity_pct !== null && sensorObj.humidity_pct !== undefined ? ` · לחות ${sensorObj.humidity_pct}%` : ""}`
         : "בחר חדר לשיוך החיישן למזגן הקרוב.";
-      $("clModalMeta").textContent = readingTxt + (sensorObj.last_seen_il ? ` (${sensorObj.last_seen_il})` : "");
+      const pHint = sensorObj.power_hint ? ` · ${sensorObj.power_hint}` : "";
+      $("clModalMeta").textContent = readingTxt + pHint + (sensorObj.last_seen_il ? ` (${sensorObj.last_seen_il})` : "");
       $("clRoomInput").value = sensorObj.room || "";
       const quickSet = new Set();
       (appState?.electra_acs || []).forEach((ac) => { if (ac.name) quickSet.add(ac.name); });
@@ -1943,7 +2151,12 @@
         wl.innerHTML = wins.map((w) => {
           const evMap = { all: "הכל", motion: "תנועה", sound: "רעש" };
           const evLbl = evMap[w.event_types] || "הכל";
-          return `<div class="watch-item"><div><strong>${escHtml(w.start_hhmm)}–${escHtml(w.end_hhmm)}</strong> · ${w.recurring ? "קבוע יומי" : "חד־פעמי"} · ${evLbl}</div><div class="watch-actions"><button type="button" class="watch-edit-btn" data-edit-watch="${escHtml(w.id)}" title="ערוך">✎</button><button type="button" data-cancel-watch="${escHtml(w.id)}">בטל</button></div></div>`;
+          const chBadges = [];
+          const pUsers = Array.isArray(w.push_users) ? w.push_users : [];
+          if (pUsers.length) chBadges.push(`<span class="chan-pill app">📱 ${pUsers.map((u) => (u === "reem" ? "ראם" : "ליאורה")).join(",")}</span>`);
+          const waRecs = w.send_whatsapp === false ? [] : (w.recipients || []);
+          if (waRecs.length) chBadges.push(`<span class="chan-pill wa">💬 ${waRecs.map((r) => escHtml(r.name || "")).join(",")}</span>`);
+          return `<div class="watch-item"><div style="min-width:0;"><strong>${escHtml(w.start_hhmm)}–${escHtml(w.end_hhmm)}</strong> · ${w.recurring ? "קבוע" : "חד־פעמי"} · ${evLbl}<div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:3px;">${chBadges.join("")}</div></div><div class="watch-actions"><button type="button" class="watch-edit-btn" data-edit-watch="${escHtml(w.id)}" title="ערוך">✎</button><button type="button" data-cancel-watch="${escHtml(w.id)}">בטל</button></div></div>`;
         }).join("");
         wl.querySelectorAll("button[data-edit-watch]").forEach((btn) => {
           btn.onclick = () => {
@@ -2003,7 +2216,164 @@
       $("rmDockDays").value = String(maint.dock_clean?.interval_days || 14);
       $("rmFilterDays").value = String(maint.filter_clean?.interval_days || 14);
       $("rmFilterRuns").value = String(maint.filter_clean?.max_runs || 10);
+      renderNotifSettings();
       $("settingsModal").classList.add("open");
+    }
+
+    function renderNotifSettings() {
+      const notifs = getConfig().notifications || {
+        safety: { reem: { app: true, whatsapp: true }, liora: { app: true, whatsapp: true }, family_whatsapp: true },
+        camera: { default_app_users: ["reem"], default_whatsapp_recipients: [] },
+      };
+      const sf = notifs.safety || {};
+      $("nfSafetyReemApp").checked = sf.reem?.app !== false;
+      $("nfSafetyReemWa").checked = sf.reem?.whatsapp !== false;
+      $("nfSafetyLioraApp").checked = sf.liora?.app !== false;
+      $("nfSafetyLioraWa").checked = sf.liora?.whatsapp !== false;
+      $("nfSafetyFamWa").checked = sf.family_whatsapp !== false;
+
+      const cm = notifs.camera || {};
+      const cApp = new Set(cm.default_app_users || ["reem"]);
+      $("nfCamAppReem").checked = cApp.has("reem");
+      $("nfCamAppLiora").checked = cApp.has("liora");
+      $("nfCamWaInput").value = (cm.default_whatsapp_recipients || []).join(", ");
+
+      const meta = appState?.notifications_meta || {};
+      const ps = meta.push_summary || { reem: 0, liora: 0 };
+      $("pushSummaryText").textContent = `מכשירים רשומים להתראות: ראם (${ps.reem || 0}) · ליאורה (${ps.liora || 0})`;
+
+      const famHost = $("safetyFamChips");
+      const extras = meta.safety_extra_recipients || [];
+      if (!extras.length) {
+        famHost.innerHTML = `<span class="card-sub">אין נמעני משפחה נוספים.</span>`;
+      } else {
+        famHost.innerHTML = extras.map((r) => `<span class="fam-chip">${escHtml(r.name)}<button type="button" data-rm-fam="${escHtml(r.name)}">✕</button></span>`).join("");
+        famHost.querySelectorAll("[data-rm-fam]").forEach((b) => {
+          b.onclick = async () => {
+            try {
+              const r = await apiFetch("/api/home/safety-recipients", { method: "POST", body: JSON.stringify({ op: "remove", names: [b.dataset.rmFam] }) });
+              if (r.state) renderState(r.state);
+              renderNotifSettings();
+              showToast(r.message, r.ok ? "ok" : "err", 2400);
+            } catch (e) { showToast(e.message, "err"); }
+          };
+        });
+      }
+    }
+
+    // ---- Unified Schedule Center & Shabbat Board (v1.6) ----
+    let activeSchedPane = "spaneShabbat";
+    let editingHomeSchedId = null;
+    let hsRegularDays = new Set([0, 1, 2, 3, 4]);
+    let hsShabbatDays = new Set([5, 6]);
+
+    function populateHsDeviceSelect(targetType, selectedVal = "") {
+      const sel = $("hsDeviceSelect");
+      sel.innerHTML = "";
+      let opts = [];
+      if (targetType === "electra_ac") opts = (appState?.electra_acs || []).map((a) => ({ v: a.name, l: a.name }));
+      else if (targetType === "tuya_switch") opts = (appState?.tuya_devices || []).filter((d) => d.category !== "mal" && d.category !== "bjq").map((d) => ({ v: d.name, l: `${d.name} (${d.room || "כללי"})` }));
+      else if (targetType === "ir_ac") opts = (appState?.ir_remotes || []).map((r) => ({ v: r.remote_name, l: r.remote_name }));
+      else if (targetType === "scene") opts = (getConfig().scenes || []).map((s) => ({ v: s.command, l: `${s.icon || "⚡"} ${s.name}` }));
+      if (!opts.length) opts = [{ v: "", l: "אין מכשירים טעונים כרגע" }];
+      opts.forEach((o) => {
+        const opt = document.createElement("option");
+        opt.value = o.v; opt.textContent = o.l;
+        if (selectedVal && o.v === selectedVal) opt.selected = true;
+        sel.appendChild(opt);
+      });
+      const showAc = targetType === "electra_ac" || targetType === "ir_ac";
+      $("hsAcOpts").style.display = showAc ? "grid" : "none";
+      $("hsShabatModeWrap").style.display = targetType === "electra_ac" ? "flex" : "none";
+    }
+
+    function openScheduleCenter(pane = "spaneShabbat") {
+      activeSchedPane = pane;
+      editingHomeSchedId = null;
+      document.querySelectorAll(".sched-tab").forEach((t) => t.classList.toggle("active", t.dataset.spane === pane));
+      document.querySelectorAll(".sched-pane").forEach((p) => p.classList.toggle("active", p.id === pane));
+      const showForm = pane !== "spaneOther";
+      $("unifiedSchedFormBox").style.display = showForm ? "flex" : "none";
+      $("hsShabbatDaysWrap").style.display = pane === "spaneShabbat" ? "block" : "none";
+      $("hsRegularDaysWrap").style.display = pane === "spaneRegular" ? "block" : "none";
+      $("hsFormTitle").textContent = pane === "spaneShabbat" ? "הוספת חלון ללוח שבת" : "הוספת חלון / תזמון";
+      $("hsCancelEditBtn").style.display = "none";
+      populateHsDeviceSelect($("hsTargetType").value);
+      renderScheduleCenter();
+      $("scheduleCenterModal").classList.add("open");
+    }
+
+    function fmtSchedSub(s) {
+      const daysTxt = s.recurring ? (s.days || []).map((d) => DAY_HEB[d]).join(",") : (s.date_iso || "חד־פעמי");
+      const winTxt = s.end_time_hhmm ? `${s.time_hhmm}–${s.end_time_hhmm}` : s.time_hhmm;
+      let extra = "";
+      if (s.target_type === "electra_ac" && s.params) {
+        extra = s.params.power === "off" ? " · כיבוי" : ` · ${s.params.mode || ""} ${s.params.temperature || ""}°${s.params.shabat === "on" ? " · שבת" : ""}`;
+      }
+      return `${daysTxt} · ${winTxt}${extra}`;
+    }
+
+    function renderSchedRows(hostId, list) {
+      const host = $(hostId);
+      if (!list.length) { host.innerHTML = `<div class="card-sub" style="text-align:center;">אין תזמונים מוגדרים כאן.</div>`; return; }
+      host.innerHTML = "";
+      list.forEach((s) => {
+        const row = document.createElement("div"); row.className = "item-row";
+        row.innerHTML = `<div class="item-row-info"><strong>${escHtml(s.name)}</strong><div class="item-row-sub">${escHtml(fmtSchedSub(s))}</div></div><div class="mini-btns"><button type="button" class="mini-btn" data-tog>${s.enabled ? "פעיל" : "כבוי"}</button><button type="button" class="mini-btn" data-edit>✎</button><button type="button" class="mini-btn del" data-del>✕</button></div>`;
+        row.querySelector("[data-tog]").onclick = async () => {
+          const r = await apiFetch("/api/home/schedules", { method: "POST", body: JSON.stringify({ op: "toggle", id: s.id, enabled: !s.enabled }) });
+          if (r.state) renderState(r.state); renderScheduleCenter();
+        };
+        row.querySelector("[data-edit]").onclick = () => {
+          editingHomeSchedId = s.id;
+          $("hsTargetType").value = s.target_type;
+          populateHsDeviceSelect(s.target_type, s.target_type === "scene" ? (s.params?.command || "") : s.device_name);
+          $("hsName").value = s.name;
+          $("hsStartTime").value = s.time_hhmm;
+          $("hsEndTime").value = s.end_time_hhmm || "";
+          if (s.params?.mode) $("hsAcMode").value = s.params.mode;
+          if (s.params?.temperature) $("hsAcTemp").value = String(s.params.temperature);
+          $("hsAcShabat").checked = s.params?.shabat === "on";
+          $("hsSkipShabbat").checked = s.skip_shabbat !== false;
+          if (s.board === "shabbat") {
+            hsShabbatDays = new Set(s.days || [5, 6]);
+            document.querySelectorAll("[data-sday]").forEach((b) => b.classList.toggle("active", hsShabbatDays.has(Number(b.dataset.sday))));
+          } else {
+            hsRegularDays = new Set(s.days || [0, 1, 2, 3, 4]);
+            document.querySelectorAll("#hsDaysGrid .day-btn").forEach((b) => b.classList.toggle("active", hsRegularDays.has(Number(b.dataset.d))));
+          }
+          $("hsFormTitle").textContent = "עריכת חלון";
+          $("hsCancelEditBtn").style.display = "block";
+        };
+        row.querySelector("[data-del]").onclick = async () => {
+          const r = await apiFetch("/api/home/schedules", { method: "POST", body: JSON.stringify({ op: "delete", id: s.id }) });
+          if (r.state) renderState(r.state); renderScheduleCenter();
+        };
+        host.appendChild(row);
+      });
+    }
+
+    function renderScheduleCenter() {
+      const shabbatOn = Boolean(appState?.shabbat_board_enabled);
+      $("shabbatToggleCard").classList.toggle("is-on", shabbatOn);
+      $("shabbatBoardToggleBtn").classList.toggle("is-on", shabbatOn);
+      $("shabbatBoardToggleBtn").textContent = shabbatOn ? "פעיל" : "כבוי";
+      const badge = $("scCenterShabbatBadge");
+      badge.textContent = shabbatOn ? "🕯 שבת פעיל" : "שבת כבוי";
+      badge.className = "pill " + (shabbatOn ? "on" : "");
+
+      const all = appState?.home_schedules || [];
+      renderSchedRows("shabbatList", all.filter((s) => s.board === "shabbat"));
+      renderSchedRows("regularSchedList", all.filter((s) => s.board !== "shabbat"));
+
+      const vList = appState?.vacuum_schedules || [];
+      $("scCenterVacList").innerHTML = vList.length
+        ? vList.map((s) => `<div class="item-row"><div class="item-row-info"><strong>${escHtml(s.name)}</strong><div class="item-row-sub">${escHtml(s.time_hhmm)} · ${s.enabled ? "פעיל" : "כבוי"}</div></div></div>`).join("")
+        : `<div class="card-sub">אין תזמוני רימון.</div>`;
+      const cList = appState?.camera_windows || [];
+      $("scCenterCamList").innerHTML = cList.length
+        ? cList.map((w) => `<div class="item-row"><div class="item-row-info"><strong>${escHtml(w.start_hhmm)}–${escHtml(w.end_hhmm)}</strong><div class="item-row-sub">${w.recurring ? "קבוע יומי" : "חד־פעמי"}</div></div></div>`).join("")
+        : `<div class="card-sub">אין חלונות מצלמה.</div>`;
     }
 
     function renderScenesEditor() {
@@ -2191,6 +2561,7 @@
     }
     function openCameraWatchModal(winObj = null) {
       editingWatchId = winObj ? winObj.id : null;
+      const camDef = getConfig().notifications?.camera || { default_app_users: ["reem"], default_whatsapp_recipients: [] };
       $("cwModalTitle").textContent = winObj ? "✎ עריכת חלון התראות מצלמה" : "📷 חלון התראות מצלמה מותאם";
       $("cwStartNow").checked = !winObj;
       $("cwStartTime").disabled = !winObj;
@@ -2199,6 +2570,15 @@
       $("cwRecurring").value = winObj && winObj.recurring ? "1" : "0";
       $("cwEvents").value = winObj?.event_types || "all";
       $("cwCooldown").value = String(winObj?.cooldown_minutes || 5);
+
+      const pUsers = new Set(winObj && Array.isArray(winObj.push_users) ? winObj.push_users : (camDef.default_app_users || ["reem"]));
+      $("cwPushReem").checked = pUsers.has("reem");
+      $("cwPushLiora").checked = pUsers.has("liora");
+      const waNames = winObj ? (winObj.recipients || []).map((r) => r.name || "").filter(Boolean) : (camDef.default_whatsapp_recipients || []);
+      const sendWa = winObj ? (winObj.send_whatsapp !== false && waNames.length > 0) : (waNames.length > 0);
+      $("cwSendWa").checked = sendWa;
+      $("cwWaRecWrap").style.display = sendWa ? "block" : "none";
+      $("cwWaRecInput").value = waNames.join(", ");
       $("cameraWatchModal").classList.add("open");
     }
 
@@ -3379,22 +3759,33 @@
     });
 
     $("quickWatch1hBtn").onclick = (e) => withButtonBusy(e.currentTarget, "מפעיל התראות לשעה...", $("cardAlarm"), async () => {
+      const camDef = getConfig().notifications?.camera || { default_app_users: ["reem"], default_whatsapp_recipients: [] };
+      const pushUsers = Array.isArray(camDef.default_app_users) ? camDef.default_app_users : ["reem"];
+      const waRecs = Array.isArray(camDef.default_whatsapp_recipients) ? camDef.default_whatsapp_recipients : [];
       const r = await apiFetch("/api/home/camera-watch", {
         method: "POST",
-        body: JSON.stringify({ watch_action: "set", watch_start: "עכשיו", watch_end: "+1h", watch_recipients: ["ראם", "ליאורה"] }),
+        body: JSON.stringify({
+          watch_action: "set",
+          watch_start: "עכשיו",
+          watch_end: "+1h",
+          watch_push_users: pushUsers,
+          watch_send_whatsapp: waRecs.length > 0,
+          watch_recipients: waRecs,
+        }),
       });
       if (r.state) renderState(r.state);
       const endLbl = fmtTimeOffset(60);
       return {
         ...r,
-        message: pushSubscribed
-          ? `התראות מצלמה פעילות עד ${endLbl}`
-          : `הופעל עד ${endLbl} (להתראות באפליקציה לחץ על 🔔 למעלה)`,
+        message: r.ok
+          ? (pushSubscribed ? `התראות מצלמה פעילות עד ${endLbl}` : `הופעל עד ${endLbl} (להתראות באפליקציה לחץ על 🔔 למעלה)`)
+          : r.message,
       };
     });
     $("editWatchBtn").onclick = () => openCameraWatchModal(null);
     $("cwCloseBtn").onclick = () => $("cameraWatchModal").classList.remove("open");
     $("cwStartNow").onchange = () => { $("cwStartTime").disabled = $("cwStartNow").checked; };
+    $("cwSendWa").onchange = () => { $("cwWaRecWrap").style.display = $("cwSendWa").checked ? "block" : "none"; };
     document.querySelectorAll("[data-cw-preset]").forEach((b) => {
       b.onclick = () => {
         const p = b.dataset.cwPreset;
@@ -3412,6 +3803,11 @@
     });
     $("cwSaveBtn").onclick = async () => {
       const useNow = $("cwStartNow").checked && !editingWatchId;
+      const pushUsers = [];
+      if ($("cwPushReem").checked) pushUsers.push("reem");
+      if ($("cwPushLiora").checked) pushUsers.push("liora");
+      const sendWa = $("cwSendWa").checked;
+      const waRecs = sendWa ? $("cwWaRecInput").value.split(",").map((x) => x.trim()).filter(Boolean) : [];
       const payload = {
         watch_action: editingWatchId ? "edit" : "set",
         watch_id: editingWatchId || "",
@@ -3420,7 +3816,9 @@
         watch_recurring: $("cwRecurring").value === "1",
         watch_events: $("cwEvents").value,
         watch_cooldown_minutes: Number($("cwCooldown").value) || 5,
-        watch_recipients: ["ראם", "ליאורה"],
+        watch_push_users: pushUsers,
+        watch_send_whatsapp: sendWa,
+        watch_recipients: waRecs,
       };
       $("cameraWatchModal").classList.remove("open");
       await withButtonBusy($("editWatchBtn"), "שומר חלון מצלמה...", $("cardAlarm"), async () => {
@@ -3429,6 +3827,97 @@
         editingWatchId = null;
         return r;
       });
+    };
+
+    // Notifications Settings Events (v1.6)
+    $("saveNotifPrefsBtn").onclick = async () => {
+      const camApp = [];
+      if ($("nfCamAppReem").checked) camApp.push("reem");
+      if ($("nfCamAppLiora").checked) camApp.push("liora");
+      const camWa = $("nfCamWaInput").value.split(",").map((x) => x.trim()).filter(Boolean);
+      await saveConfigPatch({
+        notifications: {
+          safety: {
+            reem: { app: $("nfSafetyReemApp").checked, whatsapp: $("nfSafetyReemWa").checked },
+            liora: { app: $("nfSafetyLioraApp").checked, whatsapp: $("nfSafetyLioraWa").checked },
+            family_whatsapp: $("nfSafetyFamWa").checked,
+          },
+          camera: {
+            default_app_users: camApp,
+            default_whatsapp_recipients: camWa,
+          },
+        },
+      });
+      renderNotifSettings();
+    };
+    $("safetyFamAddBtn").onclick = async () => {
+      const nm = $("safetyFamInput").value.trim();
+      if (!nm) return;
+      try {
+        const r = await apiFetch("/api/home/safety-recipients", { method: "POST", body: JSON.stringify({ op: "add", names: [nm] }) });
+        if (r.state) renderState(r.state);
+        if (r.ok) $("safetyFamInput").value = "";
+        renderNotifSettings();
+        showToast(r.message, r.ok ? "ok" : "err", 2800);
+      } catch (e) { showToast(e.message, "err"); }
+    };
+
+    // Unified Schedule Center Events (v1.6)
+    document.querySelectorAll(".sched-tab").forEach((t) => {
+      t.onclick = () => openScheduleCenter(t.dataset.spane);
+    });
+    $("scCenterCloseBtn").onclick = () => $("scheduleCenterModal").classList.remove("open");
+    $("scCenterOpenVacBtn").onclick = () => { $("scheduleCenterModal").classList.remove("open"); openScheduleModal(); };
+    $("scCenterOpenCamBtn").onclick = () => { $("scheduleCenterModal").classList.remove("open"); openCameraWatchModal(null); };
+    $("shabbatBoardToggleBtn").onclick = async () => {
+      const next = !Boolean(appState?.shabbat_board_enabled);
+      const r = await apiFetch("/api/home/schedules", { method: "POST", body: JSON.stringify({ op: "set_shabbat_enabled", shabbat_enabled: next }) });
+      if (r.state) renderState(r.state);
+      renderScheduleCenter();
+      showToast(r.message, "ok", 2200);
+    };
+    $("hsTargetType").onchange = () => populateHsDeviceSelect($("hsTargetType").value);
+    document.querySelectorAll("[data-sday]").forEach((b) => {
+      b.onclick = () => { const d = Number(b.dataset.sday); if (hsShabbatDays.has(d)) hsShabbatDays.delete(d); else hsShabbatDays.add(d); b.classList.toggle("active"); };
+    });
+    document.querySelectorAll("#hsDaysGrid .day-btn").forEach((b) => {
+      b.onclick = () => { const d = Number(b.dataset.d); if (hsRegularDays.has(d)) hsRegularDays.delete(d); else hsRegularDays.add(d); b.classList.toggle("active"); };
+    });
+    $("hsCancelEditBtn").onclick = () => {
+      editingHomeSchedId = null; $("hsName").value = ""; $("hsCancelEditBtn").style.display = "none";
+      $("hsFormTitle").textContent = activeSchedPane === "spaneShabbat" ? "הוספת חלון ללוח שבת" : "הוספת חלון / תזמון";
+    };
+    $("hsSaveBtn").onclick = async () => {
+      const isShabbat = activeSchedPane === "spaneShabbat";
+      const tType = $("hsTargetType").value;
+      const devVal = $("hsDeviceSelect").value;
+      if (!devVal) { showToast("בחר מכשיר קודם", "err"); return; }
+      const params = tType === "electra_ac"
+        ? { power: "on", mode: $("hsAcMode").value, temperature: Number($("hsAcTemp").value) || 24, shabat: $("hsAcShabat").checked ? "on" : "off" }
+        : tType === "tuya_switch" ? { state: "on" }
+        : tType === "ir_ac" ? { power: "on", mode: $("hsAcMode").value, temperature: Number($("hsAcTemp").value) || 24 }
+        : { command: devVal };
+      const body = {
+        op: editingHomeSchedId ? "edit" : "add",
+        id: editingHomeSchedId || "",
+        board: isShabbat ? "shabbat" : "regular",
+        target_type: tType,
+        device_name: tType === "scene" ? "קיצור" : devVal,
+        name: $("hsName").value.trim() || (tType === "scene" ? "קיצור" : devVal),
+        recurring: true,
+        days: Array.from(isShabbat ? hsShabbatDays : hsRegularDays),
+        time_hhmm: $("hsStartTime").value,
+        end_time_hhmm: $("hsEndTime").value,
+        skip_shabbat: isShabbat ? false : $("hsSkipShabbat").checked,
+        params,
+      };
+      try {
+        const r = await apiFetch("/api/home/schedules", { method: "POST", body: JSON.stringify(body) });
+        if (r.state) renderState(r.state);
+        editingHomeSchedId = null; $("hsName").value = ""; $("hsCancelEditBtn").style.display = "none";
+        renderScheduleCenter();
+        showToast(r.message, "ok", 2200);
+      } catch (e) { showToast(e.message, "err", 3400); }
     };
 
     // Maaser command bar & Shared AI Mini-Chat events (v1.5)
