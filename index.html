@@ -666,6 +666,51 @@
     .fin-set-pane { display: none; flex-direction: column; gap: 8px; }
     .fin-set-pane.active { display: flex; }
 
+    /* v1.6.1 Cashflow category cleanup, fees, continuous scale & reimbursement tracker */
+    .fin-cat-row.fee-cat, .fin-tx-row.fee-tx {
+      background: rgba(248, 113, 113, 0.14);
+      border-color: rgba(248, 113, 113, 0.50);
+    }
+    html[data-theme="light"] .fin-cat-row.fee-cat,
+    html[data-theme="light"] .fin-tx-row.fee-tx {
+      background: rgba(239, 68, 68, 0.10);
+      border-color: rgba(220, 38, 38, 0.38);
+    }
+    .fin-mini-seg-fee { height: 100%; background: rgba(248, 113, 113, 0.82); }
+    .fin-scale-legend {
+      display: flex; flex-direction: column; gap: 5px;
+      padding: 8px 10px; border-radius: 12px;
+      background: var(--card-2); border: 1px solid var(--border);
+      font-size: 11px; color: var(--muted);
+    }
+    .fin-scale-bar {
+      height: 6px; border-radius: 999px;
+      background: linear-gradient(to left, #22c55e 0%, #84cc16 32%, #eab308 56%, #f97316 78%, #ef4444 100%);
+    }
+    .fin-scale-labels { display: flex; justify-content: space-between; font-size: 10.5px; font-weight: 700; gap: 6px; }
+    .fin-reimb-list { display: flex; flex-direction: column; gap: 8px; }
+    .fin-reimb-item {
+      background: var(--card-2); border: 1px solid var(--border-strong);
+      border-radius: 14px; padding: 10px 12px;
+      display: flex; flex-direction: column; gap: 7px;
+    }
+    .fin-reimb-item.overdue_eom { background: var(--red-soft); border-color: rgba(248, 113, 113, 0.55); }
+    .fin-reimb-item.overdue_week { background: var(--amber-soft); border-color: rgba(251, 191, 36, 0.52); }
+    .fin-reimb-eom-alert {
+      background: var(--red-soft); border: 1px solid rgba(248, 113, 113, 0.52);
+      border-radius: 12px; padding: 8px 11px; font-size: 12px; font-weight: 700; color: var(--red);
+    }
+    .fin-recat-btn {
+      border: 1px solid var(--border); background: var(--card); color: var(--muted);
+      border-radius: 999px; padding: 1px 7px; font-family: inherit; font-size: 10.5px; font-weight: 700;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 3px;
+    }
+    .fin-recat-btn:hover { border-color: var(--accent-border); color: var(--accent); }
+    .fin-delta-pill {
+      display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px;
+      font-size: 10.5px; font-weight: 800; border: 1px solid transparent; white-space: nowrap;
+    }
+
     @media (min-width: 960px) {
       body { padding-bottom: 18px; padding-right: 192px; }
       .bottom-nav {
@@ -1020,6 +1065,20 @@
             <div class="fin-prompts-list" id="finPromptsList"></div>
           </article>
 
+          <article class="card" id="finReimbCard" style="display:none;">
+            <div class="card-head">
+              <div class="card-title-wrap">
+                <div class="card-ico">💸</div>
+                <div>
+                  <div class="card-title">מעקב הוצאות שחזרו אלינו</div>
+                  <div class="card-sub">מעקב קיזוז — התראה אחרי שבוע ובמיוחד בסוף חודש</div>
+                </div>
+              </div>
+              <span class="pill" id="finReimbPill">0</span>
+            </div>
+            <div id="finReimbBody" class="fin-reimb-list"></div>
+          </article>
+
           <article class="card" id="finInsightsCard">
             <div class="card-head">
               <div class="card-title-wrap">
@@ -1081,6 +1140,19 @@
                 </div>
               </div>
               <span class="pill" id="finCatsCountPill">0</span>
+            </div>
+            <div class="fin-scale-legend">
+              <div class="fin-scale-labels">
+                <span style="color:var(--emerald);">פחות מממוצע 3 חוד' (חיסכון)</span>
+                <span>כממוצע</span>
+                <span style="color:var(--red);">מעל הממוצע (חריגה)</span>
+              </div>
+              <div class="fin-scale-bar"></div>
+              <div class="fin-legend" style="gap:10px;font-size:10.5px;">
+                <span><i class="fin-leg-dot" style="background:var(--blue);"></i>קבוע</span>
+                <span><i class="fin-leg-dot" style="background:var(--accent);"></i>משתנה</span>
+                <span><i class="fin-leg-dot" style="background:rgba(248,113,113,0.85);"></i>עמלות</span>
+              </div>
             </div>
             <div class="fin-cats-list" id="finCatsList"></div>
           </article>
@@ -1360,6 +1432,31 @@
         <button type="button" class="ghost-btn" id="finLogoutBtn">נעל והתנתק מהאפליקציה</button>
       </div>
       <button type="button" class="ghost-btn" id="finSettingsCloseBtn">סגור</button>
+    </div>
+  </div>
+
+  <!-- Category Reclassify Modal (v1.6.1) -->
+  <div class="modal-backdrop" id="finRecatModal">
+    <div class="modal-card" style="max-width:390px;">
+      <h2 id="finRecatTitle">סיווג קטגוריה</h2>
+      <div class="card-sub" id="finRecatMeta"></div>
+      <div class="chip-group" id="finRecatQuickChips"></div>
+      <div class="field">
+        <label for="finRecatInput">קטגוריה</label>
+        <input type="text" id="finRecatInput" placeholder="בחר או הקלד קטגוריה (למשל: שכר דירה)" maxlength="60" />
+      </div>
+      <div class="field" id="finRecatScopeWrap">
+        <label for="finRecatScope">היקף השינוי</label>
+        <select id="finRecatScope">
+          <option value="tx">תנועה זו בלבד</option>
+          <option value="biz">קבוע לכל התנועות של בית העסק הזה</option>
+        </select>
+      </div>
+      <label class="check-row" id="finRecatFixedWrap"><input type="checkbox" id="finRecatFixed" /> סמן כהוצאה קבועה</label>
+      <div style="display:flex;gap:8px;">
+        <button type="button" class="primary-btn" id="finRecatSaveBtn">שמור סיווג</button>
+        <button type="button" class="ghost-btn" id="finRecatCloseBtn" style="height:42px;width:96px;">ביטול</button>
+      </div>
     </div>
   </div>
 
@@ -1683,7 +1780,8 @@
     let finLoadingFlag = false;
     let expandedCats = new Set();
     let activeInsight = null;
-    const LS_FIN_CACHE_PREFIX = "rl_fin_cache_v141_";
+    const LS_FIN_CACHE_PREFIX = "rl_fin_cache_v161_";
+    let recatTarget = null;
     let selectedVacRooms = new Set();
     let rpSelectedRooms = new Set();
     let schSelectedRooms = new Set();
@@ -2853,10 +2951,36 @@
       return m ? `${m[3]}.${m[2]}` : (iso || "");
     }
 
+    function deltaTrafficStyle(deltaPct) {
+      const d = Number(deltaPct || 0);
+      const isLight = document.documentElement.dataset.theme === "light";
+      let hue, sat;
+      if (d <= 0) {
+        const u = Math.min(1, Math.abs(d) / 35);
+        hue = 95 + u * 50;
+        sat = 20 + u * 52;
+      } else if (d <= 20) {
+        const u = d / 20;
+        hue = 95 - u * 48;
+        sat = 20 + u * 48;
+      } else {
+        const u = Math.min(1, (d - 20) / 35);
+        hue = Math.max(4, 47 - u * 43);
+        sat = 68 + u * 14;
+      }
+      const textL = isLight ? 30 : 72;
+      const bgA = isLight ? 0.14 : 0.18;
+      const bdA = isLight ? 0.42 : 0.48;
+      return `background:hsla(${hue.toFixed(0)},${sat.toFixed(0)}%,50%,${bgA});border-color:hsla(${hue.toFixed(0)},${sat.toFixed(0)}%,${isLight ? 42 : 58}%,${bdA});color:hsl(${hue.toFixed(0)},${sat.toFixed(0)}%,${textL}%);`;
+    }
+
     function renderFinanceKpis(d) {
       const deltaSign = d.expenseDeltaPct > 0 ? "+" : "";
+      const deltaPillHtml = d.avg3mExpenses > 0
+        ? `<span class="fin-delta-pill" style="${deltaTrafficStyle(d.expenseDeltaPct)}" title="השוואה לממוצע הוצאות ב-3 החודשים הקודמים">${deltaSign}${d.expenseDeltaPct}% מהממוצע</span>`
+        : "";
       const deltaTxt = d.avg3mExpenses > 0
-        ? `מול ממוצע 3 חוד': ${fmtIls(d.avg3mExpenses)} (${deltaSign}${d.expenseDeltaPct}%)`
+        ? `מול ממוצע 3 חוד': ${fmtIls(d.avg3mExpenses)} ${deltaPillHtml}`
         : "אין היסטוריית 3 חודשים מלאה";
       const netCls = d.netCashflow >= 0 ? "pos" : "neg";
       const afterCls = d.netAfterMaaser >= 0 ? "pos" : "neg";
@@ -3166,6 +3290,7 @@
         price_hike: ["warn", "התייקרות"],
         duplicate: ["danger", "חשד כפול"],
         pace: ["info", "קצב"],
+        reimbursement: ["danger", "החזרים"],
       };
       el.innerHTML = list.map((it, idx) => {
         const [cls, lbl] = badgeMap[it.type] || ["info", "תובנה"];
@@ -3248,6 +3373,140 @@
       `).join("");
     }
 
+    function openRecatModal(tx, mode = "recategorize") {
+      if (!tx) return;
+      recatTarget = { tx, mode };
+      const isOwnExp = mode === "own_expense";
+      $("finRecatTitle").textContent = isOwnExp ? "העבר להוצאה רגילה" : "סיווג קטגוריה";
+      $("finRecatMeta").textContent = `${tx.businessName || ""} · ${fmtShortDate(tx.date)} · ${fmtIls(tx.amount)}${tx.category ? ` · כיום: ${tx.category}` : ""}`;
+      $("finRecatInput").value = isOwnExp ? "" : (tx.category || "");
+      $("finRecatScopeWrap").style.display = isOwnExp ? "none" : "flex";
+      $("finRecatFixedWrap").style.display = isOwnExp ? "none" : "flex";
+      $("finRecatScope").value = "tx";
+      $("finRecatFixed").checked = Boolean(tx.isFixed);
+
+      const presetCats = ["סופר", "שכר דירה", "אוכל בחוץ", "תקשורת ודיגיטל", "בריאות ופארם", "רכב ותחבורה", "הבית שלנו", "ביגוד והנעלה", "פנאי", "מתנות", "אחר"];
+      const dynamicCats = (finData?.categories || []).map((c) => c.name).filter(Boolean);
+      const uniqueCats = [...new Set([...presetCats, ...dynamicCats])].filter((cn) => !cn.includes("הוצאות שחזרו")).slice(0, 12);
+      const chipsHost = $("finRecatQuickChips");
+      chipsHost.innerHTML = uniqueCats.map((cn) =>
+        `<button type="button" class="ctrl-chip" data-recat-pick="${escHtml(cn)}">${escHtml(cn)}</button>`
+      ).join("");
+      chipsHost.querySelectorAll("[data-recat-pick]").forEach((b) => {
+        b.onclick = () => { $("finRecatInput").value = b.dataset.recatPick; };
+      });
+      $("finRecatModal").classList.add("open");
+    }
+
+    function renderFinanceReimbursements(tracker) {
+      const card = $("finReimbCard");
+      const body = $("finReimbBody");
+      const pill = $("finReimbPill");
+      const items = tracker?.items || [];
+      if (!tracker || !items.length) {
+        card.style.display = "none";
+        body.innerHTML = "";
+        return;
+      }
+      card.style.display = "flex";
+      const openItems = items.filter((it) => it.status !== "settled");
+      const settledItems = items.filter((it) => it.status === "settled");
+
+      if (tracker.openCount > 0) {
+        pill.className = `pill ${(tracker.overdueCount > 0 || tracker.isEndOfMonth) ? "danger" : "info"} fin-num`;
+        pill.textContent = `פתוחים: ${tracker.openCount} · ${fmtIls(tracker.openTotal)}`;
+      } else {
+        pill.className = "pill on";
+        pill.textContent = "הכל קוזז ✓";
+      }
+
+      const parts = [];
+      if (tracker.isEndOfMonth && tracker.openCount > 0) {
+        const daysTxt = tracker.daysLeftInMonth > 0 ? `נותרו ${tracker.daysLeftInMonth} ימים לסגירת החודש` : "סוף חודש / חודש סגור";
+        parts.push(`<div class="fin-reimb-eom-alert">⚠ ${daysTxt} — יש ${tracker.openCount} הוצאות שחזרו אלינו בסך ${fmtIls(tracker.openTotal)} שטרם קוזזו.</div>`);
+      }
+
+      openItems.forEach((it, idx) => {
+        const pCls = it.status === "overdue_eom" ? "danger" : it.status === "overdue_week" ? "warn" : "info";
+        const candsHtml = (it.candidates || []).map((c, cIdx) => `
+          <button type="button" class="fin-pbtn primary" data-reimb-link="${idx}:${cIdx}">
+            🔄 קזז מול ${escHtml(c.businessName)} (${fmtIls(c.amount)} · ${escHtml(fmtShortDate(c.date))})
+          </button>
+        `).join("");
+        parts.push(`<div class="fin-reimb-item ${escHtml(it.status)}">
+          <div class="fin-prompt-title">
+            <span style="min-width:0;flex:1;word-break:break-word;">${escHtml(it.businessName)}</span>
+            <span class="pill ${pCls} fin-num">${fmtIls(it.amount)}</span>
+          </div>
+          <div class="fin-prompt-text" style="font-size:12px;">
+            ${escHtml(fmtShortDate(it.date))} · <strong>${escHtml(it.statusLabel)}</strong> · ${escHtml(it.sourceLabel)}
+            ${it.comment ? `<br>הערה: "${escHtml(it.comment)}"` : ""}
+          </div>
+          <div class="fin-prompt-actions">
+            ${candsHtml}
+            <button type="button" class="fin-pbtn" data-reimb-done="${idx}">✓ הוחזר</button>
+            <button type="button" class="fin-pbtn" data-reimb-own="${idx}">🏷 הוצאה רגילה</button>
+          </div>
+        </div>`);
+      });
+
+      if (settledItems.length) {
+        parts.push(`<details style="margin-top:2px;">
+          <summary style="cursor:pointer;font-size:12px;font-weight:700;color:var(--muted);padding:4px 2px;">הוחזרו / קוזזו (${settledItems.length})</summary>
+          <div style="display:flex;flex-direction:column;gap:6px;margin-top:6px;">
+            ${settledItems.map((it) => `
+              <div class="item-row" style="opacity:0.8;">
+                <div class="item-row-info">
+                  <strong>✓ ${escHtml(it.businessName)} · <span class="fin-num">${fmtIls(it.amount)}</span></strong>
+                  <div class="item-row-sub">${escHtml(fmtShortDate(it.date))}${it.linkedIncLabel ? ` · קוזז מול ${escHtml(it.linkedIncLabel)}` : ""}</div>
+                </div>
+                <button type="button" class="mini-btn del" data-reimb-undo="${escHtml(it.txId)}">בטל</button>
+              </div>
+            `).join("")}
+          </div>
+        </details>`);
+      }
+
+      body.innerHTML = parts.join("");
+
+      body.querySelectorAll("[data-reimb-link]").forEach((b) => {
+        b.onclick = () => {
+          const [iIdx, cIdx] = b.dataset.reimbLink.split(":").map(Number);
+          const it = openItems[iIdx];
+          const c = it?.candidates?.[cIdx];
+          if (!it || !c) return;
+          runFinanceAction("reimbursement", {
+            txId: it.txId, status: "reimbursed", linkedIncId: c.incId,
+            incLabel: `${c.businessName} (${fmtIls(c.amount)})`, incDate: c.date,
+            businessName: it.businessName, amount: it.amount, date: it.date,
+          }, `קוזז מול ${c.businessName}`);
+        };
+      });
+      body.querySelectorAll("[data-reimb-done]").forEach((b) => {
+        b.onclick = () => {
+          const it = openItems[Number(b.dataset.reimbDone)];
+          if (!it) return;
+          runFinanceAction("reimbursement", {
+            txId: it.txId, status: "reimbursed", businessName: it.businessName,
+            amount: it.amount, date: it.date,
+          }, "סומן כהוחזר");
+        };
+      });
+      body.querySelectorAll("[data-reimb-own]").forEach((b) => {
+        b.onclick = () => {
+          const it = openItems[Number(b.dataset.reimbOwn)];
+          if (!it) return;
+          openRecatModal({
+            id: it.txId, businessName: it.businessName, date: it.date,
+            amount: it.amount, category: "הוצאות שחזרו אלינו", isFixed: false,
+          }, "own_expense");
+        };
+      });
+      body.querySelectorAll("[data-reimb-undo]").forEach((b) => {
+        b.onclick = () => runFinanceAction("reimbursement_undo", { txId: b.dataset.reimbUndo }, "הקיזוז בוטל");
+      });
+    }
+
     function renderFinanceCategories(categories) {
       const list = categories || [];
       $("finCatsCountPill").textContent = list.length;
@@ -3264,11 +3523,18 @@
         const fixW = c.amount > 0 ? Math.round((c.fixedAmount / c.amount) * totalPct) : 0;
         const varW = Math.max(0, totalPct - fixW);
         let deltaPill = "";
+        let ratioHint = "";
         if (c.avg3m > 0) {
           const sign = c.deltaPct > 0 ? "+" : "";
-          const pCls = c.deltaPct >= 20 ? "warn" : c.deltaPct <= -10 ? "on" : "";
-          deltaPill = `<span class="pill ${pCls}">${sign}${Math.round(c.deltaPct)}%</span>`;
+          const tip = `הוצאת ${fmtIls(c.amount)} מול ממוצע 3 חודשים קודמים (${fmtIls(c.avg3m)})`;
+          deltaPill = `<span class="fin-delta-pill fin-num" style="${deltaTrafficStyle(c.deltaPct)}" title="${escHtml(tip)}">${sign}${Math.round(c.deltaPct)}% מהממוצע</span>`;
+          if (c.deltaPct >= 100) {
+            ratioHint = ` (פי ${(c.amount / c.avg3m).toFixed(1)})`;
+          }
         }
+        const barHtml = c.isFee
+          ? `<div class="fin-mini-seg-fee" style="width:${totalPct}%;"></div>`
+          : `<div class="fin-mini-seg-a" style="width:${fixW}%;"></div><div class="fin-mini-seg-b" style="width:${varW}%;"></div>`;
         let childrenHtml = "";
         if (isOpen) {
           const kids = allTxs
@@ -3280,16 +3546,20 @@
                 <div style="font-weight:700;word-break:break-word;">${escHtml(t.businessName)}</div>
                 <div style="font-size:10.5px;color:var(--muted);">${escHtml(fmtShortDate(t.date))} · ${escHtml(t.sourceLabel)}${t.isFixed ? " · קבוע" : ""}${t.comment ? " · " + escHtml(t.comment) : ""}</div>
               </div>
-              <div class="fin-num" style="font-weight:800;white-space:nowrap;">${fmtIls(t.amount)}</div>
+              <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+                <button type="button" class="fin-recat-btn" data-recat-txid="${escHtml(t.id)}" title="שנה קטגוריה">🏷</button>
+                <span class="fin-num" style="font-weight:800;white-space:nowrap;">${fmtIls(t.amount)}</span>
+              </div>
             </div>
           `).join("") + `</div>`;
         }
         return `<div class="fin-cat-acc">
-          <div class="fin-cat-row ${isOpen ? "expanded" : ""}" data-cat-name="${escHtml(c.name)}">
+          <div class="fin-cat-row ${isOpen ? "expanded" : ""} ${c.isFee ? "fee-cat" : ""}" data-cat-name="${escHtml(c.name)}">
             <div class="fin-cat-top">
               <div class="fin-cat-name">
                 <span class="fin-cat-chev">${isOpen ? "▴" : "▾"}</span>
                 <span>${escHtml(c.name)}</span>
+                ${c.isFee ? `<span class="pill danger">⚠ עמלה</span>` : ""}
                 <span class="fin-mini-pill">${c.txCount}</span>
               </div>
               <div class="fin-cat-right">
@@ -3298,12 +3568,11 @@
               </div>
             </div>
             <div class="fin-mini-bar" style="height:7px;">
-              <div class="fin-mini-seg-a" style="width:${fixW}%;"></div>
-              <div class="fin-mini-seg-b" style="width:${varW}%;"></div>
+              ${barHtml}
             </div>
             <div class="fin-cat-meta">
               <span>${c.sharePct}% מההוצאות${c.fixedAmount > 0 ? ` · קבוע ${fmtIls(c.fixedAmount)}` : ""}</span>
-              <span>${c.avg3m > 0 ? `ממוצע 3 חוד': ${fmtIls(c.avg3m)}` : "ללא היסטוריה"}</span>
+              <span>${c.avg3m > 0 ? `ממוצע 3 חוד': ${fmtIls(c.avg3m)}${ratioHint}` : "ללא היסטוריה"}</span>
             </div>
           </div>
           ${childrenHtml}
@@ -3316,6 +3585,13 @@
           if (expandedCats.has(name)) expandedCats.delete(name);
           else expandedCats.add(name);
           renderFinanceCategories(finData?.categories || []);
+        };
+      });
+      host.querySelectorAll("[data-recat-txid]").forEach((btn) => {
+        btn.onclick = (e) => {
+          e.stopPropagation();
+          const tx = (finData?.transactions || []).find((x) => x.id === btn.dataset.recatTxid);
+          if (tx) openRecatModal(tx, "recategorize");
         };
       });
     }
@@ -3360,12 +3636,15 @@
       host.innerHTML = filtered.slice(0, 200).map((t) => {
         const amtCls = t.isExcluded ? "excluded" : t.isIncome ? "income" : "";
         const amtStr = t.isIncome ? fmtIls(t.amount, true) : fmtIls(t.amount);
-        return `<div class="fin-tx-row ${t.isExcluded ? "excluded" : ""}">
+        const catChip = t.isIncome
+          ? `<span class="fin-mini-pill">${escHtml(t.category)}</span>`
+          : `<button type="button" class="fin-recat-btn" data-tx-recat="${escHtml(t.id)}" title="שנה קטגוריה">🏷 ${escHtml(t.category)}</button>`;
+        return `<div class="fin-tx-row ${t.isExcluded ? "excluded" : ""} ${t.isFee ? "fee-tx" : ""}">
           <div class="fin-tx-main">
             <div class="fin-tx-biz">${escHtml(t.businessName)}</div>
             <div class="fin-tx-tags">
               <span>${escHtml(fmtShortDate(t.date))}</span>
-              <span class="fin-mini-pill">${escHtml(t.category)}</span>
+              ${catChip}
               ${t.isFixed ? `<span class="fin-mini-pill fixed">קבוע</span>` : ""}
               ${t.heverLinked ? `<span class="fin-mini-pill hever">חבר</span>` : ""}
               ${t.isOffset ? `<span class="fin-mini-pill offset">מקוזז</span>` : (t.isExcluded ? `<span class="fin-mini-pill excl">מוחרג</span>` : "")}
@@ -3376,6 +3655,12 @@
           <div class="fin-tx-amt ${amtCls}">${amtStr}</div>
         </div>`;
       }).join("");
+      host.querySelectorAll("[data-tx-recat]").forEach((btn) => {
+        btn.onclick = () => {
+          const tx = all.find((x) => x.id === btn.dataset.txRecat);
+          if (tx) openRecatModal(tx, "recategorize");
+        };
+      });
     }
 
     function renderFinance(data, fromCache = false) {
@@ -3399,6 +3684,7 @@
       $("finBody").style.display = "flex";
       renderFinanceKpis(data);
       renderFinancePrompts(data);
+      renderFinanceReimbursements(data.reimbursementTracker);
       renderFinanceInsights(data.insights || []);
       renderFinanceTrend(data.trendWindow || data.trend4m || [], data.month);
       renderFinanceSources(data.sources || []);
@@ -3521,6 +3807,14 @@
       Object.entries(st.hever_links || {}).forEach(([tid, info]) => {
         items.push(`<div class="item-row"><div class="item-row-info"><strong>🏷 ${escHtml(info.action === "link" ? info.businessName : info.origBusinessName || tid)}</strong><div class="item-row-sub">${info.action === "link" ? "שיוך חבר · " + escHtml(info.category || "") : "התעלמות"} · ${fmtIls(info.amount)}</div></div><button type="button" class="mini-btn del" data-undo-hev="${escHtml(tid)}">בטל</button></div>`);
       });
+      Object.entries(st.category_overrides || {}).forEach(([key, info]) => {
+        const lbl = info.scope === "biz" ? `קבוע לעסק: ${info.businessName}` : `תנועה בודדת: ${info.businessName}`;
+        items.push(`<div class="item-row"><div class="item-row-info"><strong>🗂 ${escHtml(lbl)}</strong><div class="item-row-sub">סווג ל־${escHtml(info.category || "")}${info.isFixed === true ? " · קבוע" : ""}</div></div><button type="button" class="mini-btn del" data-undo-catov="${escHtml(key)}">בטל</button></div>`);
+      });
+      Object.entries(st.reimbursements || {}).forEach(([tid, info]) => {
+        const lbl = info.status === "own_expense" ? `הועבר ל־${info.targetCategory || "הוצאה רגילה"}` : "סומן כהוחזר / קוזז";
+        items.push(`<div class="item-row"><div class="item-row-info"><strong>💸 ${escHtml(info.businessName || tid)}</strong><div class="item-row-sub">${escHtml(lbl)} · ${fmtIls(info.amount)}</div></div><button type="button" class="mini-btn del" data-undo-reimb="${escHtml(tid)}">בטל</button></div>`);
+      });
       hHost.innerHTML = items.length ? items.join("") : `<div class="fin-empty">אין עדיין פריטים שטופלו.</div>`;
 
       hHost.querySelectorAll("[data-undo-perm]").forEach((b) => {
@@ -3534,6 +3828,12 @@
       });
       hHost.querySelectorAll("[data-undo-hev]").forEach((b) => {
         b.onclick = () => runFinanceAction("hever_undo", { txId: b.dataset.undoHev }, "השיוך בוטל");
+      });
+      hHost.querySelectorAll("[data-undo-catov]").forEach((b) => {
+        b.onclick = () => runFinanceAction("recategorize_undo", { key: b.dataset.undoCatov }, "הסיווג בוטל");
+      });
+      hHost.querySelectorAll("[data-undo-reimb]").forEach((b) => {
+        b.onclick = () => runFinanceAction("reimbursement_undo", { txId: b.dataset.undoReimb }, "טיפול ההחזר בוטל");
       });
     }
 
@@ -4056,6 +4356,29 @@
     };
     $("finSettingsCloseBtn").onclick = () => $("finSettingsModal").classList.remove("open");
 
+    // Category Reclassify modal events (v1.6.1)
+    $("finRecatCloseBtn").onclick = () => { $("finRecatModal").classList.remove("open"); recatTarget = null; };
+    $("finRecatSaveBtn").onclick = async () => {
+      if (!recatTarget) return;
+      const cat = $("finRecatInput").value.trim();
+      if (!cat) { showToast("נא לבחור או להזין קטגוריה", "err"); return; }
+      const { tx, mode } = recatTarget;
+      $("finRecatModal").classList.remove("open");
+      recatTarget = null;
+      if (mode === "own_expense") {
+        await runFinanceAction("reimbursement", {
+          txId: tx.id, status: "own_expense", targetCategory: cat,
+          businessName: tx.businessName, amount: tx.amount, date: tx.date,
+        }, `הועבר ל־${cat}`);
+      } else {
+        await runFinanceAction("recategorize", {
+          txId: tx.id, businessName: tx.origBusinessName || tx.businessName,
+          category: cat, scope: $("finRecatScope").value,
+          isFixed: $("finRecatFixed").checked,
+        }, `סווג ל־${cat}`);
+      }
+    };
+
     // Maaser Settings modal events
     $("mSetSaveBtn").onclick = () => {
       const mUrl = $("mSetUrl").value.trim();
@@ -4093,6 +4416,10 @@
     $("themeBtn").onclick = () => {
       haptic(10); const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
       document.documentElement.dataset.theme = next; localStorage.setItem(LS_THEME, next); $("themeBtn").textContent = next === "dark" ? "☀" : "🌙";
+      if (finData && finData.ok && activeTab === "cashflow") {
+        renderFinanceKpis(finData);
+        renderFinanceCategories(finData.categories || []);
+      }
     };
     $("settingsBtn").onclick = () => {
       if (activeTab === "cashflow") openFinSettings("fpaneCards");
