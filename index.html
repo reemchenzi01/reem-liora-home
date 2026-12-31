@@ -439,6 +439,11 @@
       border: 1px solid var(--border-strong); background: var(--card-2); color: var(--ink);
       font-size: 15px; font-weight: 700; cursor: pointer; display: grid; place-items: center; flex-shrink: 0;
     }
+    .fin-nav-arrow.with-lbl {
+      width: auto; min-width: 60px; padding: 0 9px;
+      display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+      font-size: 12px; white-space: nowrap;
+    }
     .fin-nav-arrow:disabled { opacity: 0.4; cursor: not-allowed; }
     .fin-nav-arrow:active:not(:disabled) { transform: scale(0.93); }
 
@@ -618,8 +623,13 @@
     html[data-theme="light"] .fin-pbtn.primary { color: #ffffff; }
     .fin-pbtn:active { transform: scale(0.96); }
 
-    .fin-trend-scroll { overflow-x: auto; padding-bottom: 4px; -webkit-overflow-scrolling: touch; }
-    .fin-trend-scroll svg { min-width: 470px; width: 100%; height: auto; display: block; }
+    .fin-grid-2 > * { min-width: 0; max-width: 100%; }
+    #finTrendCard { min-width: 0; overflow: hidden; }
+    .fin-trend-scroll {
+      width: 100%; max-width: 100%; overflow-x: auto; overflow-y: hidden;
+      padding-bottom: 6px; -webkit-overflow-scrolling: touch; touch-action: pan-x;
+      direction: ltr;
+    }
     .fin-trend-nav { display: flex; align-items: center; gap: 5px; }
     .fin-mini-nav-btn {
       width: 28px; height: 28px; border-radius: 8px;
@@ -710,6 +720,34 @@
       display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px;
       font-size: 10.5px; font-weight: 800; border: 1px solid transparent; white-space: nowrap;
     }
+    .fin-reimb-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: var(--card-2); border: 1px solid var(--border);
+      border-radius: 13px; padding: 9px 11px; cursor: pointer;
+      transition: border-color 0.15s ease;
+    }
+    .fin-reimb-row:hover { border-color: var(--accent-border); }
+    .fin-reimb-inc-list {
+      display: flex; flex-direction: column; gap: 6px;
+      max-height: 210px; overflow-y: auto; padding-left: 2px;
+    }
+    .fin-reimb-inc-opt {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: var(--card-2); border: 1px solid var(--border);
+      border-radius: 11px; padding: 8px 10px; cursor: pointer; text-align: right;
+      color: var(--ink); font-family: inherit; font-size: 12px; width: 100%;
+    }
+    .fin-reimb-inc-opt.selected { border-color: var(--accent-border); background: var(--accent-soft); }
+    .fin-reimb-note {
+      background: var(--amber-soft); border: 1px solid rgba(251, 191, 36, 0.36);
+      border-radius: 11px; padding: 6px 10px; font-size: 11.5px; font-weight: 700; color: var(--amber);
+    }
+    .fin-budget-btn {
+      border: 1px solid var(--border); background: var(--card); color: var(--muted);
+      border-radius: 999px; padding: 1px 7px; font-family: inherit; font-size: 10.5px; font-weight: 700;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 3px;
+    }
+    .fin-budget-btn.has-target { border-color: var(--accent-border); background: var(--accent-soft); color: var(--accent); }
 
     @media (min-width: 960px) {
       body { padding-bottom: 18px; padding-right: 192px; }
@@ -1013,14 +1051,14 @@
     <section id="tabCashflow" class="tab-view">
       <div class="fin-stack">
         <div class="fin-head">
-          <button type="button" class="fin-nav-arrow" id="finPrevMonthBtn" title="חודש קודם" aria-label="חודש קודם">◀</button>
+          <button type="button" class="fin-nav-arrow with-lbl" id="finPrevMonthBtn" title="חודש קודם" aria-label="חודש קודם">▶ קודם</button>
           <div class="fin-month-nav">
             <div style="flex:1;min-width:0;">
               <div class="fin-month-title" id="finMonthLabel">תזרים</div>
               <div class="fin-month-sub" id="finMonthSub">טוען נתונים מרייזאפ...</div>
             </div>
           </div>
-          <button type="button" class="fin-nav-arrow" id="finNextMonthBtn" title="חודש הבא" aria-label="חודש הבא">▶</button>
+          <button type="button" class="fin-nav-arrow with-lbl" id="finNextMonthBtn" title="חודש הבא" aria-label="חודש הבא">הבא ◀</button>
           <button type="button" class="fin-nav-arrow" id="finRefreshBtn" title="רענן תזרים" aria-label="רענן תזרים">↻</button>
         </div>
 
@@ -1100,12 +1138,12 @@
                   <div class="card-ico">📊</div>
                   <div>
                     <div class="card-title">מגמה רב־חודשית</div>
-                    <div class="card-sub">גלול הצידה · לחיצה על חודש עוברת אליו</div>
+                    <div class="card-sub">12 חודשים · גלול ימינה/שמאלה · לחץ על חודש לבחירה</div>
                   </div>
                 </div>
                 <div class="fin-trend-nav">
-                  <button type="button" class="fin-mini-nav-btn" id="finTrendPrevBtn" title="3 חודשים אחורה" aria-label="חודשים קודמים">◀</button>
-                  <button type="button" class="fin-mini-nav-btn" id="finTrendNextBtn" title="3 חודשים קדימה" aria-label="חודשים הבאים">▶</button>
+                  <button type="button" class="fin-mini-nav-btn" id="finTrendPrevBtn" title="6 חודשים אחורה" aria-label="חודשים קודמים">▶</button>
+                  <button type="button" class="fin-mini-nav-btn" id="finTrendNextBtn" title="6 חודשים קדימה" aria-label="חודשים הבאים">◀</button>
                 </div>
               </div>
               <div class="fin-legend">
@@ -1143,9 +1181,9 @@
             </div>
             <div class="fin-scale-legend">
               <div class="fin-scale-labels">
-                <span style="color:var(--emerald);">פחות מממוצע 3 חוד' (חיסכון)</span>
-                <span>כממוצע</span>
-                <span style="color:var(--red);">מעל הממוצע (חריגה)</span>
+                <span style="color:var(--emerald);">פחות מהממוצע / היעד (חיסכון)</span>
+                <span>כממוצע / ביעד</span>
+                <span style="color:var(--red);">מעל הממוצע / היעד (חריגה)</span>
               </div>
               <div class="fin-scale-bar"></div>
               <div class="fin-legend" style="gap:10px;font-size:10.5px;">
@@ -1457,6 +1495,56 @@
         <button type="button" class="primary-btn" id="finRecatSaveBtn">שמור סיווג</button>
         <button type="button" class="ghost-btn" id="finRecatCloseBtn" style="height:42px;width:96px;">ביטול</button>
       </div>
+    </div>
+  </div>
+
+  <!-- Reimbursement Detail & Manual Income Picker Modal (v1.6.2) -->
+  <div class="modal-backdrop" id="finReimbModal">
+    <div class="modal-card" style="max-width:440px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <h2 id="finReimbModalTitle">טיפול בהחזר</h2>
+        <span class="pill" id="finReimbModalBadge">₪0</span>
+      </div>
+      <div id="finReimbModalMeta" style="background:var(--card-2);border:1px solid var(--border);border-radius:12px;padding:9px 11px;font-size:12px;line-height:1.45;"></div>
+      <div id="finReimbSuggestWrap" style="display:none;flex-direction:column;gap:6px;">
+        <div class="card-sub" style="font-weight:700;">התאמות מוצעות:</div>
+        <div id="finReimbSuggestList" style="display:flex;flex-direction:column;gap:6px;"></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px;">
+        <div class="card-sub" style="font-weight:700;">בחר הכנסה לקיזוז (מכל ההכנסות האחרונות):</div>
+        <input type="search" class="fin-search" id="finReimbIncSearch" placeholder="חפש שם, ביט, פייבוקס או סכום..." style="height:36px;font-size:12.5px;" />
+        <div class="fin-reimb-inc-list" id="finReimbIncList"></div>
+        <button type="button" class="primary-btn" id="finReimbLinkPickedBtn" disabled style="height:38px;font-size:13px;">🔄 קזז מול ההכנסה שנבחרה</button>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;">
+        <button type="button" class="fin-pbtn" id="finReimbMarkDoneBtn" style="flex:1;">✓ הוחזר (ללא קישור)</button>
+        <button type="button" class="fin-pbtn" id="finReimbToOwnBtn" style="flex:1;">🏷 הוצאה רגילה</button>
+      </div>
+      <button type="button" class="ghost-btn" id="finReimbModalCloseBtn">סגור</button>
+    </div>
+  </div>
+
+  <!-- Category Budget Target Modal (v1.6.2) -->
+  <div class="modal-backdrop" id="finBudgetModal">
+    <div class="modal-card" style="max-width:380px;">
+      <h2 id="finBudgetTitle">🎯 יעד לקטגוריה</h2>
+      <div class="card-sub" id="finBudgetMeta"></div>
+      <div class="field">
+        <label for="finBudgetAmount">סכום יעד (₪)</label>
+        <input type="number" id="finBudgetAmount" min="0" step="50" placeholder="למשל: 2500" />
+      </div>
+      <div class="field">
+        <label for="finBudgetScope">טווח היעד</label>
+        <select id="finBudgetScope">
+          <option value="permanent">יעד קבוע לכל חודש</option>
+          <option value="month">יעד לחודש נוכחי בלבד</option>
+        </select>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button type="button" class="primary-btn" id="finBudgetSaveBtn">שמור יעד</button>
+        <button type="button" class="ghost-btn" id="finBudgetDeleteBtn" style="height:42px;width:96px;display:none;">הסר יעד</button>
+      </div>
+      <button type="button" class="ghost-btn" id="finBudgetCloseBtn">ביטול</button>
     </div>
   </div>
 
@@ -1780,8 +1868,11 @@
     let finLoadingFlag = false;
     let expandedCats = new Set();
     let activeInsight = null;
-    const LS_FIN_CACHE_PREFIX = "rl_fin_cache_v161_";
+    const LS_FIN_CACHE_PREFIX = "rl_fin_cache_v162_";
     let recatTarget = null;
+    let activeReimbItem = null;
+    let activeReimbPickedInc = null;
+    let activeBudgetCat = null;
     let selectedVacRooms = new Set();
     let rpSelectedRooms = new Set();
     let schSelectedRooms = new Set();
@@ -2951,6 +3042,14 @@
       return m ? `${m[3]}.${m[2]}` : (iso || "");
     }
 
+    const HEB_MONTHS_SHORT = ["ינו'", "פבר'", "מרץ", "אפר'", "מאי", "יוני", "יולי", "אוג'", "ספט'", "אוק'", "נוב'", "דצמ'"];
+    function fmtMonthShortHeb(ym) {
+      const m = /^(\d{4})-(\d{2})$/.exec(String(ym || ""));
+      if (!m) return ym || "";
+      const mo = parseInt(m[2], 10);
+      return HEB_MONTHS_SHORT[mo - 1] || m[2];
+    }
+
     function deltaTrafficStyle(deltaPct) {
       const d = Number(deltaPct || 0);
       const isLight = document.documentElement.dataset.theme === "light";
@@ -2975,13 +3074,15 @@
     }
 
     function renderFinanceKpis(d) {
+      const bm = d.baselineMonths || 6;
+      const baseExp = d.avgBaselineExpenses ?? d.avg3mExpenses ?? 0;
       const deltaSign = d.expenseDeltaPct > 0 ? "+" : "";
-      const deltaPillHtml = d.avg3mExpenses > 0
-        ? `<span class="fin-delta-pill" style="${deltaTrafficStyle(d.expenseDeltaPct)}" title="השוואה לממוצע הוצאות ב-3 החודשים הקודמים">${deltaSign}${d.expenseDeltaPct}% מהממוצע</span>`
+      const deltaPillHtml = baseExp > 0
+        ? `<span class="fin-delta-pill" style="${deltaTrafficStyle(d.expenseDeltaPct)}" title="השוואה לממוצע הוצאות ב-${bm} החודשים הקודמים">${deltaSign}${d.expenseDeltaPct}% מהממוצע</span>`
         : "";
-      const deltaTxt = d.avg3mExpenses > 0
-        ? `מול ממוצע 3 חוד': ${fmtIls(d.avg3mExpenses)} ${deltaPillHtml}`
-        : "אין היסטוריית 3 חודשים מלאה";
+      const deltaTxt = baseExp > 0
+        ? `מול ממוצע ${bm} חוד': ${fmtIls(baseExp)} ${deltaPillHtml}`
+        : `אין היסטוריית ${bm} חודשים מלאה`;
       const netCls = d.netCashflow >= 0 ? "pos" : "neg";
       const afterCls = d.netAfterMaaser >= 0 ? "pos" : "neg";
       const maaserSheetLine = d.maaserSheetBalance !== null && d.maaserSheetBalance !== undefined
@@ -3317,12 +3418,12 @@
         host.innerHTML = `<div class="fin-empty">אין מספיק חודשים למגמה.</div>`;
         return;
       }
-      const w = Math.max(470, items.length * 82), h = 160;
-      const padTop = 22, padBot = 30, padSide = 14;
+      const colW = 64, padSide = 16;
+      const w = Math.max(360, items.length * colW + padSide * 2), h = 162;
+      const padTop = 22, padBot = 30;
       const plotH = h - padTop - padBot;
       const maxVal = Math.max(1, ...items.flatMap((m) => [Number(m.income || 0), Number(m.expenses || 0)]));
-      const colW = (w - padSide * 2) / items.length;
-      const barW = Math.min(20, colW * 0.27);
+      const barW = 19;
 
       const colsSvg = items.map((m, idx) => {
         const cx = padSide + colW * idx + colW / 2;
@@ -3343,9 +3444,8 @@
         </g>`;
       }).join("");
 
-      host.innerHTML = `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="מגמה רב חודשית">${colsSvg}</svg>`;
-      // Scroll to the rightmost (most recent) end when viewing default window
-      host.scrollLeft = host.scrollWidth;
+      host.innerHTML = `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" style="width:${w}px;min-width:${w}px;height:${h}px;display:block;" role="img" aria-label="מגמה רב חודשית">${colsSvg}</svg>`;
+      requestAnimationFrame(() => { host.scrollLeft = host.scrollWidth; });
       host.querySelectorAll("[data-trend-month]").forEach((g) => {
         g.onclick = () => {
           const m = g.dataset.trendMonth;
@@ -3385,7 +3485,7 @@
       $("finRecatScope").value = "tx";
       $("finRecatFixed").checked = Boolean(tx.isFixed);
 
-      const presetCats = ["סופר", "שכר דירה", "אוכל בחוץ", "תקשורת ודיגיטל", "בריאות ופארם", "רכב ותחבורה", "הבית שלנו", "ביגוד והנעלה", "פנאי", "מתנות", "אחר"];
+      const presetCats = ["סופר", "שכר דירה", "דיור, ביטוח ומנויים", "אוכל בחוץ", "בריאות ופארם", "רכב ותחבורה", "הבית שלנו", "ביגוד והנעלה", "פנאי", "מתנות", "אחר"];
       const dynamicCats = (finData?.categories || []).map((c) => c.name).filter(Boolean);
       const uniqueCats = [...new Set([...presetCats, ...dynamicCats])].filter((cn) => !cn.includes("הוצאות שחזרו")).slice(0, 12);
       const chipsHost = $("finRecatQuickChips");
@@ -3396,6 +3496,93 @@
         b.onclick = () => { $("finRecatInput").value = b.dataset.recatPick; };
       });
       $("finRecatModal").classList.add("open");
+    }
+
+    function renderReimbIncomeList(query = "") {
+      const host = $("finReimbIncList");
+      const allInc = finData?.reimbursementTracker?.availableIncomes || [];
+      const q = String(query || "").trim().toLowerCase();
+      const filtered = q
+        ? allInc.filter((inc) => `${inc.businessName} ${inc.sourceLabel} ${inc.category} ${inc.comment} ${inc.amount}`.toLowerCase().includes(q))
+        : allInc;
+      if (!filtered.length) {
+        host.innerHTML = `<div class="fin-empty" style="padding:10px;">לא נמצאו הכנסות תואמות.</div>`;
+        return;
+      }
+      host.innerHTML = filtered.slice(0, 40).map((inc) => {
+        const sel = activeReimbPickedInc && activeReimbPickedInc.incId === inc.incId;
+        return `<button type="button" class="fin-reimb-inc-opt ${sel ? "selected" : ""}" data-pick-inc="${escHtml(inc.incId)}">
+          <div style="min-width:0;flex:1;">
+            <div style="font-weight:700;word-break:break-word;">${escHtml(inc.businessName)}</div>
+            <div style="font-size:10.5px;color:var(--muted);">${escHtml(fmtShortDate(inc.date))} · ${escHtml(inc.sourceLabel)}${inc.comment ? " · " + escHtml(inc.comment) : ""}</div>
+          </div>
+          <span class="fin-num" style="font-weight:800;color:var(--emerald);white-space:nowrap;">+${fmtIls(inc.amount)}</span>
+        </button>`;
+      }).join("");
+      host.querySelectorAll("[data-pick-inc]").forEach((b) => {
+        b.onclick = () => {
+          const picked = filtered.find((x) => x.incId === b.dataset.pickInc);
+          if (!picked) return;
+          activeReimbPickedInc = picked;
+          $("finReimbLinkPickedBtn").disabled = false;
+          renderReimbIncomeList($("finReimbIncSearch").value);
+        };
+      });
+    }
+
+    function openReimbModal(it) {
+      if (!it) return;
+      activeReimbItem = it;
+      activeReimbPickedInc = null;
+      $("finReimbModalTitle").textContent = it.businessName || "טיפול בהחזר";
+      const badge = $("finReimbModalBadge");
+      const pCls = it.status === "overdue_eom" ? "danger" : it.status === "overdue_week" ? "warn" : "info";
+      badge.className = `pill ${pCls} fin-num`;
+      badge.textContent = fmtIls(it.amount);
+      $("finReimbModalMeta").innerHTML = `${escHtml(fmtShortDate(it.date))} · <strong>${escHtml(it.statusLabel)}</strong> · ${escHtml(it.sourceLabel)}${it.comment ? `<br>הערה: "${escHtml(it.comment)}"` : ""}`;
+      const sugWrap = $("finReimbSuggestWrap");
+      const sugList = $("finReimbSuggestList");
+      const cands = it.candidates || [];
+      if (cands.length) {
+        sugWrap.style.display = "flex";
+        sugList.innerHTML = cands.map((c, idx) => `
+          <button type="button" class="fin-pbtn primary" data-reimb-sug="${idx}">
+            🔄 ${escHtml(c.businessName)} · ${fmtIls(c.amount)} (${escHtml(fmtShortDate(c.date))} · ${escHtml(c.matchLabel || "התאמה")})
+          </button>
+        `).join("");
+        sugList.querySelectorAll("[data-reimb-sug]").forEach((b) => {
+          b.onclick = () => {
+            const c = cands[Number(b.dataset.reimbSug)];
+            if (!c) return;
+            $("finReimbModal").classList.remove("open");
+            runFinanceAction("reimbursement", {
+              txId: it.txId, status: "reimbursed", linkedIncId: c.incId,
+              incLabel: `${c.businessName} (${fmtIls(c.amount)})`, incDate: c.date,
+              businessName: it.businessName, amount: it.amount, date: it.date,
+            }, `קוזז מול ${c.businessName}`);
+          };
+        });
+      } else {
+        sugWrap.style.display = "none";
+        sugList.innerHTML = "";
+      }
+      $("finReimbIncSearch").value = "";
+      $("finReimbLinkPickedBtn").disabled = true;
+      renderReimbIncomeList("");
+      $("finReimbModal").classList.add("open");
+    }
+
+    function openBudgetModal(catObj) {
+      if (!catObj) return;
+      activeBudgetCat = catObj;
+      const bm = finData?.baselineMonths || 6;
+      const avgVal = catObj.avgBaseline ?? catObj.avg3m ?? 0;
+      $("finBudgetTitle").textContent = `🎯 יעד: ${catObj.name}`;
+      $("finBudgetMeta").textContent = `החודש: ${fmtIls(catObj.amount)} · ממוצע ${bm} חוד': ${fmtIls(avgVal)}`;
+      $("finBudgetAmount").value = catObj.targetAmount ? String(catObj.targetAmount) : "";
+      $("finBudgetScope").value = catObj.targetScope === "month" ? "month" : "permanent";
+      $("finBudgetDeleteBtn").style.display = catObj.targetAmount ? "inline-flex" : "none";
+      $("finBudgetModal").classList.add("open");
     }
 
     function renderFinanceReimbursements(tracker) {
@@ -3413,8 +3600,8 @@
       const settledItems = items.filter((it) => it.status === "settled");
 
       if (tracker.openCount > 0) {
-        pill.className = `pill ${(tracker.overdueCount > 0 || tracker.isEndOfMonth) ? "danger" : "info"} fin-num`;
-        pill.textContent = `פתוחים: ${tracker.openCount} · ${fmtIls(tracker.openTotal)}`;
+        pill.className = `pill ${(tracker.overdueCount > 0 || tracker.isEndOfMonth) ? "warn" : "info"} fin-num`;
+        pill.textContent = `${tracker.openCount} פתוחים · ${fmtIls(tracker.openTotal)}`;
       } else {
         pill.className = "pill on";
         pill.textContent = "הכל קוזז ✓";
@@ -3422,30 +3609,22 @@
 
       const parts = [];
       if (tracker.isEndOfMonth && tracker.openCount > 0) {
-        const daysTxt = tracker.daysLeftInMonth > 0 ? `נותרו ${tracker.daysLeftInMonth} ימים לסגירת החודש` : "סוף חודש / חודש סגור";
-        parts.push(`<div class="fin-reimb-eom-alert">⚠ ${daysTxt} — יש ${tracker.openCount} הוצאות שחזרו אלינו בסך ${fmtIls(tracker.openTotal)} שטרם קוזזו.</div>`);
+        const daysTxt = tracker.daysLeftInMonth > 0 ? `סוף חודש (${tracker.daysLeftInMonth} ימים)` : "חודש סגור";
+        parts.push(`<div class="fin-reimb-note">⚠ ${daysTxt} — ${tracker.openCount} החזרים פתוחים בסך ${fmtIls(tracker.openTotal)}.</div>`);
       }
 
       openItems.forEach((it, idx) => {
         const pCls = it.status === "overdue_eom" ? "danger" : it.status === "overdue_week" ? "warn" : "info";
-        const candsHtml = (it.candidates || []).map((c, cIdx) => `
-          <button type="button" class="fin-pbtn primary" data-reimb-link="${idx}:${cIdx}">
-            🔄 קזז מול ${escHtml(c.businessName)} (${fmtIls(c.amount)} · ${escHtml(fmtShortDate(c.date))})
-          </button>
-        `).join("");
-        parts.push(`<div class="fin-reimb-item ${escHtml(it.status)}">
-          <div class="fin-prompt-title">
-            <span style="min-width:0;flex:1;word-break:break-word;">${escHtml(it.businessName)}</span>
-            <span class="pill ${pCls} fin-num">${fmtIls(it.amount)}</span>
+        const shortTag = it.status === "overdue_eom" ? "סוף חודש" : it.status === "overdue_week" ? `${it.ageDays} ימים` : "ממתין";
+        parts.push(`<div class="fin-reimb-row" data-reimb-open="${idx}">
+          <div style="min-width:0;flex:1;">
+            <div style="font-size:13px;font-weight:700;word-break:break-word;">${escHtml(it.businessName)}</div>
+            <div style="font-size:11px;color:var(--muted);">${escHtml(fmtShortDate(it.date))} · ${escHtml(it.sourceLabel)}</div>
           </div>
-          <div class="fin-prompt-text" style="font-size:12px;">
-            ${escHtml(fmtShortDate(it.date))} · <strong>${escHtml(it.statusLabel)}</strong> · ${escHtml(it.sourceLabel)}
-            ${it.comment ? `<br>הערה: "${escHtml(it.comment)}"` : ""}
-          </div>
-          <div class="fin-prompt-actions">
-            ${candsHtml}
-            <button type="button" class="fin-pbtn" data-reimb-done="${idx}">✓ הוחזר</button>
-            <button type="button" class="fin-pbtn" data-reimb-own="${idx}">🏷 הוצאה רגילה</button>
+          <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+            <span class="pill ${pCls}">${shortTag}</span>
+            <span class="fin-num" style="font-size:13.5px;font-weight:800;">${fmtIls(it.amount)}</span>
+            <span style="font-size:11px;color:var(--muted);">◂</span>
           </div>
         </div>`);
       });
@@ -3469,37 +3648,10 @@
 
       body.innerHTML = parts.join("");
 
-      body.querySelectorAll("[data-reimb-link]").forEach((b) => {
-        b.onclick = () => {
-          const [iIdx, cIdx] = b.dataset.reimbLink.split(":").map(Number);
-          const it = openItems[iIdx];
-          const c = it?.candidates?.[cIdx];
-          if (!it || !c) return;
-          runFinanceAction("reimbursement", {
-            txId: it.txId, status: "reimbursed", linkedIncId: c.incId,
-            incLabel: `${c.businessName} (${fmtIls(c.amount)})`, incDate: c.date,
-            businessName: it.businessName, amount: it.amount, date: it.date,
-          }, `קוזז מול ${c.businessName}`);
-        };
-      });
-      body.querySelectorAll("[data-reimb-done]").forEach((b) => {
-        b.onclick = () => {
-          const it = openItems[Number(b.dataset.reimbDone)];
-          if (!it) return;
-          runFinanceAction("reimbursement", {
-            txId: it.txId, status: "reimbursed", businessName: it.businessName,
-            amount: it.amount, date: it.date,
-          }, "סומן כהוחזר");
-        };
-      });
-      body.querySelectorAll("[data-reimb-own]").forEach((b) => {
-        b.onclick = () => {
-          const it = openItems[Number(b.dataset.reimbOwn)];
-          if (!it) return;
-          openRecatModal({
-            id: it.txId, businessName: it.businessName, date: it.date,
-            amount: it.amount, category: "הוצאות שחזרו אלינו", isFixed: false,
-          }, "own_expense");
+      body.querySelectorAll("[data-reimb-open]").forEach((row) => {
+        row.onclick = () => {
+          const it = openItems[Number(row.dataset.reimbOpen)];
+          if (it) openReimbModal(it);
         };
       });
       body.querySelectorAll("[data-reimb-undo]").forEach((b) => {
@@ -3515,6 +3667,7 @@
         host.innerHTML = `<div class="fin-empty">אין הוצאות להצגה בחודש זה.</div>`;
         return;
       }
+      const bm = finData?.baselineMonths || 6;
       const allTxs = finData?.transactions || [];
       const maxAmt = Math.max(1, ...list.map((c) => Number(c.amount || 0)));
       host.innerHTML = list.map((c) => {
@@ -3522,15 +3675,24 @@
         const totalPct = Math.max(3, Math.round((c.amount / maxAmt) * 100));
         const fixW = c.amount > 0 ? Math.round((c.fixedAmount / c.amount) * totalPct) : 0;
         const varW = Math.max(0, totalPct - fixW);
+        const avgVal = c.avgBaseline ?? c.avg3m ?? 0;
+        const hasTarget = Number(c.targetAmount || 0) > 0;
         let deltaPill = "";
-        let ratioHint = "";
-        if (c.avg3m > 0) {
+        let metaRight = "";
+        if (hasTarget) {
+          const tSign = c.targetDeltaPct > 0 ? "+" : "";
+          const tTip = `הוצאת ${fmtIls(c.amount)} מול יעד ${c.targetScope === "month" ? "חודשי" : "קבוע"} (${fmtIls(c.targetAmount)})`;
+          deltaPill = `<span class="fin-delta-pill fin-num" style="${deltaTrafficStyle(c.targetDeltaPct)}" title="${escHtml(tTip)}">${tSign}${Math.round(c.targetDeltaPct)}% מהיעד</span>`;
+          const avgSign = c.deltaPct > 0 ? "+" : "";
+          metaRight = `🎯 ${fmtIls(c.targetAmount)} (${Math.round(c.targetUsedPct || 0)}%)${avgVal > 0 ? ` · ממוצע ${bm}ח': ${fmtIls(avgVal)} (${avgSign}${Math.round(c.deltaPct)}%)` : ""}`;
+        } else if (avgVal > 0) {
           const sign = c.deltaPct > 0 ? "+" : "";
-          const tip = `הוצאת ${fmtIls(c.amount)} מול ממוצע 3 חודשים קודמים (${fmtIls(c.avg3m)})`;
+          const tip = `הוצאת ${fmtIls(c.amount)} מול ממוצע ${bm} חודשים קודמים (${fmtIls(avgVal)})`;
           deltaPill = `<span class="fin-delta-pill fin-num" style="${deltaTrafficStyle(c.deltaPct)}" title="${escHtml(tip)}">${sign}${Math.round(c.deltaPct)}% מהממוצע</span>`;
-          if (c.deltaPct >= 100) {
-            ratioHint = ` (פי ${(c.amount / c.avg3m).toFixed(1)})`;
-          }
+          const ratioHint = c.deltaPct >= 100 ? ` (פי ${(c.amount / avgVal).toFixed(1)})` : "";
+          metaRight = `ממוצע ${bm} חוד': ${fmtIls(avgVal)}${ratioHint}`;
+        } else {
+          metaRight = "ללא היסטוריה";
         }
         const barHtml = c.isFee
           ? `<div class="fin-mini-seg-fee" style="width:${totalPct}%;"></div>`
@@ -3561,6 +3723,7 @@
                 <span>${escHtml(c.name)}</span>
                 ${c.isFee ? `<span class="pill danger">⚠ עמלה</span>` : ""}
                 <span class="fin-mini-pill">${c.txCount}</span>
+                <button type="button" class="fin-budget-btn ${hasTarget ? "has-target" : ""}" data-cat-budget="${escHtml(c.name)}" title="הגדר יעד לקטגוריה">🎯</button>
               </div>
               <div class="fin-cat-right">
                 ${deltaPill}
@@ -3572,7 +3735,7 @@
             </div>
             <div class="fin-cat-meta">
               <span>${c.sharePct}% מההוצאות${c.fixedAmount > 0 ? ` · קבוע ${fmtIls(c.fixedAmount)}` : ""}</span>
-              <span>${c.avg3m > 0 ? `ממוצע 3 חוד': ${fmtIls(c.avg3m)}${ratioHint}` : "ללא היסטוריה"}</span>
+              <span>${metaRight}</span>
             </div>
           </div>
           ${childrenHtml}
@@ -3585,6 +3748,13 @@
           if (expandedCats.has(name)) expandedCats.delete(name);
           else expandedCats.add(name);
           renderFinanceCategories(finData?.categories || []);
+        };
+      });
+      host.querySelectorAll("[data-cat-budget]").forEach((btn) => {
+        btn.onclick = (e) => {
+          e.stopPropagation();
+          const obj = list.find((x) => x.name === btn.dataset.catBudget);
+          if (obj) openBudgetModal(obj);
         };
       });
       host.querySelectorAll("[data-recat-txid]").forEach((btn) => {
@@ -3668,6 +3838,8 @@
       finMonth = data.month || finMonth || getCurrentIlMonth();
       if (data.anchorMonth) finAnchorMonth = data.anchorMonth;
       $("finMonthLabel").textContent = data.monthLabel || finMonth;
+      $("finPrevMonthBtn").textContent = `▶ ${fmtMonthShortHeb(shiftIsoMonth(finMonth, -1))}`;
+      $("finNextMonthBtn").textContent = `${fmtMonthShortHeb(shiftIsoMonth(finMonth, 1))} ◀`;
       const banner = $("finBanner");
       if (!data.ok) {
         banner.className = "banner show offline";
@@ -3815,6 +3987,15 @@
         const lbl = info.status === "own_expense" ? `הועבר ל־${info.targetCategory || "הוצאה רגילה"}` : "סומן כהוחזר / קוזז";
         items.push(`<div class="item-row"><div class="item-row-info"><strong>💸 ${escHtml(info.businessName || tid)}</strong><div class="item-row-sub">${escHtml(lbl)} · ${fmtIls(info.amount)}</div></div><button type="button" class="mini-btn del" data-undo-reimb="${escHtml(tid)}">בטל</button></div>`);
       });
+      const bMap = st.category_budgets || {};
+      Object.entries(bMap.permanent || {}).forEach(([cname, amt]) => {
+        items.push(`<div class="item-row"><div class="item-row-info"><strong>🎯 יעד קבוע: ${escHtml(cname)}</strong><div class="item-row-sub">${fmtIls(amt)} לכל חודש</div></div><button type="button" class="mini-btn del" data-undo-bud-perm="${escHtml(cname)}">בטל</button></div>`);
+      });
+      Object.entries(bMap.months || {}).forEach(([mk, mObj]) => {
+        Object.entries(mObj || {}).forEach(([cname, amt]) => {
+          items.push(`<div class="item-row"><div class="item-row-info"><strong>🎯 יעד ${escHtml(mk)}: ${escHtml(cname)}</strong><div class="item-row-sub">${fmtIls(amt)} לחודש בודד</div></div><button type="button" class="mini-btn del" data-undo-bud-mo="${escHtml(mk)}|${escHtml(cname)}">בטל</button></div>`);
+        });
+      });
       hHost.innerHTML = items.length ? items.join("") : `<div class="fin-empty">אין עדיין פריטים שטופלו.</div>`;
 
       hHost.querySelectorAll("[data-undo-perm]").forEach((b) => {
@@ -3834,6 +4015,13 @@
       });
       hHost.querySelectorAll("[data-undo-reimb]").forEach((b) => {
         b.onclick = () => runFinanceAction("reimbursement_undo", { txId: b.dataset.undoReimb }, "טיפול ההחזר בוטל");
+      });
+      hHost.querySelectorAll("[data-undo-bud-perm]").forEach((b) => {
+        b.onclick = () => runFinanceAction("delete_budget", { category: b.dataset.undoBudPerm, scope: "permanent" }, "היעד הוסר");
+      });
+      hHost.querySelectorAll("[data-undo-bud-mo]").forEach((b) => {
+        const [mk, cname] = b.dataset.undoBudMo.split("|");
+        b.onclick = () => runFinanceAction("delete_budget", { category: cname, scope: "month", month: mk }, "היעד החודשי הוסר");
       });
     }
 
@@ -4249,13 +4437,13 @@
       loadFinance(nextM, false, nextAnchor);
     };
     $("finTrendPrevBtn").onclick = () => {
-      const a = shiftIsoMonth(finAnchorMonth || getCurrentIlMonth(), -3);
+      const a = shiftIsoMonth(finAnchorMonth || getCurrentIlMonth(), -6);
       finAnchorMonth = a;
       loadFinance(finMonth || getCurrentIlMonth(), false, a);
     };
     $("finTrendNextBtn").onclick = () => {
       const cur = getCurrentIlMonth();
-      const cand = shiftIsoMonth(finAnchorMonth || cur, 3);
+      const cand = shiftIsoMonth(finAnchorMonth || cur, 6);
       finAnchorMonth = cand > cur ? cur : cand;
       loadFinance(finMonth || cur, false, finAnchorMonth);
     };
@@ -4358,6 +4546,66 @@
 
     // Category Reclassify modal events (v1.6.1)
     $("finRecatCloseBtn").onclick = () => { $("finRecatModal").classList.remove("open"); recatTarget = null; };
+
+    // Reimbursement Detail & Manual Income Picker modal events (v1.6.2)
+    $("finReimbModalCloseBtn").onclick = () => { $("finReimbModal").classList.remove("open"); activeReimbItem = null; activeReimbPickedInc = null; };
+    $("finReimbIncSearch").oninput = (e) => renderReimbIncomeList(e.target.value);
+    $("finReimbLinkPickedBtn").onclick = async () => {
+      if (!activeReimbItem || !activeReimbPickedInc) return;
+      const it = activeReimbItem;
+      const inc = activeReimbPickedInc;
+      $("finReimbModal").classList.remove("open");
+      activeReimbItem = null; activeReimbPickedInc = null;
+      await runFinanceAction("reimbursement", {
+        txId: it.txId, status: "reimbursed", linkedIncId: inc.incId,
+        incLabel: `${inc.businessName} (${fmtIls(inc.amount)})`, incDate: inc.date,
+        businessName: it.businessName, amount: it.amount, date: it.date,
+      }, `קוזז מול ${inc.businessName}`);
+    };
+    $("finReimbMarkDoneBtn").onclick = async () => {
+      if (!activeReimbItem) return;
+      const it = activeReimbItem;
+      $("finReimbModal").classList.remove("open");
+      activeReimbItem = null; activeReimbPickedInc = null;
+      await runFinanceAction("reimbursement", {
+        txId: it.txId, status: "reimbursed", businessName: it.businessName,
+        amount: it.amount, date: it.date,
+      }, "סומן כהוחזר");
+    };
+    $("finReimbToOwnBtn").onclick = () => {
+      if (!activeReimbItem) return;
+      const it = activeReimbItem;
+      $("finReimbModal").classList.remove("open");
+      activeReimbItem = null; activeReimbPickedInc = null;
+      openRecatModal({
+        id: it.txId, businessName: it.businessName, date: it.date,
+        amount: it.amount, category: "הוצאות שחזרו אלינו", isFixed: false,
+      }, "own_expense");
+    };
+
+    // Category Budget Target modal events (v1.6.2)
+    $("finBudgetCloseBtn").onclick = () => { $("finBudgetModal").classList.remove("open"); activeBudgetCat = null; };
+    $("finBudgetSaveBtn").onclick = async () => {
+      if (!activeBudgetCat) return;
+      const amt = Number($("finBudgetAmount").value || 0);
+      const scope = $("finBudgetScope").value;
+      const cname = activeBudgetCat.name;
+      $("finBudgetModal").classList.remove("open");
+      activeBudgetCat = null;
+      await runFinanceAction("set_budget", {
+        category: cname, amount: amt, scope, month: finMonth || getCurrentIlMonth(),
+      }, amt > 0 ? `יעד נשמר ל־${cname}` : `היעד הוסר מ־${cname}`);
+    };
+    $("finBudgetDeleteBtn").onclick = async () => {
+      if (!activeBudgetCat) return;
+      const cname = activeBudgetCat.name;
+      const scope = activeBudgetCat.targetScope || $("finBudgetScope").value;
+      $("finBudgetModal").classList.remove("open");
+      activeBudgetCat = null;
+      await runFinanceAction("delete_budget", {
+        category: cname, scope, month: finMonth || getCurrentIlMonth(),
+      }, `היעד הוסר מ־${cname}`);
+    };
     $("finRecatSaveBtn").onclick = async () => {
       if (!recatTarget) return;
       const cat = $("finRecatInput").value.trim();
