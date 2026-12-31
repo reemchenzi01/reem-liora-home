@@ -99,6 +99,7 @@
       display: grid; place-items: center; font-size: 15px; cursor: pointer;
     }
     .icon-btn:active { transform: scale(0.94); }
+    .icon-btn.is-on { background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent); }
     .icon-btn.spinning { animation: spin 0.8s linear infinite; }
     @keyframes spin { to { transform: rotate(360deg); } }
 
@@ -301,13 +302,96 @@
       border: 1px solid rgba(248,113,113,.35); background: var(--red-soft); color: var(--red);
       border-radius: 8px; padding: 4px 9px; font-family: inherit; font-size: 11.5px; font-weight: 700; cursor: pointer;
     }
+    .watch-item button.watch-edit-btn {
+      border-color: var(--border-strong); background: var(--card-2); color: var(--ink);
+    }
+    .watch-actions { display: flex; gap: 5px; flex-shrink: 0; }
+    .watch-split { display: flex; gap: 6px; align-items: stretch; }
+    .watch-split .ctrl-chip { flex: 1; }
+    .watch-split .watch-gear { flex: 0 0 42px; padding: 7px 0; }
 
-    /* Maaser Tab (v1.4 seamless iframe) */
+    /* Safety status pills & Sensors Modal (v1.5) */
+    .safety-strip { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .safety-pill {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      padding: 7px 10px; border-radius: 12px;
+      border: 1px solid var(--border); background: var(--box-bg);
+      font-size: 12px; font-weight: 700; min-width: 0;
+    }
+    .safety-pill.ok { border-color: rgba(52,211,153,.4); background: var(--emerald-soft); color: var(--emerald); }
+    .safety-pill.warn { border-color: rgba(251,191,36,.45); background: var(--amber-soft); color: var(--amber); }
+    .safety-pill.alert { border-color: rgba(248,113,113,.55); background: var(--red-soft); color: var(--red); }
+    .safety-pill-meta { font-size: 10.5px; color: var(--muted); font-weight: 600; white-space: nowrap; }
+    .last-alert-box {
+      border: 1.5px solid rgba(248,113,113,.45); background: var(--red-soft);
+      border-radius: 14px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px;
+    }
+    .last-alert-box.quiet { border-color: var(--border-strong); background: var(--box-bg); }
+    .last-alert-title { font-size: 12.5px; font-weight: 800; color: var(--red); display: flex; justify-content: space-between; gap: 6px; }
+    .last-alert-box.quiet .last-alert-title { color: var(--emerald); }
+    .last-alert-body { font-size: 12.5px; line-height: 1.38; color: var(--ink); }
+    .last-alert-meta { font-size: 11px; color: var(--muted); }
+    .sensor-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: var(--box-bg); border: 1px solid var(--border);
+      border-radius: 12px; padding: 8px 10px;
+    }
+    .sensor-row.warn { border-color: rgba(251,191,36,.45); background: var(--amber-soft); }
+    .sensor-row.alert { border-color: rgba(248,113,113,.55); background: var(--red-soft); }
+    .sensor-main { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }
+    .sensor-ico { font-size: 17px; flex-shrink: 0; }
+    .sensor-name { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sensor-sub { font-size: 10.5px; color: var(--muted); }
+    .sensor-badges { display: flex; gap: 4px; flex-shrink: 0; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+    .alert-hist-list { display: flex; flex-direction: column; gap: 5px; margin-top: 6px; }
+    .alert-hist-item { font-size: 11.5px; color: var(--muted); background: var(--card-2); border: 1px solid var(--border); border-radius: 9px; padding: 5px 8px; }
+
+    /* Maaser Tab (v1.5 compact AI bar + seamless iframe) */
+    #tabMaaser.active { display: flex; flex-direction: column; gap: 8px; }
+    .maaser-cmd-wrap { flex-shrink: 0; }
     .maaser-frame-wrap {
       background: var(--card); border: 1px solid var(--border); border-radius: 18px;
-      overflow: hidden; min-height: calc(100dvh - 148px); display: flex; flex-direction: column;
+      overflow: hidden; min-height: calc(100dvh - 208px); display: flex; flex-direction: column; flex: 1;
     }
-    .maaser-iframe { width: 100%; flex: 1; min-height: calc(100dvh - 148px); border: none; background: #f4f3ef; }
+    .maaser-iframe { width: 100%; flex: 1; min-height: calc(100dvh - 208px); border: none; background: #f4f3ef; }
+
+    /* Shared Compact AI Mini-Chat Popup (v1.5) */
+    .ai-chat-card { max-width: 440px; max-height: 78dvh; padding: 14px; gap: 10px; }
+    .ai-chat-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .ai-chat-title-wrap { display: flex; align-items: center; gap: 7px; min-width: 0; }
+    .ai-chat-msgs {
+      display: flex; flex-direction: column; gap: 7px; overflow-y: auto;
+      max-height: 46dvh; min-height: 90px; padding: 4px 2px;
+    }
+    .chat-bubble {
+      max-width: 88%; padding: 8px 11px; border-radius: 14px;
+      font-size: 13px; line-height: 1.45; white-space: pre-line; word-break: break-word;
+      border: 1px solid var(--border);
+    }
+    .chat-bubble.user {
+      align-self: flex-start; background: var(--accent-soft); border-color: var(--accent-border); color: var(--ink);
+      border-bottom-right-radius: 4px;
+    }
+    .chat-bubble.model {
+      align-self: flex-end; background: var(--card-2); color: var(--ink);
+      border-bottom-left-radius: 4px;
+    }
+    .chat-bubble.clarify { border-color: rgba(251,191,36,.5); background: var(--amber-soft); }
+    .chat-bubble.err { border-color: var(--red); background: var(--red-soft); }
+    .ai-chat-form {
+      display: flex; align-items: center; gap: 6px;
+      background: var(--box-bg); border: 1.5px solid var(--border-strong);
+      border-radius: 14px; padding: 4px 6px;
+    }
+    .ai-chat-form:focus-within { border-color: var(--accent); }
+    .ai-chat-form input {
+      flex: 1; min-width: 0; border: none; outline: none; background: transparent;
+      color: var(--ink); font-family: inherit; font-size: 13.5px; padding: 6px 4px;
+    }
+    .ai-chat-close {
+      border: 1px solid var(--border); background: var(--card-2); color: var(--muted);
+      border-radius: 9px; width: 30px; height: 30px; cursor: pointer; font-size: 14px;
+    }
 
     .tab-view { display: none; }
     .tab-view.active { display: block; }
@@ -671,6 +755,7 @@
         </div>
       </div>
       <div class="top-actions">
+        <button class="icon-btn" id="notifBtn" title="הפעל / כבה התראות במכשיר">🔕</button>
         <button class="icon-btn" id="refreshBtn" title="רענן מצב">↻</button>
         <button class="icon-btn" id="themeBtn" title="מצב בהיר / כהה">☀</button>
         <button class="icon-btn" id="settingsBtn" title="הגדרות וקיצורים">⚙</button>
@@ -778,25 +863,39 @@
           <div class="cons-grid" id="vacConsumables"></div>
         </article>
 
-        <!-- 4. Alarm & Safety -->
+        <!-- 4. Alarm & Safety (v1.5) -->
         <article class="card" id="cardAlarm">
           <div class="card-head">
             <div class="card-title-wrap">
               <div class="card-ico">🛡</div>
               <div>
                 <div class="card-title">אזעקה ובטיחות</div>
-                <div class="card-sub">נטרול מוגן בקוד</div>
+                <div class="card-sub" id="alarmSubText">נטרול מוגן בקוד</div>
               </div>
             </div>
             <span class="pill" id="alarmStatePill">פעיל</span>
+          </div>
+          <div class="safety-strip">
+            <div class="safety-pill" id="alarmLivePill">
+              <span id="alarmLiveText">🛡 אזעקה: —</span>
+              <span class="safety-pill-meta" id="alarmLiveMeta"></span>
+            </div>
+            <div class="safety-pill" id="smokeLivePill">
+              <span id="smokeLiveText">🔥 עשן: —</span>
+              <span class="safety-pill-meta" id="smokeLiveMeta"></span>
+            </div>
           </div>
           <div class="chip-group">
             <button class="ctrl-chip" id="alarmHomeBtn">🏠 בית</button>
             <button class="ctrl-chip" id="alarmArmBtn">🔒 יציאה</button>
             <button class="ctrl-chip danger-btn" id="alarmDisarmBtn">🔓 נטרול</button>
+            <button class="ctrl-chip" id="openSensorsBtn">📡 חיישנים</button>
           </div>
           <div id="watchList" style="display:flex;flex-direction:column;gap:5px;"></div>
-          <button class="ctrl-chip" id="addWatch2hBtn">+ מעקב מצלמה לשעתיים</button>
+          <div class="watch-split">
+            <button class="ctrl-chip" id="quickWatch1hBtn">📷 הפעל התראות מצלמה (שעה)</button>
+            <button class="ctrl-chip watch-gear" id="editWatchBtn" title="עריכת חלון התראות מצלמה">✎</button>
+          </div>
         </article>
 
         <!-- 5. Lights & Switches -->
@@ -972,8 +1071,18 @@
       </div>
     </section>
 
-    <!-- MAASER TAB (v1.4 seamless, no redundant top bar) -->
+    <!-- MAASER TAB (v1.5 compact AI bar + seamless iframe) -->
     <section id="tabMaaser" class="tab-view">
+      <div class="maaser-cmd-wrap">
+        <form class="cmd-bar" id="maaserCmdForm">
+          <input type="text" class="cmd-input" id="maaserCmdInput" placeholder="שאל על מעשרות או הוסף תרומה / הכנסה..." autocomplete="off" />
+          <button type="submit" class="send-btn" id="maaserCmdBtn">שלח</button>
+        </form>
+        <div class="cmd-reply" id="maaserCmdReply">
+          <span id="maaserCmdReplyText"></span>
+          <button type="button" id="maaserCmdReplyClose" aria-label="סגור">✕</button>
+        </div>
+      </div>
       <div class="maaser-frame-wrap">
         <iframe id="maaserIframe" class="maaser-iframe" title="אפליקציית מעשר כספים" src="about:blank" loading="lazy"></iframe>
       </div>
@@ -1080,10 +1189,23 @@
           <input type="url" id="setMaaserUrl" placeholder="https://reemchenzi01.github.io/maaser-app/?key=..." />
         </div>
         <button class="primary-btn" id="settingsSaveBtn">שמור חיבורים</button>
+        <button class="ghost-btn" id="testPushBtn">🔔 שלח התראת בדיקה למכשיר</button>
         <button class="ghost-btn" id="logoutBtn">נעל והתנתק מהבית החכם</button>
       </div>
 
       <button class="ghost-btn" id="settingsCloseBtn">סגור</button>
+    </div>
+  </div>
+
+  <!-- Cashflow Prompt Detail Modal (Offset / Hever) -->
+  <div class="modal-backdrop" id="finPromptDetailModal">
+    <div class="modal-card" style="max-width:480px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+        <h2 id="finPromptModalTitle" style="margin:0;">פרטי התראה</h2>
+        <span class="pill" id="finPromptModalBadge"></span>
+      </div>
+      <div id="finPromptModalBody" style="display:flex;flex-direction:column;gap:10px;"></div>
+      <button type="button" class="ghost-btn" id="finPromptModalCloseBtn">סגור</button>
     </div>
   </div>
 
@@ -1221,6 +1343,72 @@
     </div>
   </div>
 
+  <!-- Sensors Status Modal (v1.5) -->
+  <div class="modal-backdrop" id="sensorsModal">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <h2>📡 סטטוס חיישנים והתרעות</h2>
+        <span class="pill" id="sensorsCountPill">0</span>
+      </div>
+      <div id="lastRealAlertBox"></div>
+      <div id="sensorsList" style="display:flex;flex-direction:column;gap:6px;"></div>
+      <div class="card-sub" id="sensorsPendingNote" style="display:none;text-align:center;"></div>
+      <button type="button" class="ghost-btn" id="sensorsCloseBtn">סגור</button>
+    </div>
+  </div>
+
+  <!-- Camera Watch Editor Modal (v1.5) -->
+  <div class="modal-backdrop" id="cameraWatchModal">
+    <div class="modal-card">
+      <h2 id="cwModalTitle">📷 הגדרת התראות מצלמה</h2>
+      <div class="chip-group">
+        <button type="button" class="ctrl-chip" data-cw-preset="+1h">+1 שעה</button>
+        <button type="button" class="ctrl-chip" data-cw-preset="+2h">+2 שעות</button>
+        <button type="button" class="ctrl-chip" data-cw-preset="+4h">+4 שעות</button>
+        <button type="button" class="ctrl-chip" data-cw-preset="night">לילה 22–07</button>
+      </div>
+      <label class="check-row"><input type="checkbox" id="cwStartNow" checked /> התחל מעכשיו</label>
+      <div class="field-row-2">
+        <div class="field"><label for="cwStartTime">שעת התחלה</label><input type="time" id="cwStartTime" value="22:00" /></div>
+        <div class="field"><label for="cwEndTime">שעת סיום</label><input type="time" id="cwEndTime" value="23:00" /></div>
+      </div>
+      <div class="field-row-2">
+        <div class="field"><label for="cwRecurring">תדירות</label>
+          <select id="cwRecurring"><option value="0">חד־פעמי</option><option value="1">קבוע יומי</option></select>
+        </div>
+        <div class="field"><label for="cwEvents">סוג אירועים</label>
+          <select id="cwEvents"><option value="all">הכל</option><option value="motion">תנועה בלבד</option><option value="sound">רעש ובכי</option></select>
+        </div>
+      </div>
+      <div class="field"><label for="cwCooldown">מרווח בין התרעות (דקות)</label>
+        <select id="cwCooldown"><option value="1">1 דקה</option><option value="5" selected>5 דקות</option><option value="10">10 דקות</option><option value="15">15 דקות</option></select>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button type="button" class="primary-btn" id="cwSaveBtn">שמור חלון</button>
+        <button type="button" class="ghost-btn" id="cwCloseBtn" style="height:42px;width:96px;">ביטול</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Shared Compact AI Mini-Chat Popup (v1.5) -->
+  <div class="modal-backdrop" id="aiChatModal">
+    <div class="modal-card ai-chat-card">
+      <div class="ai-chat-head">
+        <div class="ai-chat-title-wrap">
+          <h2 id="aiChatTitle">עוזר מהיר</h2>
+          <span class="pill info" id="aiChatDomainPill">בית חכם</span>
+        </div>
+        <button type="button" class="ai-chat-close" id="aiChatCloseBtn" aria-label="סגור">✕</button>
+      </div>
+      <div class="ai-chat-msgs" id="aiChatMsgs"></div>
+      <form class="ai-chat-form" id="aiChatForm">
+        <button type="button" class="mic-btn" id="aiChatMicBtn" title="הקלטת המשך" style="width:34px;height:34px;">🎤</button>
+        <input type="text" id="aiChatInput" placeholder="השב או שאל המשך..." autocomplete="off" />
+        <button type="submit" class="send-btn" id="aiChatSendBtn" style="height:34px;">שלח</button>
+      </form>
+    </div>
+  </div>
+
   <div class="toast" id="toast"></div>
 
   <script>
@@ -1253,7 +1441,7 @@
     let finLoadingFlag = false;
     let expandedCats = new Set();
     let activeInsight = null;
-    const LS_FIN_CACHE_PREFIX = "rl_fin_cache_v14_";
+    const LS_FIN_CACHE_PREFIX = "rl_fin_cache_v141_";
     let selectedVacRooms = new Set();
     let rpSelectedRooms = new Set();
     let schSelectedRooms = new Set();
@@ -1266,6 +1454,12 @@
     let audioChunks = [];
     let isRecording = false;
     let toastTimer = null;
+    let editingWatchId = null;
+    let chatDomain = "home";
+    let chatHistory = [];
+    let chatBusy = false;
+    let pushSubscribed = false;
+    const CHAT_DOMAIN_LABELS = { home: "בית חכם", cashflow: "תזרים", maaser: "מעשרות" };
 
     const $ = (id) => document.getElementById(id);
 
@@ -1615,16 +1809,41 @@
         });
       }
 
-      // 4. Alarm & Watch
+      // 4. Alarm, Smoke & Watch (v1.5)
+      const safety = snap.safety || {};
+      const effAlarm = safety.alarm_state || alarmKey;
       const ap = $("alarmStatePill");
-      ap.textContent = ALARM_HEB[alarmKey] || "פעיל";
-      ap.className = "pill " + (alarmKey === "armed" ? "danger" : alarmKey === "home" ? "warn" : "on");
+      ap.textContent = ALARM_HEB[effAlarm] || "פעיל";
+      ap.className = "pill " + (effAlarm === "armed" ? "danger" : effAlarm === "home" ? "warn" : "on");
+
+      const alarmPillEl = $("alarmLivePill");
+      const alarmTxt = ALARM_HEB[effAlarm] || "פעיל";
+      $("alarmLiveText").textContent = `🛡 אזעקה: ${alarmTxt}`;
+      $("alarmLiveMeta").textContent = safety.alarm_last_seen_il || "";
+      alarmPillEl.className = "safety-pill " + (effAlarm === "armed" ? "alert" : effAlarm === "home" ? "warn" : "ok");
+
+      const smokePillEl = $("smokeLivePill");
+      const smkState = safety.smoke_state || "unknown";
+      $("smokeLiveText").textContent = `🔥 עשן: ${safety.smoke_label || "ממתין"}`;
+      $("smokeLiveMeta").textContent = safety.smoke_battery || "";
+      smokePillEl.className = "safety-pill " + (smkState === "alarm" ? "alert" : smkState === "ok" ? "ok" : "");
+
       const wl = $("watchList");
       const wins = snap.camera_windows || [];
       if (!wins.length) {
         wl.innerHTML = `<div class="card-sub">אין חלונות מעקב פעילים.</div>`;
       } else {
-        wl.innerHTML = wins.map((w) => `<div class="watch-item"><div><strong>${w.start_hhmm}–${w.end_hhmm}</strong> · ${w.recurring ? "קבוע" : "חד־פעמי"}</div><button data-cancel-watch="${w.id}">בטל</button></div>`).join("");
+        wl.innerHTML = wins.map((w) => {
+          const evMap = { all: "הכל", motion: "תנועה", sound: "רעש" };
+          const evLbl = evMap[w.event_types] || "הכל";
+          return `<div class="watch-item"><div><strong>${escHtml(w.start_hhmm)}–${escHtml(w.end_hhmm)}</strong> · ${w.recurring ? "קבוע יומי" : "חד־פעמי"} · ${evLbl}</div><div class="watch-actions"><button type="button" class="watch-edit-btn" data-edit-watch="${escHtml(w.id)}" title="ערוך">✎</button><button type="button" data-cancel-watch="${escHtml(w.id)}">בטל</button></div></div>`;
+        }).join("");
+        wl.querySelectorAll("button[data-edit-watch]").forEach((btn) => {
+          btn.onclick = () => {
+            const winObj = wins.find((x) => x.id === btn.dataset.editWatch);
+            if (winObj) openCameraWatchModal(winObj);
+          };
+        });
         wl.querySelectorAll("button[data-cancel-watch]").forEach((btn) => {
           btn.onclick = () => withButtonBusy(btn, "מבטל...", $("cardAlarm"), async () => {
             const res = await apiFetch("/api/home/camera-watch", { method: "POST", body: JSON.stringify({ watch_action: "cancel", watch_id: btn.dataset.cancelWatch }) });
@@ -1633,6 +1852,7 @@
           });
         });
       }
+      if ($("sensorsModal").classList.contains("open")) renderSensorsModal();
 
       // 5. Switches
       const devs = (snap.tuya_devices || []).filter((d) => d.category !== "mal" && d.category !== "bjq");
@@ -1796,16 +2016,267 @@
       }
     }
 
+    // ---- Sensors Modal (v1.5) ----
+    function renderSensorsModal() {
+      const safety = appState?.safety || {};
+      const sensors = safety.sensors || [];
+      $("sensorsCountPill").textContent = `${sensors.length}`;
+      const lastBox = $("lastRealAlertBox");
+      const lastReal = safety.last_real_alert;
+      const recAlerts = safety.recent_real_alerts || [];
+      if (lastReal) {
+        const extraHist = recAlerts.length > 1
+          ? `<details style="margin-top:4px;"><summary style="font-size:11px;cursor:pointer;color:var(--muted);">היסטוריית התרעות אמת (${recAlerts.length})</summary><div class="alert-hist-list">${recAlerts.slice(1).map((a) => `<div class="alert-hist-item"><strong>${escHtml(a.iso_il || "")}</strong> · ${escHtml(a.device_name || "")}: ${escHtml(a.label || "")}</div>`).join("")}</div></details>`
+          : "";
+        lastBox.innerHTML = `<div class="last-alert-box"><div class="last-alert-title"><span>🚨 התרעת אמת אחרונה</span><span>${escHtml(lastReal.iso_il || "")}</span></div><div class="last-alert-body">${escHtml(lastReal.device_name || "")}${lastReal.room ? ` (${escHtml(lastReal.room)})` : ""}: ${escHtml(lastReal.label || "")}</div>${extraHist}</div>`;
+      } else {
+        lastBox.innerHTML = `<div class="last-alert-box quiet"><div class="last-alert-title"><span>✅ אין התרעות אמת מתועדות</span></div><div class="last-alert-meta">סוללות חלשות ומצב מרכזת מסוננים ואינם מוצגים כאן.</div></div>`;
+      }
+
+      const listEl = $("sensorsList");
+      if (!sensors.length) {
+        listEl.innerHTML = `<div class="card-sub" style="text-align:center;">טרם התקבל דיווח מחיישנים.</div>`;
+      } else {
+        listEl.innerHTML = sensors.map((s) => {
+          const ico = s.kind === "smoke" ? "🔥" : s.kind === "alarm" ? "🛡" : "📡";
+          const rowCls = s.health === "alert" ? "alert" : s.health === "warn" ? "warn" : "";
+          const hPill = s.health === "alert" ? "danger" : s.health === "warn" ? "warn" : s.health === "ok" ? "on" : "";
+          const bPill = s.battery_level === "low" ? "danger" : s.battery_level === "ok" ? "info" : "";
+          const metaParts = [];
+          if (s.room) metaParts.push(s.room);
+          if (s.last_seen_il) metaParts.push(`דיווח ${s.last_seen_il}`);
+          return `<div class="sensor-row ${rowCls}">
+            <div class="sensor-main">
+              <div class="sensor-ico">${ico}</div>
+              <div style="min-width:0;">
+                <div class="sensor-name">${escHtml(s.name)}</div>
+                <div class="sensor-sub">${escHtml(metaParts.join(" · ") || "ממתין לדיווח")}</div>
+              </div>
+            </div>
+            <div class="sensor-badges">
+              <span class="pill ${bPill}">🔋 ${escHtml(s.battery_label || "לא דווח")}</span>
+              <span class="pill ${hPill}">${escHtml(s.health_label || "—")}</span>
+            </div>
+          </div>`;
+        }).join("");
+      }
+      const pNote = $("sensorsPendingNote");
+      if (safety.tuya_catalog_pending) {
+        pNote.style.display = "block";
+        pNote.textContent = "שמות החיישנים והחדרים המלאים ייטענו אוטומטית ב־1 לחודש עם איפוס מכסת טויה.";
+      } else {
+        pNote.style.display = "none";
+      }
+    }
+    function openSensorsModal() {
+      renderSensorsModal();
+      $("sensorsModal").classList.add("open");
+    }
+
+    // ---- Camera Watch Editor Modal (v1.5) ----
+    function fmtTimeOffset(minsAhead = 60) {
+      const d = new Date(Date.now() + minsAhead * 60000);
+      return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+    }
+    function openCameraWatchModal(winObj = null) {
+      editingWatchId = winObj ? winObj.id : null;
+      $("cwModalTitle").textContent = winObj ? "✎ עריכת חלון התראות מצלמה" : "📷 חלון התראות מצלמה מותאם";
+      $("cwStartNow").checked = !winObj;
+      $("cwStartTime").disabled = !winObj;
+      $("cwStartTime").value = winObj ? winObj.start_hhmm : fmtTimeOffset(0);
+      $("cwEndTime").value = winObj ? winObj.end_hhmm : fmtTimeOffset(60);
+      $("cwRecurring").value = winObj && winObj.recurring ? "1" : "0";
+      $("cwEvents").value = winObj?.event_types || "all";
+      $("cwCooldown").value = String(winObj?.cooldown_minutes || 5);
+      $("cameraWatchModal").classList.add("open");
+    }
+
+    // ---- Web Push Notifications (v1.5) ----
+    function urlBase64ToUint8Array(base64String) {
+      const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
+      const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
+      const rawData = window.atob(base64);
+      const outputArray = new Uint8Array(rawData.length);
+      for (let i = 0; i < rawData.length; ++i) outputArray[i] = rawData.charCodeAt(i);
+      return outputArray;
+    }
+    function updateNotifBtn() {
+      const btn = $("notifBtn");
+      if (!btn) return;
+      btn.textContent = pushSubscribed ? "🔔" : "🔕";
+      btn.classList.toggle("is-on", pushSubscribed);
+      btn.title = pushSubscribed ? "התראות פעילות במכשיר (לחץ לכיבוי)" : "הפעל התראות במכשיר";
+    }
+    async function syncPushStatus() {
+      if (!("serviceWorker" in navigator) || !("PushManager" in window)) {
+        pushSubscribed = false; updateNotifBtn(); return;
+      }
+      try {
+        const reg = await navigator.serviceWorker.ready;
+        const sub = await reg.pushManager.getSubscription();
+        pushSubscribed = Boolean(sub);
+        updateNotifBtn();
+      } catch (_) {}
+    }
+    async function togglePushNotifications() {
+      haptic(12);
+      if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
+        showToast("הדפדפן לא תומך בהתראות דחיפה.", "err", 3400);
+        return;
+      }
+      try {
+        const reg = await navigator.serviceWorker.ready;
+        const existing = await reg.pushManager.getSubscription();
+        if (existing) {
+          await apiFetch("/api/home/push/unsubscribe", { method: "POST", body: JSON.stringify({ endpoint: existing.endpoint }) }).catch(() => {});
+          await existing.unsubscribe();
+          pushSubscribed = false; updateNotifBtn();
+          showToast("ההתראות כובו במכשיר זה", "ok", 2200);
+          return;
+        }
+        const perm = await Notification.requestPermission();
+        if (perm !== "granted") {
+          showToast("לא ניתנה הרשאה להתראות במכשיר.", "err", 3400);
+          return;
+        }
+        const keyRes = await apiFetch("/api/home/push/vapid-key");
+        const appKey = urlBase64ToUint8Array(keyRes.public_key);
+        const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: appKey });
+        const jsonSub = sub.toJSON();
+        await apiFetch("/api/home/push/subscribe", {
+          method: "POST",
+          body: JSON.stringify({
+            endpoint: jsonSub.endpoint,
+            p256dh: jsonSub.keys?.p256dh || "",
+            auth: jsonSub.keys?.auth || "",
+            device_label: navigator.userAgent.includes("Android") ? "android-pwa" : "web-pwa",
+          }),
+        });
+        pushSubscribed = true; updateNotifBtn();
+        showToast("התראות הופעלו במכשיר!", "ok", 2600);
+      } catch (e) {
+        showToast(e.message || "שגיאה בהפעלת התראות", "err", 3600);
+      }
+    }
+
+    // ---- Shared Compact AI Mini-Chat Popup (v1.5) ----
+    function openAiChat(domain, initialUserText = "", initialReply = "", isClarify = false) {
+      if (chatDomain !== domain) chatHistory = [];
+      chatDomain = domain;
+      $("aiChatDomainPill").textContent = CHAT_DOMAIN_LABELS[domain] || domain;
+      $("aiChatTitle").textContent = isClarify ? "נדרש הבהרה קצרה" : "תשובה והמשך";
+      $("aiChatMicBtn").style.display = domain === "home" ? "inline-flex" : "none";
+      if (initialUserText || initialReply) {
+        chatHistory = [];
+        if (initialUserText) chatHistory.push({ role: "user", text: initialUserText });
+        if (initialReply) chatHistory.push({ role: "model", text: initialReply, clarify: isClarify });
+      }
+      renderAiChatMsgs();
+      $("aiChatModal").classList.add("open");
+      setTimeout(() => $("aiChatInput")?.focus(), 120);
+    }
+    function renderAiChatMsgs() {
+      const box = $("aiChatMsgs");
+      box.innerHTML = chatHistory.map((m) => {
+        const cls = m.role === "user" ? "user" : `model${m.clarify ? " clarify" : ""}${m.err ? " err" : ""}`;
+        return `<div class="chat-bubble ${cls}">${escHtml(m.text)}</div>`;
+      }).join("");
+      box.scrollTop = box.scrollHeight;
+    }
+    function closeAiChat() {
+      $("aiChatModal").classList.remove("open");
+      chatHistory = [];
+    }
+    async function sendAiChatTurn(text) {
+      const t = String(text || "").trim();
+      if (!t || chatBusy) return;
+      const histPayload = chatHistory.slice(-6).map((m) => ({ role: m.role === "user" ? "user" : "model", text: m.text }));
+      chatHistory.push({ role: "user", text: t });
+      renderAiChatMsgs();
+      chatBusy = true;
+      $("aiChatSendBtn").textContent = "⏳";
+      try {
+        if (chatDomain === "home") {
+          const res = await apiFetch("/api/home/command", { method: "POST", body: JSON.stringify({ text: t, history: histPayload }) });
+          if (res.state) renderState(res.state);
+          const rep = res.reply || "בוצע.";
+          chatHistory.push({ role: "model", text: rep, clarify: Boolean(res.needs_followup), err: !res.ok });
+          $("aiChatTitle").textContent = res.needs_followup ? "נדרש הבהרה קצרה" : "תשובה והמשך";
+          if (res.needs_alarm_pin) { closeAiChat(); openPinModal(); return; }
+        } else if (chatDomain === "cashflow") {
+          const res = await apiFetch("/api/home/finance/ask", { method: "POST", body: JSON.stringify({ question: t, month: finMonth || getCurrentIlMonth(), history: histPayload }) });
+          const rep = res.answer || "לא התקבלה תשובה.";
+          chatHistory.push({ role: "model", text: rep, clarify: Boolean(res.needs_followup), err: !res.ok });
+          $("aiChatTitle").textContent = res.needs_followup ? "נדרש הבהרה קצרה" : "שאלות תזרים";
+        } else if (chatDomain === "maaser") {
+          const res = await apiFetch("/api/home/maaser/command", { method: "POST", body: JSON.stringify({ text: t, history: histPayload }) });
+          const rep = res.reply || "בוצע.";
+          chatHistory.push({ role: "model", text: rep, clarify: Boolean(res.needs_followup), err: !res.ok });
+          $("aiChatTitle").textContent = res.needs_followup ? "נדרש הבהרה קצרה" : "מעשרות";
+          if (res.mutated) {
+            $("maaserIframe").src = getMaaserUrl();
+            showToast("הגיליון עודכן", "ok", 2200);
+          }
+        }
+      } catch (e) {
+        chatHistory.push({ role: "model", text: e.message || "שגיאה בתקשורת", err: true });
+      } finally {
+        chatBusy = false;
+        $("aiChatSendBtn").textContent = "שלח";
+        renderAiChatMsgs();
+      }
+    }
+
+    async function sendMaaserCommand(text) {
+      const t = String(text || "").trim();
+      if (!t) return;
+      haptic(12); showToast("מעבד מעשרות...", "sending", 0);
+      $("maaserCmdBtn").textContent = "⏳";
+      $("maaserCmdBtn").disabled = true;
+      try {
+        const res = await apiFetch("/api/home/maaser/command", { method: "POST", body: JSON.stringify({ text: t }) });
+        const rep = res.reply || "בוצע.";
+        if (res.mutated) {
+          $("maaserIframe").src = getMaaserUrl();
+        }
+        if (res.open_chat || res.needs_followup) {
+          showToast(res.needs_followup ? "נדרש פרט נוסף" : "תשובת מעשרות", "ok", 1400);
+          openAiChat("maaser", t, rep, Boolean(res.needs_followup));
+        } else {
+          $("maaserCmdReplyText").textContent = rep;
+          $("maaserCmdReply").classList.toggle("error", !res.ok);
+          $("maaserCmdReply").classList.add("show");
+          showToast(res.ok ? "עודכן בגיליון" : "נכשל", res.ok ? "ok" : "err", 2400);
+        }
+      } catch (e) {
+        $("maaserCmdReplyText").textContent = e.message || "שגיאה בפקודת מעשרות";
+        $("maaserCmdReply").classList.add("error", "show");
+        showToast(e.message || "שגיאה", "err", 3400);
+      } finally {
+        $("maaserCmdBtn").textContent = "שלח";
+        $("maaserCmdBtn").disabled = false;
+      }
+    }
+
     async function sendCommand(text, audioPayload = null) {
       haptic(15); showToast("מבצע...", "sending", 0);
       try {
         $("sendCmdBtn").textContent = "⏳";
         const res = await apiFetch("/api/home/command", { method: "POST", body: JSON.stringify(audioPayload || { text }) });
         if (res.state) renderState(res.state);
-        setReply(res.reply || "בוצע.", !res.ok);
+        const rep = res.reply || "בוצע.";
         haptic(res.ok ? [15, 35, 15] : [45, 30, 45]);
-        showToast(res.ok ? "בוצע" : "נכשל", res.ok ? "ok" : "err", 2400);
-        if (res.needs_alarm_pin) openPinModal();
+        if (res.needs_alarm_pin) {
+          setReply(rep, false);
+          showToast("נדרש קוד אזעקה", "ok", 2200);
+          openPinModal();
+        } else if (res.open_chat || res.needs_followup) {
+          showToast(res.needs_followup ? "נדרש הבהרה" : "תשובה", "ok", 1400);
+          openAiChat("home", text || "פקודה קולית", rep, Boolean(res.needs_followup));
+        } else {
+          setReply(rep, !res.ok);
+          showToast(res.ok ? "בוצע" : "נכשל", res.ok ? "ok" : "err", 2400);
+        }
       } catch (e) {
         setReply(e.message, true); haptic([45, 30, 45]); showToast(e.message, "err", 3800);
       } finally { $("sendCmdBtn").textContent = "שלח"; }
@@ -1947,6 +2418,180 @@
       `;
     }
 
+    function fmtFullDate(iso) {
+      const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || ""));
+      return m ? `${m[3]}.${m[2]}.${m[1]}` : (iso || "—");
+    }
+
+    function openOffsetDetailModal(o) {
+      $("finPromptModalTitle").textContent = "בדיקת קיזוז / החזר";
+      const badge = $("finPromptModalBadge");
+      badge.className = "pill warn fin-num";
+      badge.textContent = fmtIls(o.amount);
+
+      const boxStyle = "background:var(--card-2);border:1px solid var(--border);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:4px;";
+      const metaStyle = "font-size:12px;color:var(--muted);line-height:1.45;";
+
+      $("finPromptModalBody").innerHTML = `
+        <div style="background:var(--amber-soft);border:1px solid rgba(251,191,36,0.45);border-radius:14px;padding:10px 12px;font-size:12.5px;line-height:1.5;">
+          <strong>למה זה מוצע?</strong><br>${escHtml(o.reason || o.question)}
+        </div>
+        <div style="${boxStyle}">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+            <strong style="font-size:13.5px;">הוצאה: ${escHtml(o.expBiz)}</strong>
+            <span class="fin-num" style="font-weight:800;color:var(--red);">${fmtIls(o.amount)}</span>
+          </div>
+          <div style="${metaStyle}">
+            תאריך עסקה: ${escHtml(fmtFullDate(o.expDate))}${o.expBillingDate ? ` · מועד חיוב: ${escHtml(fmtFullDate(o.expBillingDate))}` : ""}<br>
+            קטגוריה: ${escHtml(o.expCat)} · כרטיס: ${escHtml(o.expCard || "—")}${o.expIsFixed ? " · חיוב קבוע" : ""}${o.expComment ? `<br>הערה ברייזאפ: "${escHtml(o.expComment)}"` : ""}
+          </div>
+        </div>
+        <div style="${boxStyle}">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+            <strong style="font-size:13.5px;">הכנסה / זיכוי: ${escHtml(o.incBiz)}</strong>
+            <span class="fin-num" style="font-weight:800;color:var(--emerald);">+${fmtIls(o.amount)}</span>
+          </div>
+          <div style="${metaStyle}">
+            תאריך עסקה: ${escHtml(fmtFullDate(o.incDate))}${o.incBillingDate ? ` · מועד חיוב: ${escHtml(fmtFullDate(o.incBillingDate))}` : ""}<br>
+            קטגוריה: ${escHtml(o.incCat || "הכנסה")} · מקור: ${escHtml(o.incCard || "—")}${o.incComment ? `<br>הערה ברייזאפ: "${escHtml(o.incComment)}"` : ""}
+          </div>
+        </div>
+        ${o.impact ? `<div style="font-size:12px;color:var(--muted);line-height:1.45;padding:0 2px;">${escHtml(o.impact)}</div>` : ""}
+        <button type="button" class="primary-btn" id="fpOffYesBtn">✓ כן, לקזז (להוציא מהחישוב)</button>
+        <button type="button" class="ghost-btn" id="fpOffNoBtn">לא, אלה תנועות נפרדות</button>
+      `;
+
+      $("fpOffYesBtn").onclick = () => {
+        $("finPromptDetailModal").classList.remove("open");
+        runFinanceAction("offset", {
+          pairKey: o.pairKey, action: "offset", expId: o.expId, incId: o.incId,
+          amount: o.amount, label: `${o.expBiz} ↔ ${o.incBiz}`, expDate: o.expDate, incDate: o.incDate,
+        }, "הזוג קוזז מהסכומים");
+      };
+      $("fpOffNoBtn").onclick = () => {
+        $("finPromptDetailModal").classList.remove("open");
+        runFinanceAction("offset", {
+          pairKey: o.pairKey, action: "separate", expId: o.expId, incId: o.incId,
+          amount: o.amount, label: `${o.expBiz} ↔ ${o.incBiz}`, expDate: o.expDate, incDate: o.incDate,
+        }, "סומן כתנועות נפרדות");
+      };
+      $("finPromptDetailModal").classList.add("open");
+    }
+
+    function openHeverDetailModal(h) {
+      $("finPromptModalTitle").textContent = "שיוך טעינת חבר / בהצדעה";
+      const badge = $("finPromptModalBadge");
+      badge.className = "pill on fin-num";
+      badge.textContent = fmtIls(h.amount);
+
+      const estLine = (h.estRetail30 && h.estRetail20)
+        ? `<div style="margin-top:4px;font-size:12px;font-weight:700;color:var(--accent);">שווי משוער בקופה לפני הנחה: ~₪${Number(h.estRetail20).toLocaleString("he-IL")} (20%) עד ~₪${Number(h.estRetail30).toLocaleString("he-IL")} (30%)</div>`
+        : "";
+
+      const candsHtml = (h.candidates || []).map((c, idx) => {
+        const friendlyDiff = c.friendlyName && c.friendlyName !== c.businessName
+          ? `<div style="font-size:12px;color:var(--accent);font-weight:700;">רשת מוכרת: ${escHtml(c.friendlyName)}</div>`
+          : "";
+        const confCls = c.confidence === "גבוהה" ? "on" : "info";
+        return `<div style="background:var(--card-2);border:1px solid var(--border-strong);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px;">
+            <div style="min-width:0;flex:1;">
+              <strong style="font-size:13.5px;">${escHtml(c.businessName)}</strong>
+              ${friendlyDiff}
+            </div>
+            <div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;">
+              <span class="pill ${confCls}">${escHtml(c.confidence || "התאמה")}</span>
+              <span class="pill">${escHtml(c.clubTag || "חבר")}</span>
+            </div>
+          </div>
+          <div style="font-size:11.5px;color:var(--muted);line-height:1.4;">
+            ${escHtml(fmtFullDate(c.date))} · קטגוריה: ${escHtml(c.category || "—")} · ${escHtml(c.cardLabel || "כרטיס נטען")}<br>
+            ${escHtml(c.matchReason || "")}
+          </div>
+          <button type="button" class="fin-pbtn primary" data-fp-hev-pick="${idx}">שייך לעסק זה</button>
+        </div>`;
+      }).join("");
+
+      const ctxRows = (h.sameDayContext || []);
+      const ctxHtml = ctxRows.length ? `
+        <div style="background:var(--card-2);border:1px solid var(--border);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:5px;">
+          <div style="font-size:12px;font-weight:700;color:var(--muted);">תנועות אחרות באותו יום (±יום) להזכרת ההקשר:</div>
+          ${ctxRows.map((x) => `
+            <div style="display:flex;justify-content:space-between;gap:6px;font-size:12px;border-bottom:1px solid var(--border);padding-bottom:4px;">
+              <span>${escHtml(x.businessName)} (${escHtml(fmtShortDate(x.date))})</span>
+              <span class="fin-num" style="font-weight:700;white-space:nowrap;">${fmtIls(x.amount)}</span>
+            </div>
+          `).join("")}
+        </div>
+      ` : "";
+
+      const catOpts = (h.availableCategories || []).map((cn) =>
+        `<option value="${escHtml(cn)}" ${cn === h.currentCategory ? "selected" : ""}>${escHtml(cn)}</option>`
+      ).join("");
+
+      $("finPromptModalBody").innerHTML = `
+        <div style="background:var(--accent-soft);border:1px solid var(--accent-border);border-radius:14px;padding:10px 12px;font-size:12.5px;line-height:1.5;">
+          <strong>למה זה מוצע?</strong><br>${escHtml(h.reason || "")}
+        </div>
+        <div style="background:var(--card-2);border:1px solid var(--border);border-radius:14px;padding:10px 12px;font-size:12px;line-height:1.45;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:3px;">
+            <strong style="font-size:13.5px;">${escHtml(h.businessName)}</strong>
+            <span class="fin-num" style="font-weight:800;">${fmtIls(h.amount)}</span>
+          </div>
+          תאריך עסקה: ${escHtml(fmtFullDate(h.date))}${h.billingDate ? ` · מועד חיוב: ${escHtml(fmtFullDate(h.billingDate))}` : ""}<br>
+          קטגוריה נוכחית: ${escHtml(h.currentCategory)} · כרטיס: ${escHtml(h.cardLabel || "—")}
+          ${h.comment ? `<br><strong>הערה שלך ברייזאפ: "${escHtml(h.comment)}"</strong>` : ""}
+          ${estLine}
+        </div>
+        <div style="font-size:12.5px;font-weight:700;">התאמות מוצעות מחיובי 0₪ בכרטיס חבר:</div>
+        ${candsHtml}
+        ${ctxHtml}
+        <div style="background:var(--card-2);border:1px solid var(--border);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:7px;">
+          <div style="font-size:12px;font-weight:700;">או שיוך ידני לעסק אחר:</div>
+          <input type="text" id="fpHevManualName" value="${escHtml(h.comment || "")}" placeholder="שם העסק בפועל (למשל: ארץ זית, ארומה...)" style="width:100%;height:38px;border-radius:10px;border:1px solid var(--border-strong);background:var(--card);color:var(--ink);padding:0 10px;font-family:inherit;font-size:13px;" />
+          <div style="display:flex;gap:6px;">
+            <select id="fpHevManualCat" style="flex:1;height:38px;border-radius:10px;border:1px solid var(--border-strong);background:var(--card);color:var(--ink);padding:0 8px;font-family:inherit;font-size:13px;">
+              ${catOpts || `<option value="${escHtml(h.currentCategory)}">${escHtml(h.currentCategory)}</option>`}
+            </select>
+            <button type="button" class="fin-pbtn primary" id="fpHevManualBtn">שייך ידנית</button>
+          </div>
+        </div>
+        <button type="button" class="ghost-btn" id="fpHevSkipBtn">התעלם מטעינה זו</button>
+      `;
+
+      $("finPromptModalBody").querySelectorAll("[data-fp-hev-pick]").forEach((b) => {
+        b.onclick = () => {
+          const c = (h.candidates || [])[Number(b.dataset.fpHevPick)];
+          if (!c) return;
+          $("finPromptDetailModal").classList.remove("open");
+          runFinanceAction("hever_link", {
+            txId: h.txId, action: "link", businessName: c.friendlyName || c.businessName,
+            category: c.category || h.currentCategory, zeroTxId: c.zeroTxId,
+            origBusinessName: h.businessName, amount: h.amount, date: h.date,
+          }, `שויך ל־${c.friendlyName || c.businessName}`);
+        };
+      });
+      $("fpHevManualBtn").onclick = () => {
+        const name = $("fpHevManualName").value.trim();
+        const cat = $("fpHevManualCat").value;
+        if (!name) { showToast("נא להזין שם עסק", "err"); return; }
+        $("finPromptDetailModal").classList.remove("open");
+        runFinanceAction("hever_link", {
+          txId: h.txId, action: "link", businessName: name,
+          category: cat || h.currentCategory, zeroTxId: "",
+          origBusinessName: h.businessName, amount: h.amount, date: h.date,
+        }, `שויך ל־${name}`);
+      };
+      $("fpHevSkipBtn").onclick = () => {
+        $("finPromptDetailModal").classList.remove("open");
+        runFinanceAction("hever_link", {
+          txId: h.txId, action: "dismiss", businessName: "",
+          category: h.currentCategory, origBusinessName: h.businessName, amount: h.amount, date: h.date,
+        }, "הטעינה סומנה כהתעלמות");
+      };
+      $("finPromptDetailModal").classList.add("open");
+    }
+
     function renderFinancePrompts(data) {
       const card = $("finPromptsCard");
       const listEl = $("finPromptsList");
@@ -1963,73 +2608,47 @@
       const parts = [];
 
       offsets.forEach((o, idx) => {
-        parts.push(`<div class="fin-prompt-item offset">
-          <div class="fin-prompt-title"><span>🔄 החזר / קיזוז אפשרי</span><span class="pill warn fin-num">${fmtIls(o.amount)}</span></div>
-          <div class="fin-prompt-text">${escHtml(o.question)}</div>
+        const gapTxt = o.daysGap === 0 ? "באותו יום" : `הפרש ${o.daysGap} ימים`;
+        parts.push(`<div class="fin-prompt-item offset" data-open-offset="${idx}" style="cursor:pointer;">
+          <div class="fin-prompt-title">
+            <span>🔄 קיזוז אפשרי: ${escHtml(o.expBiz)}</span>
+            <span class="pill warn fin-num">${fmtIls(o.amount)}</span>
+          </div>
+          <div class="fin-prompt-text">${escHtml(fmtShortDate(o.expDate))} ↔ ${escHtml(fmtShortDate(o.incDate))} · ${gapTxt}</div>
           <div class="fin-prompt-actions">
-            <button type="button" class="fin-pbtn primary" data-off-yes="${idx}">כן, לקזז</button>
-            <button type="button" class="fin-pbtn" data-off-no="${idx}">תנועות נפרדות</button>
+            <span class="pill info">לפרטים והחלטה ◂</span>
           </div>
         </div>`);
       });
 
       hevers.forEach((h, idx) => {
-        const cBtns = (h.candidates || []).map((c, cidx) =>
-          `<button type="button" class="fin-pbtn primary" data-hev-link="${idx}:${cidx}">שייך ל־${escHtml(c.businessName)} (${escHtml(fmtShortDate(c.date))})</button>`
-        ).join("");
-        parts.push(`<div class="fin-prompt-item hever">
-          <div class="fin-prompt-title"><span>🏷 שיוך ${escHtml(h.businessName)}</span><span class="pill on fin-num">${fmtIls(h.amount)}</span></div>
-          <div class="fin-prompt-text">חיוב מ־${escHtml(fmtShortDate(h.date))} (קטגוריה נוכחית: ${escHtml(h.currentCategory)}). מצאתי חיוב 0₪ קרוב:</div>
+        const topCand = (h.candidates || [])[0];
+        const candPreview = topCand ? `הצעה: ${topCand.friendlyName || topCand.businessName}` : "נמצאו התאמות";
+        const retailHint = h.estRetail30 ? ` · שווי משוער ~₪${Number(h.estRetail30).toLocaleString("he-IL")}` : "";
+        parts.push(`<div class="fin-prompt-item hever" data-open-hever="${idx}" style="cursor:pointer;">
+          <div class="fin-prompt-title">
+            <span>🏷 ${escHtml(h.businessName)}</span>
+            <span class="pill on fin-num">${fmtIls(h.amount)}</span>
+          </div>
+          <div class="fin-prompt-text">${escHtml(fmtShortDate(h.date))} · ${escHtml(candPreview)}${retailHint}${h.comment ? ` · הערה: "${escHtml(h.comment)}"` : ""}</div>
           <div class="fin-prompt-actions">
-            ${cBtns}
-            <button type="button" class="fin-pbtn" data-hev-skip="${idx}">התעלם</button>
+            <span class="pill info">לפרטים ושיוך ◂</span>
           </div>
         </div>`);
       });
 
       listEl.innerHTML = parts.join("");
 
-      listEl.querySelectorAll("[data-off-yes]").forEach((b) => {
-        b.onclick = () => {
-          const o = offsets[Number(b.dataset.offYes)];
-          if (!o) return;
-          runFinanceAction("offset", {
-            pairKey: o.pairKey, action: "offset", expId: o.expId, incId: o.incId,
-            amount: o.amount, label: `${o.expBiz} ↔ ${o.incBiz}`, expDate: o.expDate, incDate: o.incDate,
-          }, "הזוג קוזז מהסכומים");
+      listEl.querySelectorAll("[data-open-offset]").forEach((el) => {
+        el.onclick = () => {
+          const o = offsets[Number(el.dataset.openOffset)];
+          if (o) openOffsetDetailModal(o);
         };
       });
-      listEl.querySelectorAll("[data-off-no]").forEach((b) => {
-        b.onclick = () => {
-          const o = offsets[Number(b.dataset.offNo)];
-          if (!o) return;
-          runFinanceAction("offset", {
-            pairKey: o.pairKey, action: "separate", expId: o.expId, incId: o.incId,
-            amount: o.amount, label: `${o.expBiz} ↔ ${o.incBiz}`, expDate: o.expDate, incDate: o.incDate,
-          }, "סומן כתנועות נפרדות");
-        };
-      });
-      listEl.querySelectorAll("[data-hev-link]").forEach((b) => {
-        b.onclick = () => {
-          const [hi, ci] = b.dataset.hevLink.split(":").map(Number);
-          const h = hevers[hi];
-          const c = h?.candidates?.[ci];
-          if (!h || !c) return;
-          runFinanceAction("hever_link", {
-            txId: h.txId, action: "link", businessName: c.businessName,
-            category: c.category || h.currentCategory, zeroTxId: c.zeroTxId,
-            origBusinessName: h.businessName, amount: h.amount, date: h.date,
-          }, `שויך ל־${c.businessName}`);
-        };
-      });
-      listEl.querySelectorAll("[data-hev-skip]").forEach((b) => {
-        b.onclick = () => {
-          const h = hevers[Number(b.dataset.hevSkip)];
-          if (!h) return;
-          runFinanceAction("hever_link", {
-            txId: h.txId, action: "dismiss", businessName: "",
-            category: h.currentCategory, origBusinessName: h.businessName, amount: h.amount, date: h.date,
-          }, "הטעינה סומנה כהתעלמות");
+      listEl.querySelectorAll("[data-open-hever]").forEach((el) => {
+        el.onclick = () => {
+          const h = hevers[Number(el.dataset.openHever)];
+          if (h) openHeverDetailModal(h);
         };
       });
     }
@@ -2452,9 +3071,13 @@
           method: "POST",
           body: JSON.stringify({ question: q, month: finMonth || getCurrentIlMonth() }),
         });
-        $("finAskReplyText").textContent = res.answer || "לא התקבלה תשובה.";
-        box.classList.toggle("error", !res.ok);
-        box.classList.add("show");
+        const ans = res.answer || "לא התקבלה תשובה.";
+        if (res.ok) {
+          openAiChat("cashflow", q, ans, Boolean(res.needs_followup));
+        } else {
+          $("finAskReplyText").textContent = ans;
+          box.classList.add("error", "show");
+        }
       } catch (e) {
         $("finAskReplyText").textContent = e.message || "שגיאה בתשובת התזרים.";
         box.classList.add("error", "show");
@@ -2591,6 +3214,17 @@
       const r = await apiFetch("/api/home/alarm", { method: "POST", body: JSON.stringify({ state: "arm" }) }); if (r.state) renderState(r.state); return r;
     });
     $("alarmDisarmBtn").onclick = openPinModal;
+    $("openSensorsBtn").onclick = openSensorsModal;
+    $("sensorsCloseBtn").onclick = () => $("sensorsModal").classList.remove("open");
+    $("notifBtn").onclick = togglePushNotifications;
+    $("testPushBtn").onclick = async () => {
+      if (!pushSubscribed) { await togglePushNotifications(); if (!pushSubscribed) return; }
+      try {
+        showToast("שולח התראת בדיקה...", "sending", 0);
+        const r = await apiFetch("/api/home/push/test", { method: "POST" });
+        showToast(r.sent > 0 ? "התראת הבדיקה נשלחה!" : "אין מכשירים רשומים", r.sent > 0 ? "ok" : "err", 2800);
+      } catch (e) { showToast(e.message, "err"); }
+    };
     $("pinCancelBtn").onclick = () => { pinBuffer = ""; $("pinModal").classList.remove("open"); };
     document.querySelectorAll("#pinNumpad button").forEach((b) => {
       b.onclick = async () => {
@@ -2606,10 +3240,73 @@
       };
     });
 
-    $("addWatch2hBtn").onclick = (e) => withButtonBusy(e.currentTarget, "מפעיל מעקב...", $("cardAlarm"), async () => {
-      const r = await apiFetch("/api/home/camera-watch", { method: "POST", body: JSON.stringify({ watch_action: "set", watch_start: "עכשיו", watch_end: "+2h", watch_recipients: ["ראם", "ליאורה"] }) });
-      if (r.state) renderState(r.state); return r;
+    $("quickWatch1hBtn").onclick = (e) => withButtonBusy(e.currentTarget, "מפעיל התראות לשעה...", $("cardAlarm"), async () => {
+      const r = await apiFetch("/api/home/camera-watch", {
+        method: "POST",
+        body: JSON.stringify({ watch_action: "set", watch_start: "עכשיו", watch_end: "+1h", watch_recipients: ["ראם", "ליאורה"] }),
+      });
+      if (r.state) renderState(r.state);
+      const endLbl = fmtTimeOffset(60);
+      return {
+        ...r,
+        message: pushSubscribed
+          ? `התראות מצלמה פעילות עד ${endLbl}`
+          : `הופעל עד ${endLbl} (להתראות באפליקציה לחץ על 🔔 למעלה)`,
+      };
     });
+    $("editWatchBtn").onclick = () => openCameraWatchModal(null);
+    $("cwCloseBtn").onclick = () => $("cameraWatchModal").classList.remove("open");
+    $("cwStartNow").onchange = () => { $("cwStartTime").disabled = $("cwStartNow").checked; };
+    document.querySelectorAll("[data-cw-preset]").forEach((b) => {
+      b.onclick = () => {
+        const p = b.dataset.cwPreset;
+        if (p === "night") {
+          $("cwStartNow").checked = false; $("cwStartTime").disabled = false;
+          $("cwStartTime").value = "22:00"; $("cwEndTime").value = "07:00";
+          $("cwRecurring").value = "1";
+        } else {
+          const hrs = parseInt(p.replace(/\D/g, ""), 10) || 1;
+          $("cwStartNow").checked = true; $("cwStartTime").disabled = true;
+          $("cwStartTime").value = fmtTimeOffset(0); $("cwEndTime").value = fmtTimeOffset(hrs * 60);
+          $("cwRecurring").value = "0";
+        }
+      };
+    });
+    $("cwSaveBtn").onclick = async () => {
+      const useNow = $("cwStartNow").checked && !editingWatchId;
+      const payload = {
+        watch_action: editingWatchId ? "edit" : "set",
+        watch_id: editingWatchId || "",
+        watch_start: useNow ? "עכשיו" : $("cwStartTime").value,
+        watch_end: $("cwEndTime").value,
+        watch_recurring: $("cwRecurring").value === "1",
+        watch_events: $("cwEvents").value,
+        watch_cooldown_minutes: Number($("cwCooldown").value) || 5,
+        watch_recipients: ["ראם", "ליאורה"],
+      };
+      $("cameraWatchModal").classList.remove("open");
+      await withButtonBusy($("editWatchBtn"), "שומר חלון מצלמה...", $("cardAlarm"), async () => {
+        const r = await apiFetch("/api/home/camera-watch", { method: "POST", body: JSON.stringify(payload) });
+        if (r.state) renderState(r.state);
+        editingWatchId = null;
+        return r;
+      });
+    };
+
+    // Maaser command bar & Shared AI Mini-Chat events (v1.5)
+    $("maaserCmdForm").onsubmit = (e) => {
+      e.preventDefault();
+      const t = $("maaserCmdInput").value.trim();
+      if (t) { $("maaserCmdInput").value = ""; sendMaaserCommand(t); }
+    };
+    $("maaserCmdReplyClose").onclick = () => $("maaserCmdReply").classList.remove("show");
+    $("aiChatCloseBtn").onclick = closeAiChat;
+    $("aiChatForm").onsubmit = (e) => {
+      e.preventDefault();
+      const t = $("aiChatInput").value.trim();
+      if (t) { $("aiChatInput").value = ""; sendAiChatTurn(t); }
+    };
+    $("aiChatMicBtn").onclick = () => { closeAiChat(); toggleVoiceRecording(); };
 
     // Cashflow tab events (v1.4)
     $("finPrevMonthBtn").onclick = () => {
@@ -2672,6 +3369,7 @@
     };
 
     // Insight modal events
+    $("finPromptModalCloseBtn").onclick = () => $("finPromptDetailModal").classList.remove("open");
     $("finInsCloseBtn").onclick = () => $("finInsightModal").classList.remove("open");
     $("finInsAckMonthBtn").onclick = async () => {
       if (!activeInsight) return;
@@ -2805,7 +3503,10 @@
       if (tabParam === "maaser") switchTab("maaser");
       else if (tabParam === "cashflow") switchTab("cashflow");
       if (params.get("section") === "vacuum") setTimeout(() => $("cardVacuum")?.scrollIntoView({ behavior: "smooth" }), 400);
-      if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {});
+      if (params.get("section") === "alarm") setTimeout(() => $("cardAlarm")?.scrollIntoView({ behavior: "smooth" }), 400);
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.register("./sw.js").then(() => syncPushStatus()).catch(() => {});
+      }
       if (!localStorage.getItem(LS_TOKEN)) openLoginModal();
       else {
         loadState().then(() => { if (params.get("voice") === "1") toggleVoiceRecording(); });
