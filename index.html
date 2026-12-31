@@ -27,7 +27,7 @@
       --border-strong: rgba(148, 163, 184, 0.28);
       --accent: #2dd4bf;
       --accent-soft: rgba(45, 212, 191, 0.14);
-      --accent-border: rgba(45, 212, 191, 0.36);
+      --accent-border: rgba(45, 212, 191, 0.42);
       --blue: #60a5fa;
       --blue-soft: rgba(96, 165, 250, 0.14);
       --amber: #fbbf24;
@@ -74,7 +74,7 @@
     }
 
     body {
-      padding-bottom: calc(78px + env(safe-area-inset-bottom));
+      padding-bottom: calc(82px + env(safe-area-inset-bottom));
     }
 
     .app-shell {
@@ -95,6 +95,7 @@
       display: flex;
       align-items: center;
       gap: 10px;
+      min-width: 0;
     }
     .brand-badge {
       width: 38px; height: 38px;
@@ -109,15 +110,15 @@
       font-size: 18px; font-weight: 800; line-height: 1.15;
     }
     .brand-sub {
-      font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 6px;
+      font-size: 11.5px; color: var(--muted); display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
     }
     .dot {
-      width: 7px; height: 7px; border-radius: 50%; background: var(--emerald); display: inline-block;
+      width: 7px; height: 7px; border-radius: 50%; background: var(--emerald); display: inline-block; flex-shrink: 0;
     }
     .dot.offline { background: var(--red); }
     .dot.demo { background: var(--amber); }
 
-    .top-actions { display: flex; gap: 6px; align-items: center; }
+    .top-actions { display: flex; gap: 6px; align-items: center; flex-shrink: 0; }
     .icon-btn {
       width: 38px; height: 38px; border-radius: 12px;
       border: 1px solid var(--border);
@@ -126,8 +127,10 @@
       font-size: 16px; cursor: pointer;
       transition: transform 0.12s ease, border-color 0.15s ease;
     }
-    .icon-btn:active { transform: scale(0.95); }
+    .icon-btn:active { transform: scale(0.94); }
     .icon-btn:hover { border-color: var(--border-strong); }
+    .icon-btn.spinning { animation: spin 0.8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
 
     /* Sticky Gemini Command Bar */
     .cmd-wrap {
@@ -147,30 +150,21 @@
       box-shadow: var(--shadow);
       backdrop-filter: blur(12px);
     }
-    .cmd-bar:focus-within {
-      border-color: var(--accent);
-    }
+    .cmd-bar:focus-within { border-color: var(--accent); }
     .cmd-input {
-      flex: 1;
-      min-width: 0;
-      border: none;
-      outline: none;
-      background: transparent;
-      color: var(--ink);
-      font-family: inherit;
-      font-size: 14.5px;
+      flex: 1; min-width: 0;
+      border: none; outline: none;
+      background: transparent; color: var(--ink);
+      font-family: inherit; font-size: 14.5px;
       padding: 8px 6px;
     }
     .cmd-input::placeholder { color: var(--muted); }
 
     .mic-btn, .send-btn {
-      height: 40px;
-      border-radius: 13px;
+      height: 40px; border-radius: 13px;
       border: 1px solid var(--border);
-      background: var(--card-2);
-      color: var(--ink);
-      font-family: inherit;
-      font-weight: 700;
+      background: var(--card-2); color: var(--ink);
+      font-family: inherit; font-weight: 700;
       cursor: pointer;
       display: inline-flex; align-items: center; justify-content: center;
       flex-shrink: 0;
@@ -178,17 +172,12 @@
     }
     .mic-btn { width: 42px; font-size: 17px; }
     .mic-btn.recording {
-      background: var(--red-soft);
-      border-color: var(--red);
-      color: var(--red);
+      background: var(--red-soft); border-color: var(--red); color: var(--red);
       animation: pulse 1.1s infinite;
     }
     .send-btn {
-      padding: 0 14px;
-      font-size: 13.5px;
-      background: var(--accent-soft);
-      border-color: var(--accent-border);
-      color: var(--accent);
+      padding: 0 14px; font-size: 13.5px;
+      background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent);
     }
     .mic-btn:active, .send-btn:active { transform: scale(0.95); }
 
@@ -204,10 +193,7 @@
       border-radius: 14px;
       padding: 10px 12px;
       font-size: 13.5px;
-      display: none;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
+      display: none; align-items: center; justify-content: space-between; gap: 10px;
     }
     .cmd-reply.show { display: flex; }
     .cmd-reply.error { border-color: var(--red); background: var(--red-soft); color: var(--ink); }
@@ -217,80 +203,56 @@
 
     /* Quick Scene Pills */
     .scenes-row {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding-bottom: 4px;
-      margin-bottom: 12px;
-      scrollbar-width: none;
+      display: flex; gap: 8px; overflow-x: auto;
+      padding-bottom: 4px; margin-bottom: 12px; scrollbar-width: none;
     }
     .scenes-row::-webkit-scrollbar { display: none; }
     .scene-chip {
       flex-shrink: 0;
       border: 1px solid var(--border);
-      background: var(--card);
-      color: var(--ink);
+      background: var(--card); color: var(--ink);
       border-radius: 999px;
       padding: 8px 14px;
-      font-family: inherit;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      display: inline-flex; align-items: center; gap: 6px;
+      font-family: inherit; font-size: 13px; font-weight: 600;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
       white-space: nowrap;
+      transition: transform 0.12s ease, border-color 0.15s ease;
     }
-    .scene-chip:active { transform: scale(0.96); background: var(--accent-soft); border-color: var(--accent-border); }
+    .scene-chip:active { transform: scale(0.95); background: var(--accent-soft); border-color: var(--accent-border); }
 
     /* KPI Strip */
     .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 8px;
-      margin-bottom: 14px;
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px; margin-bottom: 14px;
     }
     @media (min-width: 680px) {
       .kpi-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     }
     .kpi-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 11px 13px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 11px 13px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
     }
     .kpi-label { font-size: 11.5px; color: var(--muted); font-weight: 500; }
-    .kpi-val { font-size: 14.5px; font-weight: 800; margin-top: 2px; }
+    .kpi-val { font-size: 13.5px; font-weight: 800; margin-top: 2px; line-height: 1.25; }
     .kpi-ico {
       width: 34px; height: 34px; border-radius: 10px;
       display: grid; place-items: center;
       background: var(--card-2); font-size: 16px; flex-shrink: 0;
     }
 
-    /* Demo / Offline Banner */
+    /* Banner */
     .banner {
-      display: none;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      border-radius: 14px;
-      padding: 10px 13px;
-      margin-bottom: 12px;
-      font-size: 13px;
-      border: 1px solid var(--amber);
-      background: var(--amber-soft);
-      color: var(--ink);
+      display: none; align-items: center; justify-content: space-between; gap: 10px;
+      border-radius: 14px; padding: 10px 13px; margin-bottom: 12px;
+      font-size: 13px; border: 1px solid var(--amber); background: var(--amber-soft); color: var(--ink);
     }
     .banner.show { display: flex; }
     .banner.offline { border-color: var(--red); background: var(--red-soft); }
 
     /* Main Responsive Grid */
     .cards-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 12px;
+      display: grid; grid-template-columns: 1fr; gap: 12px;
     }
     @media (min-width: 780px) {
       .cards-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -303,32 +265,37 @@
 
     .card {
       background: var(--card);
-      border: 1px solid var(--border);
+      border: 1.5px solid var(--border);
       border-radius: 20px;
       padding: 15px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
+      display: flex; flex-direction: column; gap: 11px;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
+    .card.is-active {
+      border-color: var(--accent-border);
+      box-shadow: 0 0 0 1px rgba(45, 212, 191, 0.08), 0 8px 24px rgba(45, 212, 191, 0.07);
+    }
+    .card.flash-ok { border-color: var(--emerald) !important; }
+    .card.flash-err { border-color: var(--red) !important; animation: shake 0.28s ease; }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-4px); }
+      75% { transform: translateX(4px); }
+    }
+
     .card-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
     }
-    .card-title-wrap {
-      display: flex; align-items: center; gap: 9px;
-    }
+    .card-title-wrap { display: flex; align-items: center; gap: 9px; min-width: 0; }
     .card-ico {
       width: 34px; height: 34px; border-radius: 11px;
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      display: grid; place-items: center;
-      font-size: 16px;
+      background: var(--card-2); border: 1px solid var(--border);
+      display: grid; place-items: center; font-size: 16px; flex-shrink: 0;
     }
-    .card-title { font-size: 15.5px; font-weight: 800; }
+    .card-title { font-size: 15.5px; font-weight: 800; line-height: 1.2; }
     .card-sub { font-size: 12px; color: var(--muted); }
 
+    .badges-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
     .pill {
       display: inline-flex; align-items: center; gap: 5px;
       padding: 4px 10px; border-radius: 999px;
@@ -338,48 +305,46 @@
       white-space: nowrap;
     }
     .pill.on { background: var(--emerald-soft); border-color: rgba(52, 211, 153, 0.4); color: var(--emerald); }
+    .pill.info { background: var(--blue-soft); border-color: rgba(96, 165, 250, 0.4); color: var(--blue); }
     .pill.warn { background: var(--amber-soft); border-color: rgba(251, 191, 36, 0.45); color: var(--amber); }
     .pill.danger { background: var(--red-soft); border-color: rgba(248, 113, 113, 0.45); color: var(--red); }
 
     /* AC Controls */
     .ac-temp-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 10px 14px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      background: var(--card-2); border: 1px solid var(--border);
+      border-radius: 16px; padding: 10px 14px;
     }
+    .ac-temp-center { text-align: center; }
     .ac-temp-val {
-      font-size: 32px; font-weight: 800;
-      direction: ltr; unicode-bidi: embed;
-      letter-spacing: -0.02em;
+      font-size: 32px; font-weight: 800; line-height: 1.05;
+      direction: ltr; unicode-bidi: embed; letter-spacing: -0.02em;
     }
+    .ac-room-hint { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
     .step-btn {
       width: 44px; height: 44px; border-radius: 13px;
       border: 1px solid var(--border-strong);
       background: var(--card); color: var(--ink);
       font-size: 22px; font-weight: 700;
       cursor: pointer; display: grid; place-items: center;
+      transition: transform 0.1s ease;
     }
-    .step-btn:active { transform: scale(0.94); }
+    .step-btn:active { transform: scale(0.92); }
 
-    .chip-group {
-      display: flex; flex-wrap: wrap; gap: 6px;
+    .section-mini {
+      font-size: 11.5px; font-weight: 700; color: var(--muted);
+      margin-bottom: 5px;
     }
+    .chip-group { display: flex; flex-wrap: wrap; gap: 6px; }
     .ctrl-chip {
-      flex: 1 1 auto;
-      min-width: 58px;
-      padding: 8px 10px;
+      flex: 1 1 auto; min-width: 54px;
+      padding: 8px 9px;
       border-radius: 12px;
       border: 1px solid var(--border);
-      background: var(--card-2);
-      color: var(--muted);
-      font-family: inherit;
-      font-size: 12.5px; font-weight: 700;
-      cursor: pointer;
-      text-align: center;
+      background: var(--card-2); color: var(--muted);
+      font-family: inherit; font-size: 12.2px; font-weight: 700;
+      cursor: pointer; text-align: center;
+      transition: transform 0.1s ease, border-color 0.15s ease, background 0.15s ease;
     }
     .ctrl-chip.active {
       background: var(--accent-soft);
@@ -387,64 +352,62 @@
       color: var(--accent);
     }
     .ctrl-chip.danger-btn {
-      background: var(--red-soft);
-      border-color: rgba(248, 113, 113, 0.35);
-      color: var(--red);
+      background: var(--red-soft); border-color: rgba(248, 113, 113, 0.35); color: var(--red);
     }
-    .ctrl-chip:active { transform: scale(0.96); }
+    .ctrl-chip:active { transform: scale(0.95); }
+    button.is-busy {
+      opacity: 0.65; pointer-events: none;
+    }
+
+    /* Power toggle button */
+    .power-btn {
+      padding: 6px 13px; border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--card-2); color: var(--muted);
+      font-family: inherit; font-size: 12px; font-weight: 800;
+      cursor: pointer; flex-shrink: 0;
+      transition: transform 0.1s ease;
+    }
+    .power-btn.is-on {
+      background: var(--emerald-soft); border-color: rgba(52, 211, 153, 0.55); color: var(--emerald);
+    }
+    .power-btn:active { transform: scale(0.94); }
 
     /* Switch Tiles */
-    .room-label {
-      font-size: 12px; font-weight: 700; color: var(--muted);
-      margin: 4px 0 6px;
-    }
+    .room-label { font-size: 12px; font-weight: 700; color: var(--muted); margin: 4px 0 6px; }
     .switches-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 8px;
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px;
     }
     @media (min-width: 780px) {
       .switches-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     }
     .switch-tile {
-      border: 1px solid var(--border);
-      background: var(--card-2);
-      border-radius: 15px;
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      cursor: pointer;
-      text-align: right;
-      color: var(--ink);
-      font-family: inherit;
+      border: 1px solid var(--border); background: var(--card-2);
+      border-radius: 15px; padding: 12px;
+      display: flex; flex-direction: column; gap: 8px;
+      cursor: pointer; text-align: right; color: var(--ink); font-family: inherit;
       transition: border-color 0.15s ease, background 0.15s ease, transform 0.1s ease;
     }
-    .switch-tile.is-on {
-      background: var(--accent-soft);
-      border-color: var(--accent-border);
-    }
-    .switch-tile:active { transform: scale(0.97); }
+    .switch-tile.is-on { background: var(--accent-soft); border-color: var(--accent-border); }
+    .switch-tile:active { transform: scale(0.96); }
     .sw-top { display: flex; justify-content: space-between; align-items: center; }
     .sw-name { font-size: 13.5px; font-weight: 700; line-height: 1.25; }
     .sw-meta { font-size: 11.5px; color: var(--muted); }
 
     /* Consumables Bars */
-    .cons-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 8px;
-    }
+    .cons-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
     .cons-item {
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 8px 10px;
+      background: var(--card-2); border: 1px solid var(--border);
+      border-radius: 12px; padding: 8px 10px;
     }
+    .cons-item.critical { border-color: rgba(248, 113, 113, 0.5); background: var(--red-soft); }
     .cons-top { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--muted); margin-bottom: 5px; }
+    .cons-item.critical .cons-top { color: var(--red); font-weight: 700; }
+    .cons-warn { font-size: 10.5px; color: var(--red); font-weight: 700; margin-top: 3px; }
     .bar-bg { height: 6px; border-radius: 999px; background: rgba(148, 163, 184, 0.2); overflow: hidden; }
     .bar-fill { height: 100%; border-radius: 999px; background: var(--accent); }
     .bar-fill.low { background: var(--amber); }
+    .bar-fill.critical { background: var(--red); }
 
     /* Camera Watch Items */
     .watch-item {
@@ -459,101 +422,55 @@
       font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer;
     }
 
-    /* Power toggle button */
-    .power-btn {
-      padding: 6px 12px;
-      border-radius: 999px;
-      border: 1px solid var(--border-strong);
-      background: var(--card-2);
-      color: var(--muted);
-      font-family: inherit; font-size: 12px; font-weight: 800;
-      cursor: pointer;
-    }
-    .power-btn.is-on {
-      background: var(--emerald-soft);
-      border-color: rgba(52, 211, 153, 0.5);
-      color: var(--emerald);
-    }
-
     /* Maaser Tab */
     .maaser-frame-wrap {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      overflow: hidden;
-      min-height: 76dvh;
-      display: flex;
-      flex-direction: column;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 20px; overflow: hidden; min-height: 76dvh;
+      display: flex; flex-direction: column;
     }
     .maaser-toolbar {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      padding: 10px 14px;
-      border-bottom: 1px solid var(--border);
-      background: var(--card-2);
-      font-size: 13px;
+      padding: 10px 14px; border-bottom: 1px solid var(--border);
+      background: var(--card-2); font-size: 13px;
     }
     .maaser-toolbar a, .maaser-toolbar button {
-      color: var(--accent);
-      background: transparent;
-      border: 1px solid var(--accent-border);
-      border-radius: 10px;
-      padding: 5px 10px;
-      font-family: inherit; font-size: 12px; font-weight: 700;
+      color: var(--accent); background: transparent;
+      border: 1px solid var(--accent-border); border-radius: 10px;
+      padding: 5px 10px; font-family: inherit; font-size: 12px; font-weight: 700;
       text-decoration: none; cursor: pointer;
     }
-    .maaser-iframe {
-      width: 100%;
-      flex: 1;
-      min-height: 72dvh;
-      border: none;
-      background: #f4f3ef;
-    }
+    .maaser-iframe { width: 100%; flex: 1; min-height: 72dvh; border: none; background: #f4f3ef; }
 
     .tab-view { display: none; }
     .tab-view.active { display: block; }
 
-    /* Bottom Navigation (Mobile) */
+    /* Bottom Navigation */
     .bottom-nav {
-      position: fixed;
-      bottom: 0; left: 0; right: 0;
-      background: var(--nav-bg);
-      backdrop-filter: blur(14px);
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: var(--nav-bg); backdrop-filter: blur(14px);
       border-top: 1px solid var(--border);
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 6px;
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px;
       padding: 8px 16px max(10px, env(safe-area-inset-bottom));
       z-index: 40;
     }
     .nav-btn {
-      border: 1px solid transparent;
-      background: transparent;
-      color: var(--muted);
-      border-radius: 14px;
-      padding: 8px 10px;
-      font-family: inherit;
-      font-size: 13px; font-weight: 700;
+      border: 1px solid transparent; background: transparent; color: var(--muted);
+      border-radius: 14px; padding: 8px 10px;
+      font-family: inherit; font-size: 13px; font-weight: 700;
       display: flex; align-items: center; justify-content: center; gap: 7px;
       cursor: pointer;
     }
     .nav-btn.active {
-      background: var(--accent-soft);
-      border-color: var(--accent-border);
-      color: var(--accent);
+      background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent);
     }
 
-    /* Desktop / Wall Tablet Side Rail Adaptation */
     @media (min-width: 960px) {
       body { padding-bottom: 18px; padding-right: 196px; }
       .bottom-nav {
-        top: 0; right: 0; left: auto; bottom: 0;
-        width: 182px;
-        grid-template-columns: 1fr;
-        align-content: start;
-        border-top: none;
-        border-left: 1px solid var(--border);
-        padding: 20px 12px;
-        gap: 8px;
+        top: 0; right: 0; left: auto; bottom: 0; width: 182px;
+        grid-template-columns: 1fr; align-content: start;
+        border-top: none; border-left: 1px solid var(--border);
+        padding: 20px 12px; gap: 8px;
       }
       .nav-btn { justify-content: flex-start; padding: 12px 14px; font-size: 14px; }
     }
@@ -561,90 +478,63 @@
     /* Modals */
     .modal-backdrop {
       position: fixed; inset: 0;
-      background: rgba(2, 6, 23, 0.72);
-      backdrop-filter: blur(6px);
-      display: none;
-      place-items: center;
-      padding: 16px;
-      z-index: 100;
+      background: rgba(2, 6, 23, 0.72); backdrop-filter: blur(6px);
+      display: none; place-items: center; padding: 16px; z-index: 100;
     }
     .modal-backdrop.open { display: grid; }
     .modal-card {
       width: 100%; max-width: 420px;
-      background: var(--card);
-      border: 1px solid var(--border-strong);
-      border-radius: 22px;
-      padding: 20px;
-      box-shadow: var(--shadow);
+      background: var(--card); border: 1px solid var(--border-strong);
+      border-radius: 22px; padding: 20px; box-shadow: var(--shadow);
       display: flex; flex-direction: column; gap: 13px;
     }
     .modal-card h2 { font-size: 18px; font-weight: 800; }
     .field label { display: block; font-size: 12.5px; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
     .field input, .field select {
-      width: 100%; height: 42px;
-      border-radius: 12px;
+      width: 100%; height: 42px; border-radius: 12px;
       border: 1px solid var(--border-strong);
       background: var(--card-2); color: var(--ink);
-      padding: 0 12px; font-family: inherit; font-size: 14px;
-      outline: none;
+      padding: 0 12px; font-family: inherit; font-size: 14px; outline: none;
     }
     .field input:focus { border-color: var(--accent); }
     .primary-btn {
-      width: 100%; height: 44px;
-      border-radius: 13px;
-      border: 1px solid var(--accent-border);
-      background: var(--accent);
-      color: #042f2e;
-      font-family: inherit; font-size: 14.5px; font-weight: 800;
-      cursor: pointer;
+      width: 100%; height: 44px; border-radius: 13px;
+      border: 1px solid var(--accent-border); background: var(--accent);
+      color: #042f2e; font-family: inherit; font-size: 14.5px; font-weight: 800; cursor: pointer;
     }
     html[data-theme="light"] .primary-btn { color: #ffffff; }
     .ghost-btn {
-      width: 100%; height: 40px;
-      border-radius: 13px;
-      border: 1px solid var(--border);
-      background: transparent; color: var(--muted);
-      font-family: inherit; font-size: 13.5px; font-weight: 700;
-      cursor: pointer;
+      width: 100%; height: 40px; border-radius: 13px;
+      border: 1px solid var(--border); background: transparent; color: var(--muted);
+      font-family: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer;
     }
-    .pin-dots {
-      display: flex; justify-content: center; gap: 12px; padding: 6px 0;
-    }
-    .pin-dot {
-      width: 14px; height: 14px; border-radius: 50%;
-      border: 2px solid var(--border-strong);
-    }
+    .pin-dots { display: flex; justify-content: center; gap: 12px; padding: 6px 0; }
+    .pin-dot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--border-strong); }
     .pin-dot.filled { background: var(--accent); border-color: var(--accent); }
-    .numpad {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
-      direction: ltr;
-    }
+    .numpad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; direction: ltr; }
     .numpad button {
-      height: 52px; border-radius: 14px;
-      border: 1px solid var(--border);
-      background: var(--card-2); color: var(--ink);
-      font-size: 20px; font-weight: 700; cursor: pointer;
+      height: 52px; border-radius: 14px; border: 1px solid var(--border);
+      background: var(--card-2); color: var(--ink); font-size: 20px; font-weight: 700; cursor: pointer;
     }
     .numpad button:active { background: var(--accent-soft); }
 
+    /* Color-Coded Floating Status Pill */
     .toast {
       position: fixed;
-      bottom: 84px;
-      left: 50%;
-      transform: translateX(-50%);
+      bottom: calc(84px + env(safe-area-inset-bottom));
+      left: 50%; transform: translateX(-50%);
       background: var(--card);
-      border: 1px solid var(--accent-border);
+      border: 1.5px solid var(--accent-border);
       color: var(--ink);
-      padding: 10px 16px;
-      border-radius: 999px;
+      padding: 10px 18px; border-radius: 999px;
       font-size: 13px; font-weight: 700;
       box-shadow: var(--shadow);
-      display: none;
-      z-index: 90;
-      max-width: 92vw;
-      text-align: center;
+      display: none; z-index: 90; max-width: 92vw; text-align: center;
     }
     .toast.show { display: block; }
+    .toast.sending { border-color: var(--blue); background: var(--card); color: var(--blue); }
+    .toast.ok { border-color: var(--emerald); background: var(--card); color: var(--emerald); }
+    .toast.err { border-color: var(--red); background: var(--red-soft); color: var(--ink); }
   </style>
 </head>
 <body>
@@ -657,6 +547,7 @@
           <div class="brand-sub">
             <span class="dot" id="connDot"></span>
             <span id="connText">טוען מצב בית...</span>
+            <span id="lastSyncText"></span>
           </div>
         </div>
       </div>
@@ -678,7 +569,7 @@
             type="text"
             class="cmd-input"
             id="cmdInput"
-            placeholder="כבה סלון, מזגן 23, שואב למטבח..."
+            placeholder="כבה אורות, מזגן סלון 23, שואב למטבח..."
             autocomplete="off"
           />
           <button type="submit" class="send-btn" id="sendCmdBtn">שלח</button>
@@ -690,9 +581,10 @@
       </div>
 
       <div class="scenes-row">
-        <button class="scene-chip" data-scene="לילה טוב — כבה הכל">🌙 לילה טוב</button>
+        <button class="scene-chip" data-scene="כבה את שני המזגנים ואת כל האורות">🌙 לילה טוב</button>
         <button class="scene-chip" data-scene="שלח שואב לסלון ולמטבח">🧹 סלון ומטבח</button>
-        <button class="scene-chip" data-scene="הדלק מזגן סלון על 23">❄ מזגן 23°</button>
+        <button class="scene-chip" data-scene="הדלק מזגן סלון על קירור 23 מעלות">❄ סלון 23°</button>
+        <button class="scene-chip" data-scene="הדלק מזגן חדר תינוק על 24 מעלות">🍼 תינוק 24°</button>
         <button class="scene-chip" data-action="alarm-home">🛡 אזעקה בית</button>
         <button class="scene-chip" data-action="alarm-arm">🔒 אזעקה יציאה</button>
       </div>
@@ -707,7 +599,7 @@
         </div>
         <div class="kpi-card">
           <div>
-            <div class="kpi-label">מזגן סלון</div>
+            <div class="kpi-label">מזגנים</div>
             <div class="kpi-val" id="kpiAc">—</div>
           </div>
           <div class="kpi-ico">❄</div>
@@ -728,41 +620,9 @@
         </div>
       </div>
 
-      <div class="cards-grid">
-        <!-- Electra AC -->
-        <article class="card" id="cardElectra">
-          <div class="card-head">
-            <div class="card-title-wrap">
-              <div class="card-ico">❄</div>
-              <div>
-                <div class="card-title" id="electraName">מזגן אלקטרה</div>
-                <div class="card-sub" id="electraMeta">סלון</div>
-              </div>
-            </div>
-            <button class="power-btn" id="electraPowerBtn">כבוי</button>
-          </div>
-
-          <div class="ac-temp-row">
-            <button class="step-btn" id="acTempMinus" aria-label="הורד טמפרטורה">−</button>
-            <div class="ac-temp-val" id="acTempVal">23°</div>
-            <button class="step-btn" id="acTempPlus" aria-label="העלה טמפרטורה">+</button>
-          </div>
-
-          <div class="chip-group" id="acModeGroup">
-            <button class="ctrl-chip" data-mode="COOL">קירור</button>
-            <button class="ctrl-chip" data-mode="HEAT">חימום</button>
-            <button class="ctrl-chip" data-mode="FAN">אוורור</button>
-            <button class="ctrl-chip" data-mode="DRY">ייבוש</button>
-            <button class="ctrl-chip" data-mode="AUTO">אוטו</button>
-          </div>
-
-          <div class="chip-group" id="acExtrasGroup">
-            <button class="ctrl-chip" data-extra="shabat">שבת</button>
-            <button class="ctrl-chip" data-extra="sleep">שינה</button>
-            <button class="ctrl-chip" data-extra="turbo">טורבו</button>
-            <button class="ctrl-chip" data-extra="vswing">תריס</button>
-          </div>
-        </article>
+      <div class="cards-grid" id="mainCardsGrid">
+        <!-- Dynamic Electra AC Cards rendered here -->
+        <div id="electraCardsAnchor" style="display:contents;"></div>
 
         <!-- Xiaomi Vacuum -->
         <article class="card" id="cardVacuum">
@@ -770,15 +630,17 @@
             <div class="card-title-wrap">
               <div class="card-ico">🤖</div>
               <div>
-                <div class="card-title">שואב שיאומי X20+</div>
+                <div class="card-title">שואב שיאומי</div>
                 <div class="card-sub" id="vacStatusText">ממתין...</div>
               </div>
             </div>
             <span class="pill on" id="vacBatteryPill">—%</span>
           </div>
 
+          <div class="badges-row" id="vacBadges"></div>
+
           <div>
-            <div class="room-label">בחר חדרים לניקוי ממוקד (או השאר ריק לכל הבית):</div>
+            <div class="section-mini">חדרים לניקוי ממוקד (או ריק לכל הבית):</div>
             <div class="chip-group" id="vacRoomsGroup"></div>
           </div>
 
@@ -791,6 +653,31 @@
             <button class="ctrl-chip" data-vac="empty_dust">ריקון אבק</button>
             <button class="ctrl-chip" data-vac="wash_mop">שטיפת מטליות</button>
             <button class="ctrl-chip" data-vac="start_dry">ייבוש</button>
+          </div>
+
+          <div>
+            <div class="section-mini">עוצמת שאיבה:</div>
+            <div class="chip-group" id="vacSuctionGroup">
+              <button class="ctrl-chip" data-suction="silent" data-sval="0">שקט</button>
+              <button class="ctrl-chip" data-suction="basic" data-sval="1">רגיל</button>
+              <button class="ctrl-chip" data-suction="strong" data-sval="2">חזק</button>
+              <button class="ctrl-chip" data-suction="turbo" data-sval="3">טורבו</button>
+            </div>
+          </div>
+
+          <div>
+            <div class="section-mini">רמת שטיפה:</div>
+            <div class="chip-group" id="vacMopGroup">
+              <button class="ctrl-chip" data-mop="low" data-mval="1">מעט</button>
+              <button class="ctrl-chip" data-mop="medium" data-mval="2">בינוני</button>
+              <button class="ctrl-chip" data-mop="high" data-mval="3">הרבה</button>
+            </div>
+          </div>
+
+          <div class="chip-group">
+            <button class="ctrl-chip" id="vacCarpetBtn">הגברה לשטיח</button>
+            <button class="ctrl-chip" id="vacLockBtn">נעילת ילדים</button>
+            <button class="ctrl-chip" data-vac="locate">מצא שואב</button>
           </div>
 
           <div class="cons-grid" id="vacConsumables"></div>
@@ -843,7 +730,7 @@
             <div class="card-title-wrap">
               <div class="card-ico">📡</div>
               <div>
-                <div class="card-title">מזגני שלט (אינפרה־אדום)</div>
+                <div class="card-title">מזגני שלט</div>
                 <div class="card-sub">הדלקה וכיבוי מהירים</div>
               </div>
             </div>
@@ -874,7 +761,7 @@
     </section>
   </div>
 
-  <!-- Navigation Bar (Bottom on Mobile, Side Rail on Wide Screens) -->
+  <!-- Navigation Bar -->
   <nav class="bottom-nav" aria-label="ניווט ראשי">
     <button class="nav-btn active" data-tab="home">🏠 <span>בית חכם</span></button>
     <button class="nav-btn" data-tab="maaser">💚 <span>מעשרות</span></button>
@@ -894,7 +781,7 @@
       </div>
       <div class="field">
         <label for="loginApiUrl">כתובת שרת הבית החכם</label>
-        <input type="url" id="loginApiUrl" placeholder="השאר ריק לחיבור מקומי או הזן כתובת מרוחקת" />
+        <input type="url" id="loginApiUrl" placeholder="השאר ריק לחיבור אוטומטי לענן" />
       </div>
       <div class="field">
         <label for="loginPasscode">קוד כניסה</label>
@@ -911,7 +798,7 @@
       <h2>הגדרות וחיבורים</h2>
       <div class="field">
         <label for="setApiUrl">כתובת שרת הבית החכם</label>
-        <input type="url" id="setApiUrl" placeholder="למשל כתובת ה־HTTPS המאובטחת שלך" />
+        <input type="url" id="setApiUrl" placeholder="השאר ריק לחיבור אוטומטי לענן" />
       </div>
       <div class="field">
         <label for="setMaaserUrl">קישור אישי למעשרות (נשמר במכשיר בלבד)</label>
@@ -923,7 +810,7 @@
     </div>
   </div>
 
-  <!-- Alarm PIN Modal (never persisted!) -->
+  <!-- Alarm PIN Modal -->
   <div class="modal-backdrop" id="pinModal">
     <div class="modal-card">
       <h2>קוד אישי לנטרול אזעקה</h2>
@@ -952,6 +839,7 @@
     const DEFAULT_REMOTE_API = "https://doorstop-clubbing-granny.ngrok-free.dev";
 
     const MODE_HEB = { COOL: "קירור", HEAT: "חימום", FAN: "אוורור", DRY: "ייבוש", AUTO: "אוטו" };
+    const FAN_HEB = { AUTO: "אוטו", LOW: "נמוך", MED: "בינוני", HIGH: "גבוה" };
     const ALARM_HEB = { armed: "דרוכה יציאה", home: "דרוכה בית", disarmed: "מנוטרלת" };
 
     let appState = null;
@@ -963,6 +851,10 @@
     let toastTimer = null;
 
     const $ = (id) => document.getElementById(id);
+
+    function haptic(pattern = 15) {
+      try { if (navigator.vibrate) navigator.vibrate(pattern); } catch (_) {}
+    }
 
     function isLocalDevHost() {
       return window.location.hostname === "127.0.0.1" || window.location.hostname === "localhost";
@@ -979,12 +871,51 @@
       return (localStorage.getItem(LS_MAASER) || "").trim() || DEFAULT_MAASER;
     }
 
-    function showToast(msg) {
+    function showToast(msg, kind = "ok", duration = 3000) {
       const el = $("toast");
-      el.textContent = msg;
-      el.classList.add("show");
+      const prefix = kind === "sending" ? "⏳ " : kind === "err" ? "❌ " : "✅ ";
+      el.textContent = prefix + msg;
+      el.className = `toast show ${kind}`;
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.remove("show"), 3200);
+      if (duration > 0) {
+        toastTimer = setTimeout(() => el.classList.remove("show"), duration);
+      }
+    }
+
+    function flashCard(cardEl, ok) {
+      if (!cardEl) return;
+      cardEl.classList.remove("flash-ok", "flash-err");
+      void cardEl.offsetWidth;
+      cardEl.classList.add(ok ? "flash-ok" : "flash-err");
+      setTimeout(() => cardEl.classList.remove("flash-ok", "flash-err"), 750);
+    }
+
+    async function withButtonBusy(btn, sendingLabel, cardEl, fn) {
+      if (btn && btn.classList.contains("is-busy")) return;
+      haptic(15);
+      const origText = btn ? btn.textContent : "";
+      if (btn) {
+        btn.classList.add("is-busy");
+        btn.textContent = "⏳";
+      }
+      showToast(sendingLabel || "שולח פקודה...", "sending", 0);
+      try {
+        const res = await fn();
+        const ok = res?.ok !== false;
+        haptic(ok ? [15, 35, 15] : [45, 30, 45]);
+        flashCard(cardEl, ok);
+        showToast(res?.message || (ok ? "בוצע" : "הפעולה נכשלה"), ok ? "ok" : "err", ok ? 2600 : 4200);
+        return res;
+      } catch (e) {
+        haptic([45, 30, 45]);
+        flashCard(cardEl, false);
+        showToast(e.message || "שגיאת תקשורת", "err", 4200);
+      } finally {
+        if (btn) {
+          btn.classList.remove("is-busy");
+          if (document.body.contains(btn)) btn.textContent = origText;
+        }
+      }
     }
 
     function setReply(text, isError = false) {
@@ -1018,58 +949,171 @@
       $("connText").textContent = text;
     }
 
+    function fmtTimeNow() {
+      const d = new Date();
+      return d.toLocaleTimeString("he-IL", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    }
+
+    function renderElectraCards(acs) {
+      const anchor = $("electraCardsAnchor");
+      anchor.innerHTML = "";
+      if (!acs || !acs.length) {
+        const empty = document.createElement("article");
+        empty.className = "card";
+        empty.innerHTML = `<div class="card-title">מזגני אלקטרה</div><div class="card-sub">לא נמצאו מזגנים זמינים כרגע.</div>`;
+        anchor.appendChild(empty);
+        return;
+      }
+
+      acs.forEach((ac) => {
+        const op = ac.oper || {};
+        const isOn = op.TURN_ON_OFF === "ON";
+        const curTemp = parseInt(op.SPT || "23", 10);
+        const curMode = op.AC_MODE || "COOL";
+        const curFan = op.FANSPD || "AUTO";
+        const roomTempTxt = ac.room_temp !== null && ac.room_temp !== undefined ? `בחדר ${ac.room_temp}°` : "";
+        const ageTxt = ac.time_delta !== null && ac.time_delta !== undefined ? ` · דיווח לפני ${ac.time_delta} שנ'` : "";
+
+        const card = document.createElement("article");
+        card.className = "card" + (isOn ? " is-active" : "");
+        card.dataset.acId = ac.id;
+
+        card.innerHTML = `
+          <div class="card-head">
+            <div class="card-title-wrap">
+              <div class="card-ico">${isOn ? "❄️" : "🌡️"}</div>
+              <div>
+                <div class="card-title">מזגן ${ac.name}</div>
+                <div class="card-sub">${isOn ? "פעיל" : "כבוי"} · ${MODE_HEB[curMode] || curMode} · מאוורר ${FAN_HEB[curFan] || curFan}${ageTxt}</div>
+              </div>
+            </div>
+            <button class="power-btn ${isOn ? "is-on" : ""}" data-act="power">${isOn ? "דלוק" : "כבוי"}</button>
+          </div>
+          <div class="ac-temp-row">
+            <button class="step-btn" data-act="minus" aria-label="הורד טמפרטורה">−</button>
+            <div class="ac-temp-center">
+              <div class="ac-temp-val">${Number.isFinite(curTemp) ? curTemp : 23}°</div>
+              ${roomTempTxt ? `<div class="ac-room-hint">${roomTempTxt}</div>` : ""}
+            </div>
+            <button class="step-btn" data-act="plus" aria-label="העלה טמפרטורה">+</button>
+          </div>
+          <div>
+            <div class="section-mini">מצב עבודה:</div>
+            <div class="chip-group">
+              ${["COOL", "HEAT", "FAN", "DRY", "AUTO"].map((m) =>
+                `<button class="ctrl-chip ${isOn && curMode === m ? "active" : ""}" data-mode="${m}">${MODE_HEB[m]}</button>`
+              ).join("")}
+            </div>
+          </div>
+          <div>
+            <div class="section-mini">מהירות מאוורר:</div>
+            <div class="chip-group">
+              ${["AUTO", "LOW", "MED", "HIGH"].map((f) =>
+                `<button class="ctrl-chip ${isOn && curFan === f ? "active" : ""}" data-fan="${f}">${FAN_HEB[f]}</button>`
+              ).join("")}
+            </div>
+          </div>
+          <div>
+            <div class="section-mini">תכונות נוספות:</div>
+            <div class="chip-group">
+              ${[
+                ["shabat", "שבת", op.SHABAT === "ON"],
+                ["sleep", "שינה", op.SLEEP === "ON"],
+                ["turbo", "טורבו", op.TURBO === "ON"],
+                ["vswing", "תריס אנכי", op.VSWING === "ON"],
+                ["hswing", "תריס אופקי", op.HSWING === "ON"],
+                ["ifeel", "חיישן שלט", op.IFEEL === "ON"],
+              ].map(([k, lbl, on]) =>
+                `<button class="ctrl-chip ${on ? "active" : ""}" data-extra="${k}" data-on="${on ? "1" : "0"}">${lbl}</button>`
+              ).join("")}
+            </div>
+          </div>
+        `;
+
+        const sendPatch = (btn, label, patch) =>
+          withButtonBusy(btn, label, card, async () => {
+            const res = await apiFetch("/api/home/electra", {
+              method: "POST",
+              body: JSON.stringify({ device_name: ac.name, ...patch }),
+            });
+            if (res.state) renderState(res.state);
+            return res;
+          });
+
+        card.querySelector('[data-act="power"]').onclick = (e) =>
+          sendPatch(e.currentTarget, isOn ? `מכבה ${ac.name}...` : `מדליק ${ac.name}...`, { power: isOn ? "off" : "on" });
+        card.querySelector('[data-act="minus"]').onclick = (e) =>
+          sendPatch(e.currentTarget, `מוריד טמפ׳ ב${ac.name}...`, { temperature: Math.max(16, (Number.isFinite(curTemp) ? curTemp : 23) - 1) });
+        card.querySelector('[data-act="plus"]').onclick = (e) =>
+          sendPatch(e.currentTarget, `מעלה טמפ׳ ב${ac.name}...`, { temperature: Math.min(30, (Number.isFinite(curTemp) ? curTemp : 23) + 1) });
+
+        card.querySelectorAll("[data-mode]").forEach((b) => {
+          b.onclick = () => sendPatch(b, `מעביר ${ac.name} ל${MODE_HEB[b.dataset.mode]}...`, { mode: b.dataset.mode, power: "on" });
+        });
+        card.querySelectorAll("[data-fan]").forEach((b) => {
+          b.onclick = () => sendPatch(b, `משנה מאוורר ב${ac.name} ל${FAN_HEB[b.dataset.fan]}...`, { fan: b.dataset.fan, power: "on" });
+        });
+        card.querySelectorAll("[data-extra]").forEach((b) => {
+          b.onclick = () => {
+            const nextVal = b.dataset.on === "1" ? "off" : "on";
+            sendPatch(b, `מעדכן ${b.textContent} ב${ac.name}...`, { [b.dataset.extra]: nextVal });
+          };
+        });
+
+        anchor.appendChild(card);
+      });
+    }
+
     function renderState(snap) {
       if (!snap) return;
       appState = snap;
       const sum = snap.summary || {};
       const isDemo = !!sum.demo_mode;
-      setConnectionStatus(isDemo ? "demo" : "online", isDemo ? "מצב הדגמה מקומי" : "מחובר לבית");
+      setConnectionStatus(isDemo ? "demo" : "online", isDemo ? "מצב הדגמה" : "מחובר לבית");
+      $("lastSyncText").textContent = `· עודכן ${fmtTimeNow()}`;
 
       const banner = $("modeBanner");
       if (isDemo) {
         banner.className = "banner show";
-        banner.textContent = "מצב הדגמה מקומי — הפקודות כאן לא משפיעות על הבית האמיתי עד החיבור לשרת.";
+        banner.textContent = "מצב הדגמה מקומי — הפקודות כאן לא משפיעות על הבית האמיתי.";
       } else if (sum.tuya_quota_suspended) {
         banner.className = "banner show";
-        banner.textContent = "מכסת הקריאות החודשית של טויה מושהית כרגע — המצבים מגיעים מהדחיפה והזיכרון החי.";
+        banner.textContent = "מכסת הקריאות החודשית של טויה מושהית עד ה־14 לחודש — אלקטרה, שיאומי ודחיפת טויה ממשיכים לעבוד כרגיל.";
       } else {
         banner.className = "banner";
       }
 
       // KPI Strip
       $("kpiPush").textContent = sum.tuya_push_connected ? "מחובר" : "מנותק";
-      const ac0 = (snap.electra_acs || [])[0];
-      $("kpiAc").textContent = ac0
-        ? (ac0.oper.TURN_ON_OFF === "ON" ? `${ac0.oper.SPT || "—"}° ${MODE_HEB[ac0.oper.AC_MODE] || ""}` : "כבוי")
-        : "—";
+      const acs = snap.electra_acs || [];
+      if (!acs.length) {
+        $("kpiAc").textContent = "—";
+      } else {
+        const activeAcs = acs.filter((a) => a.oper?.TURN_ON_OFF === "ON");
+        $("kpiAc").textContent = activeAcs.length === 0
+          ? `${acs.length} כבויים`
+          : activeAcs.map((a) => `${a.name} ${a.oper?.SPT || "—"}°`).join(" · ");
+      }
       const vac = snap.xiaomi_vacuum;
       $("kpiVac").textContent = vac ? `${vac.battery ?? "—"}%` : "—";
       const alarmKey = sum.alarm_state || "";
       $("kpiAlarm").textContent = ALARM_HEB[alarmKey] || (sum.alarm_pin_configured ? "מוגן בקוד" : "—");
 
-      // Electra AC Card
-      if (ac0) {
-        const op = ac0.oper || {};
-        const isOn = op.TURN_ON_OFF === "ON";
-        $("electraName").textContent = ac0.name || "מזגן אלקטרה";
-        $("electraMeta").textContent = `${isOn ? "פעיל" : "כבוי"} · ${MODE_HEB[op.AC_MODE] || op.AC_MODE || "—"} · מאוורר ${op.FANSPD || "AUTO"}`;
-        $("acTempVal").textContent = `${op.SPT || 23}°`;
-        const pBtn = $("electraPowerBtn");
-        pBtn.textContent = isOn ? "דלוק" : "כבוי";
-        pBtn.classList.toggle("is-on", isOn);
-        document.querySelectorAll("#acModeGroup .ctrl-chip").forEach((b) => {
-          b.classList.toggle("active", b.dataset.mode === op.AC_MODE && isOn);
-        });
-        document.querySelectorAll("#acExtrasGroup .ctrl-chip").forEach((b) => {
-          const key = b.dataset.extra.toUpperCase();
-          b.classList.toggle("active", op[key] === "ON");
-        });
-      }
+      // Electra ACs (dynamic multi-card)
+      renderElectraCards(acs);
 
-      // Xiaomi Vacuum Card
+      // Xiaomi Vacuum
       if (vac) {
         $("vacStatusText").textContent = vac.status_label || "—";
         $("vacBatteryPill").textContent = `${vac.battery ?? "—"}%`;
+        $("vacBatteryPill").className = "pill " + ((vac.battery ?? 100) < 20 ? "danger" : "on");
+
+        const badges = [];
+        if (vac.waterbox_installed) badges.push(`<span class="pill info">מיכל מים מחובר</span>`);
+        if (vac.dry_left_minutes > 0) badges.push(`<span class="pill info">ייבוש עוד ${vac.dry_left_minutes} דק'</span>`);
+        if (vac.fault && Number(vac.fault) !== 0) badges.push(`<span class="pill warn">התראה #${vac.fault}</span>`);
+        $("vacBadges").innerHTML = badges.join("");
+
         const roomsEl = $("vacRoomsGroup");
         roomsEl.innerHTML = "";
         (snap.xiaomi_rooms || []).forEach((rm) => {
@@ -1077,12 +1121,23 @@
           b.className = "ctrl-chip" + (selectedVacRooms.has(rm.name) ? " active" : "");
           b.textContent = rm.name;
           b.onclick = () => {
+            haptic(10);
             if (selectedVacRooms.has(rm.name)) selectedVacRooms.delete(rm.name);
             else selectedVacRooms.add(rm.name);
             b.classList.toggle("active");
           };
           roomsEl.appendChild(b);
         });
+
+        document.querySelectorAll("#vacSuctionGroup .ctrl-chip").forEach((b) => {
+          b.classList.toggle("active", String(vac.suction_mode) === b.dataset.sval);
+        });
+        document.querySelectorAll("#vacMopGroup .ctrl-chip").forEach((b) => {
+          b.classList.toggle("active", String(vac.mop_level) === b.dataset.mval);
+        });
+        $("vacCarpetBtn").classList.toggle("active", Boolean(vac.carpet_boost));
+        $("vacLockBtn").classList.toggle("active", Boolean(vac.child_lock));
+
         const cons = vac.consumables || {};
         const consItems = [
           ["מברשת ראשית", cons.main_brush_pct],
@@ -1092,7 +1147,13 @@
         ];
         $("vacConsumables").innerHTML = consItems.map(([lbl, pct]) => {
           const val = Number.isFinite(Number(pct)) ? Number(pct) : 0;
-          return `<div class="cons-item"><div class="cons-top"><span>${lbl}</span><span>${val}%</span></div><div class="bar-bg"><div class="bar-fill ${val < 25 ? "low" : ""}" style="width:${Math.max(4, Math.min(100, val))}%"></div></div></div>`;
+          const isCrit = val < 15;
+          const isLow = !isCrit && val < 30;
+          return `<div class="cons-item ${isCrit ? "critical" : ""}">
+            <div class="cons-top"><span>${lbl}</span><span>${val}%</span></div>
+            <div class="bar-bg"><div class="bar-fill ${isCrit ? "critical" : isLow ? "low" : ""}" style="width:${Math.max(4, Math.min(100, val))}%"></div></div>
+            ${isCrit ? `<div class="cons-warn">להחליף בקרוב</div>` : ""}
+          </div>`;
         }).join("");
       }
 
@@ -1112,20 +1173,19 @@
           return `<div class="watch-item"><div><strong>${w.start_hhmm}–${w.end_hhmm}</strong> · ${w.recurring ? "קבוע" : "חד־פעמי"} ${recs ? `(${recs})` : ""}</div><button data-cancel-watch="${w.id}">בטל</button></div>`;
         }).join("");
         wl.querySelectorAll("button[data-cancel-watch]").forEach((btn) => {
-          btn.onclick = async () => {
-            try {
+          btn.onclick = () =>
+            withButtonBusy(btn, "מבטל חלון מעקב...", $("cardAlarm"), async () => {
               const res = await apiFetch("/api/home/camera-watch", {
                 method: "POST",
                 body: JSON.stringify({ watch_action: "cancel", watch_id: btn.dataset.cancelWatch }),
               });
-              renderState(res.state);
-              showToast(res.message);
-            } catch (e) { showToast(e.message); }
-          };
+              if (res.state) renderState(res.state);
+              return res;
+            });
         });
       }
 
-      // Switches Grouped by Room (skip alarm hub)
+      // Switches Grouped by Room
       const devs = (snap.tuya_devices || []).filter((d) => d.category !== "mal" && d.category !== "bjq");
       $("switchesCountPill").textContent = `${devs.length} מכשירים`;
       const byRoom = {};
@@ -1135,36 +1195,37 @@
       });
       const sc = $("switchesContainer");
       sc.innerHTML = "";
-      Object.entries(byRoom).forEach(([room, items]) => {
-        const lbl = document.createElement("div");
-        lbl.className = "room-label";
-        lbl.textContent = room;
-        sc.appendChild(lbl);
-        const grid = document.createElement("div");
-        grid.className = "switches-grid";
-        items.forEach((d) => {
-          const tile = document.createElement("button");
-          tile.className = "switch-tile" + (d.is_on ? " is-on" : "");
-          const ico = d.category === "cz" ? "🔌" : "💡";
-          const meta = d.power_w ? `${d.power_w} ואט` : (d.is_on ? "דלוק" : "כבוי");
-          tile.innerHTML = `<div class="sw-top"><span>${ico}</span><span class="pill ${d.is_on ? "on" : ""}">${d.is_on ? "פעיל" : "כבוי"}</span></div><div class="sw-name">${d.name}</div><div class="sw-meta">${meta}</div>`;
-          tile.onclick = async () => {
-            const targetState = d.is_on ? "off" : "on";
-            d.is_on = !d.is_on;
-            tile.classList.toggle("is-on", d.is_on);
-            try {
-              const res = await apiFetch("/api/home/switch", {
-                method: "POST",
-                body: JSON.stringify({ device_name: d.name, state: targetState }),
+      if (!devs.length) {
+        sc.innerHTML = `<div class="card-sub">${sum.tuya_quota_suspended ? "הרשימה תיטען אוטומטית אחרי איפוס מכסת טויה ב־14 לחודש." : "אין מתגים טעונים כרגע."}</div>`;
+      } else {
+        Object.entries(byRoom).forEach(([room, items]) => {
+          const lbl = document.createElement("div");
+          lbl.className = "room-label";
+          lbl.textContent = room;
+          sc.appendChild(lbl);
+          const grid = document.createElement("div");
+          grid.className = "switches-grid";
+          items.forEach((d) => {
+            const tile = document.createElement("button");
+            tile.className = "switch-tile" + (d.is_on ? " is-on" : "");
+            const ico = d.category === "cz" ? "🔌" : "💡";
+            const meta = d.power_w ? `${d.power_w} ואט` : (d.is_on ? "דלוק" : "כבוי");
+            tile.innerHTML = `<div class="sw-top"><span>${ico}</span><span class="pill ${d.is_on ? "on" : ""}">${d.is_on ? "פעיל" : "כבוי"}</span></div><div class="sw-name">${d.name}</div><div class="sw-meta">${meta}</div>`;
+            tile.onclick = () =>
+              withButtonBusy(tile, `מעדכן ${d.name}...`, $("cardSwitches"), async () => {
+                const targetState = d.is_on ? "off" : "on";
+                const res = await apiFetch("/api/home/switch", {
+                  method: "POST",
+                  body: JSON.stringify({ device_name: d.name, state: targetState }),
+                });
+                if (res.state) renderState(res.state);
+                return res;
               });
-              renderState(res.state);
-              showToast(res.message);
-            } catch (e) { showToast(e.message); loadState(); }
-          };
-          grid.appendChild(tile);
+            grid.appendChild(tile);
+          });
+          sc.appendChild(grid);
         });
-        sc.appendChild(grid);
-      });
+      }
 
       // IR Remotes
       const irEl = $("irList");
@@ -1178,15 +1239,13 @@
           row.className = "watch-item";
           row.innerHTML = `<strong>${r.remote_name}</strong><div style="display:flex;gap:6px;"><button data-ir="on" style="border-color:var(--accent-border);background:var(--accent-soft);color:var(--accent);">הדלק</button><button data-ir="off">כבה</button></div>`;
           row.querySelectorAll("button").forEach((b) => {
-            b.onclick = async () => {
-              try {
-                const res = await apiFetch("/api/home/ir-ac", {
+            b.onclick = () =>
+              withButtonBusy(b, `שולח פקודה אל ${r.remote_name}...`, $("cardIr"), async () => {
+                return await apiFetch("/api/home/ir-ac", {
                   method: "POST",
                   body: JSON.stringify({ device_name: r.remote_name, power: b.dataset.ir }),
                 });
-                showToast(res.message);
-              } catch (e) { showToast(e.message); }
-            };
+              });
           });
           irEl.appendChild(row);
         });
@@ -1206,44 +1265,47 @@
     }
 
     async function sendCommand(text, audioPayload = null) {
+      haptic(15);
+      showToast("מפענח ומבצע...", "sending", 0);
       try {
-        $("sendCmdBtn").textContent = "...";
+        $("sendCmdBtn").textContent = "⏳";
         const body = audioPayload ? audioPayload : { text };
-        const res = await apiFetch("/api/home/command", {
-          method: "POST",
-          body: JSON.stringify(body),
-        });
+        const res = await apiFetch("/api/home/command", { method: "POST", body: JSON.stringify(body) });
         if (res.state) renderState(res.state);
         setReply(res.reply || "בוצע.", !res.ok);
+        haptic(res.ok ? [15, 35, 15] : [45, 30, 45]);
+        showToast(res.ok ? "הפקודה בוצעה" : "הפקודה נכשלה", res.ok ? "ok" : "err", 2600);
         if (res.needs_alarm_pin) openPinModal();
       } catch (e) {
         setReply(e.message, true);
+        haptic([45, 30, 45]);
+        showToast(e.message, "err", 4000);
       } finally {
         $("sendCmdBtn").textContent = "שלח";
       }
     }
 
-    async function sendElectra(patch) {
-      const ac0 = (appState?.electra_acs || [])[0];
-      try {
-        const res = await apiFetch("/api/home/electra", {
+    async function sendVacCommand(btn, label, payload) {
+      return withButtonBusy(btn, label, $("cardVacuum"), async () => {
+        const res = await apiFetch("/api/home/vacuum", {
           method: "POST",
-          body: JSON.stringify({ device_name: ac0?.name || "", ...patch }),
+          body: JSON.stringify(payload),
         });
-        renderState(res.state);
-        showToast(res.message);
-      } catch (e) { showToast(e.message); }
+        if (res.state) renderState(res.state);
+        return res;
+      });
     }
 
     async function toggleVoiceRecording() {
       const btn = $("micBtn");
+      haptic(15);
       if (isRecording && mediaRecorder) {
         mediaRecorder.stop();
         return;
       }
       if (!navigator.mediaDevices || !window.MediaRecorder) {
         const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-        if (!SR) { showToast("הדפדפן לא תומך בהקלטת קול."); return; }
+        if (!SR) { showToast("הדפדפן לא תומך בהקלטת קול.", "err"); return; }
         const rec = new SR();
         rec.lang = "he-IL";
         rec.onresult = (ev) => {
@@ -1251,7 +1313,7 @@
           if (spoken) { $("cmdInput").value = spoken; sendCommand(spoken); }
         };
         rec.start();
-        showToast("מקשיב בעברית...");
+        showToast("מקשיב בעברית...", "sending", 4000);
         return;
       }
       try {
@@ -1274,9 +1336,9 @@
           reader.readAsDataURL(blob);
         };
         mediaRecorder.start();
-        showToast("מקליט — לחץ שוב לסיום ושליחה לג'מיני");
+        showToast("מקליט — לחץ שוב לסיום ושליחה", "sending", 0);
       } catch (e) {
-        showToast("לא ניתנה הרשאה למיקרופון.");
+        showToast("לא ניתנה הרשאה למיקרופון.", "err");
       }
     }
 
@@ -1298,6 +1360,7 @@
     }
 
     function switchTab(tab) {
+      haptic(10);
       document.querySelectorAll(".tab-view").forEach((v) => v.classList.remove("active"));
       document.querySelectorAll(".nav-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
       if (tab === "maaser") {
@@ -1311,7 +1374,7 @@
       }
     }
 
-    // Wire events
+    // Wire static events
     document.querySelectorAll(".nav-btn").forEach((b) => b.onclick = () => switchTab(b.dataset.tab));
     $("cmdForm").onsubmit = (e) => {
       e.preventDefault();
@@ -1324,103 +1387,101 @@
     $("micBtn").onclick = toggleVoiceRecording;
 
     document.querySelectorAll(".scene-chip").forEach((c) => {
-      c.onclick = async () => {
+      c.onclick = () => {
         if (c.dataset.scene) { sendCommand(c.dataset.scene); return; }
         if (c.dataset.action === "alarm-home" || c.dataset.action === "alarm-arm") {
           const st = c.dataset.action === "alarm-home" ? "home" : "arm";
-          try {
+          withButtonBusy(c, st === "home" ? "דורך מצב בית..." : "דורך מצב יציאה...", $("cardAlarm"), async () => {
             const res = await apiFetch("/api/home/alarm", { method: "POST", body: JSON.stringify({ state: st }) });
-            showToast(res.message); loadState();
-          } catch (e) { showToast(e.message); }
+            if (res.state) renderState(res.state);
+            return res;
+          });
         }
       };
     });
 
-    $("electraPowerBtn").onclick = () => {
-      const isOn = appState?.electra_acs?.[0]?.oper?.TURN_ON_OFF === "ON";
-      sendElectra({ power: isOn ? "off" : "on" });
-    };
-    $("acTempMinus").onclick = () => {
-      const cur = parseInt(appState?.electra_acs?.[0]?.oper?.SPT || "23", 10);
-      sendElectra({ temperature: Math.max(16, cur - 1) });
-    };
-    $("acTempPlus").onclick = () => {
-      const cur = parseInt(appState?.electra_acs?.[0]?.oper?.SPT || "23", 10);
-      sendElectra({ temperature: Math.min(30, cur + 1) });
-    };
-    document.querySelectorAll("#acModeGroup .ctrl-chip").forEach((b) => {
-      b.onclick = () => sendElectra({ mode: b.dataset.mode, power: "on" });
-    });
-    document.querySelectorAll("#acExtrasGroup .ctrl-chip").forEach((b) => {
-      b.onclick = () => {
-        const key = b.dataset.extra;
-        const curOn = appState?.electra_acs?.[0]?.oper?.[key.toUpperCase()] === "ON";
-        sendElectra({ [key]: curOn ? "off" : "on" });
-      };
-    });
-
-    $("vacCleanBtn").onclick = async () => {
-      try {
-        const res = await apiFetch("/api/home/vacuum", {
-          method: "POST",
-          body: JSON.stringify({ command: "clean", rooms: Array.from(selectedVacRooms) }),
-        });
-        renderState(res.state); showToast(res.message);
-      } catch (e) { showToast(e.message); }
-    };
+    $("vacCleanBtn").onclick = (e) =>
+      sendVacCommand(e.currentTarget, "שולח שואב לנקות...", { command: "clean", rooms: Array.from(selectedVacRooms) });
     document.querySelectorAll("button[data-vac]").forEach((b) => {
-      b.onclick = async () => {
-        try {
-          const res = await apiFetch("/api/home/vacuum", { method: "POST", body: JSON.stringify({ command: b.dataset.vac }) });
-          renderState(res.state); showToast(res.message);
-        } catch (e) { showToast(e.message); }
-      };
+      b.onclick = () => sendVacCommand(b, `שולח פקודה: ${b.textContent}...`, { command: b.dataset.vac });
     });
+    document.querySelectorAll("#vacSuctionGroup .ctrl-chip").forEach((b) => {
+      b.onclick = () => sendVacCommand(b, `משנה שאיבה ל${b.textContent}...`, { command: "set_suction", suction: b.dataset.suction });
+    });
+    document.querySelectorAll("#vacMopGroup .ctrl-chip").forEach((b) => {
+      b.onclick = () => sendVacCommand(b, `משנה שטיפה ל${b.textContent}...`, { command: "set_mop", mop_level: b.dataset.mop });
+    });
+    $("vacCarpetBtn").onclick = (e) => {
+      const next = !Boolean(appState?.xiaomi_vacuum?.carpet_boost);
+      sendVacCommand(e.currentTarget, "מעדכן הגברה לשטיח...", { command: "carpet_boost", toggle_value: next });
+    };
+    $("vacLockBtn").onclick = (e) => {
+      const next = !Boolean(appState?.xiaomi_vacuum?.child_lock);
+      sendVacCommand(e.currentTarget, "מעדכן נעילת ילדים...", { command: "child_lock", toggle_value: next });
+    };
 
-    $("alarmHomeBtn").onclick = async () => {
-      try { const r = await apiFetch("/api/home/alarm", { method: "POST", body: JSON.stringify({ state: "home" }) }); showToast(r.message); loadState(); } catch (e) { showToast(e.message); }
-    };
-    $("alarmArmBtn").onclick = async () => {
-      try { const r = await apiFetch("/api/home/alarm", { method: "POST", body: JSON.stringify({ state: "arm" }) }); showToast(r.message); loadState(); } catch (e) { showToast(e.message); }
-    };
+    $("alarmHomeBtn").onclick = (e) =>
+      withButtonBusy(e.currentTarget, "דורך מצב בית...", $("cardAlarm"), async () => {
+        const res = await apiFetch("/api/home/alarm", { method: "POST", body: JSON.stringify({ state: "home" }) });
+        if (res.state) renderState(res.state);
+        return res;
+      });
+    $("alarmArmBtn").onclick = (e) =>
+      withButtonBusy(e.currentTarget, "דורך מצב יציאה...", $("cardAlarm"), async () => {
+        const res = await apiFetch("/api/home/alarm", { method: "POST", body: JSON.stringify({ state: "arm" }) });
+        if (res.state) renderState(res.state);
+        return res;
+      });
     $("alarmDisarmBtn").onclick = openPinModal;
     $("pinCancelBtn").onclick = () => { pinBuffer = ""; $("pinModal").classList.remove("open"); };
     document.querySelectorAll("#pinNumpad button").forEach((b) => {
       b.onclick = async () => {
+        haptic(10);
         const k = b.dataset.k;
         if (k === "clear") { pinBuffer = ""; updatePinDots(); return; }
         if (k === "ok") {
           const pin = pinBuffer;
           pinBuffer = "";
           $("pinModal").classList.remove("open");
-          try {
+          await withButtonBusy($("alarmDisarmBtn"), "מאמת קוד ומנטרל...", $("cardAlarm"), async () => {
             const res = await apiFetch("/api/home/alarm", { method: "POST", body: JSON.stringify({ state: "disarm", alarm_pin: pin }) });
-            showToast(res.message); loadState();
-          } catch (e) { showToast(e.message); }
+            if (res.state) renderState(res.state);
+            return res;
+          });
           return;
         }
         if (pinBuffer.length < 8) { pinBuffer += k; updatePinDots(); }
       };
     });
 
-    $("addWatch2hBtn").onclick = async () => {
-      try {
+    $("addWatch2hBtn").onclick = (e) =>
+      withButtonBusy(e.currentTarget, "מפעיל מעקב לשעתיים...", $("cardAlarm"), async () => {
         const res = await apiFetch("/api/home/camera-watch", {
           method: "POST",
           body: JSON.stringify({ watch_action: "set", watch_start: "עכשיו", watch_end: "+2h", watch_recipients: ["ראם", "ליאורה"] }),
         });
-        renderState(res.state); showToast(res.message);
-      } catch (e) { showToast(e.message); }
-    };
+        if (res.state) renderState(res.state);
+        return res;
+      });
 
     $("refreshBtn").onclick = async () => {
+      const btn = $("refreshBtn");
+      haptic(15);
+      btn.classList.add("spinning");
+      showToast("מרענן מצב אמיתי...", "sending", 0);
       try {
         const res = await apiFetch("/api/home/refresh", { method: "POST" });
-        renderState(res); showToast("המצב רוענן.");
-      } catch (e) { showToast(e.message); }
+        renderState(res);
+        showToast("המצב רוענן מהבית", "ok", 2200);
+      } catch (e) {
+        showToast(e.message, "err", 3500);
+      } finally {
+        btn.classList.remove("spinning");
+      }
     };
 
     $("themeBtn").onclick = () => {
+      haptic(10);
       const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
       document.documentElement.dataset.theme = next;
       localStorage.setItem(LS_THEME, next);
@@ -1441,7 +1502,7 @@
       $("settingsModal").classList.remove("open");
       $("maaserIframe").src = getMaaserUrl();
       $("maaserExternalLink").href = getMaaserUrl();
-      showToast("ההגדרות נשמרו במכשיר.");
+      showToast("ההגדרות נשמרו במכשיר", "ok");
       loadState();
     };
     $("logoutBtn").onclick = () => {
@@ -1466,7 +1527,7 @@
         localStorage.setItem(LS_TOKEN, res.token);
         $("loginPasscode").value = "";
         $("loginModal").classList.remove("open");
-        showToast(`שלום ${res.display_name}!`);
+        showToast(`שלום ${res.display_name}!`, "ok");
         loadState();
       } catch (e) {
         errEl.textContent = e.message;
