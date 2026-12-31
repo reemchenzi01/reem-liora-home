@@ -1,4 +1,4 @@
-const CACHE_NAME = "reem-liora-home-v1.5.1";
+const CACHE_NAME = "reem-liora-home-v1.5.2";
 const SHELL_ASSETS = [
   "./",
   "./index.html",

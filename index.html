@@ -346,6 +346,20 @@
     .alert-hist-list { display: flex; flex-direction: column; gap: 5px; margin-top: 6px; }
     .alert-hist-item { font-size: 11.5px; color: var(--muted); background: var(--card-2); border: 1px solid var(--border); border-radius: 9px; padding: 5px 8px; }
 
+    /* Live Climate Sensors Strip (v1.5.2) */
+    .climate-strip { display: none; gap: 6px; overflow-x: auto; padding-bottom: 3px; margin-bottom: 10px; scrollbar-width: none; }
+    .climate-strip.show { display: flex; }
+    .climate-strip::-webkit-scrollbar { display: none; }
+    .climate-chip {
+      flex-shrink: 0; display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 11px; border-radius: 999px;
+      border: 1px solid var(--accent-border); background: var(--accent-soft); color: var(--ink);
+      font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap;
+    }
+    .climate-chip:active { transform: scale(0.95); }
+    .climate-chip .cl-room { color: var(--muted); font-weight: 600; font-size: 11px; }
+    .pill.climate { border-color: var(--accent-border); background: var(--accent-soft); color: var(--accent); cursor: pointer; }
+
     /* Maaser Tab (v1.5 compact AI bar + seamless iframe) */
     #tabMaaser.active { display: flex; flex-direction: column; gap: 8px; }
     .maaser-cmd-wrap { flex-shrink: 0; }
@@ -787,6 +801,8 @@
         <div class="kpi-card"><div class="kpi-label">טויה</div><div class="kpi-val" id="kpiPush">—</div></div>
       </div>
 
+      <div class="climate-strip" id="climateStrip"></div>
+
       <div class="cards-grid" id="mainCardsGrid">
         <!-- 1. All Electra ACs at the top -->
         <div id="electraCardsAnchor" style="display:contents;"></div>
@@ -1176,6 +1192,15 @@
           <div class="chip-group" id="hiddenRoomsPicker"></div>
           <button class="ghost-btn" id="saveHiddenRoomsBtn" style="height:34px;font-size:12px;">שמור חדרים מוסתרים</button>
         </div>
+        <div class="ctrl-box" style="flex-direction:column;align-items:stretch;padding:9px;gap:7px;">
+          <div class="card-sub" style="font-weight:700;">זמני תחזוקה לרימון:</div>
+          <div class="field-row-2">
+            <div class="field"><label for="rmDockDays">ניקוי עמדה (ימים)</label><input type="number" id="rmDockDays" min="1" max="90" value="14" /></div>
+            <div class="field"><label for="rmFilterDays">ניקוי פילטר (ימים)</label><input type="number" id="rmFilterDays" min="1" max="90" value="14" /></div>
+          </div>
+          <div class="field"><label for="rmFilterRuns">ניקוי פילטר (או כל כמה הפעלות)</label><input type="number" id="rmFilterRuns" min="1" max="50" value="10" /></div>
+          <button class="ghost-btn" id="saveMaintIntervalsBtn" style="height:36px;font-size:12px;">שמור זמני תחזוקה</button>
+        </div>
       </div>
 
       <!-- Connection Pane -->
@@ -1189,6 +1214,7 @@
           <input type="url" id="setMaaserUrl" placeholder="https://reemchenzi01.github.io/maaser-app/?key=..." />
         </div>
         <button class="primary-btn" id="settingsSaveBtn">שמור חיבורים</button>
+        <button class="ghost-btn" id="syncDevicesBtn">🔄 סנכרן מכשירים וחיישנים חדשים</button>
         <button class="ghost-btn" id="testPushBtn">🔔 שלח התראת בדיקה למכשיר</button>
         <button class="ghost-btn" id="logoutBtn">נעל והתנתק מהבית החכם</button>
       </div>
@@ -1354,6 +1380,24 @@
       <div id="sensorsList" style="display:flex;flex-direction:column;gap:6px;"></div>
       <div class="card-sub" id="sensorsPendingNote" style="display:none;text-align:center;"></div>
       <button type="button" class="ghost-btn" id="sensorsCloseBtn">סגור</button>
+    </div>
+  </div>
+
+  <!-- Climate Sensor Room Assignment Modal (v1.5.2) -->
+  <div class="modal-backdrop" id="climateRoomModal">
+    <div class="modal-card" style="max-width:360px;">
+      <h2 id="clModalTitle">🌡 שיוך חיישן לחדר</h2>
+      <p class="card-sub" id="clModalMeta">בחר את החדר שבו החיישן נמצא כדי להצמיד אותו למזגן הקרוב.</p>
+      <div class="chip-group" id="clQuickRooms"></div>
+      <div class="field">
+        <label for="clRoomInput">או הקלד שם חדר חופשי</label>
+        <input type="text" id="clRoomInput" placeholder="למשל: חדר תינוק, סלון, חדר הורים" maxlength="40" />
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button type="button" class="primary-btn" id="clSaveBtn">שמור שיוך</button>
+        <button type="button" class="ghost-btn" id="clClearBtn" style="height:42px;width:88px;">נקה</button>
+      </div>
+      <button type="button" class="ghost-btn" id="clCloseBtn">ביטול</button>
     </div>
   </div>
 
@@ -1573,8 +1617,12 @@
         const curTemp = parseInt(op.SPT || "23", 10);
         const curMode = op.AC_MODE || "COOL";
         const curFan = op.FANSPD || "AUTO";
+        const cs = ac.climate_sensor;
+        const extClimatePill = cs && (cs.temp_c !== null && cs.temp_c !== undefined || cs.humidity_pct !== null && cs.humidity_pct !== undefined)
+          ? `<span class="pill climate" data-cl-id="${escHtml(cs.id)}" title="${escHtml(cs.name)}${cs.last_seen_il ? " · " + escHtml(cs.last_seen_il) : ""}">🌡 ${cs.temp_c ?? "—"}°${cs.humidity_pct !== null && cs.humidity_pct !== undefined ? ` · 💧${cs.humidity_pct}%` : ""}</span>`
+          : "";
         const roomTempPill = ac.room_temp !== null && ac.room_temp !== undefined
-          ? `<span class="pill ${isOn ? "info" : ""}">בחדר ${ac.room_temp}°</span>` : "";
+          ? `<span class="pill ${isOn ? "info" : ""}" title="חיישן פנימי במזגן">${cs ? "מזגן " : "בחדר "}${ac.room_temp}°</span>` : "";
 
         const card = document.createElement("article");
         card.className = "card" + (isOn ? " is-active" : "");
@@ -1584,7 +1632,7 @@
               <div class="card-ico">${isOn ? (curMode === "HEAT" ? "🔥" : "❄️") : "🌡️"}</div>
               <div>
                 <div class="card-title">${ac.name}</div>
-                <div class="badges-row" style="margin-top:2px;">${roomTempPill}${ac.time_delta != null ? `<span class="card-sub">${ac.time_delta}שנ'</span>` : ""}</div>
+                <div class="badges-row" style="margin-top:2px;">${extClimatePill}${roomTempPill}${ac.time_delta != null ? `<span class="card-sub">${ac.time_delta}שנ'</span>` : ""}</div>
               </div>
             </div>
             <button class="power-btn ${isOn ? "is-on" : ""}" data-act="power">${isOn ? "דלוק" : "כבוי"}</button>
@@ -1639,8 +1687,66 @@
         card.querySelectorAll("[data-extra]").forEach((b) => {
           b.onclick = () => sendPatch(b, `מעדכן ${b.title} ב${ac.name}...`, { [b.dataset.extra]: b.dataset.on === "1" ? "off" : "on" });
         });
+        card.querySelectorAll("[data-cl-id]").forEach((pill) => {
+          pill.onclick = () => {
+            const match = (appState?.climate_sensors || []).find((x) => x.id === pill.dataset.clId);
+            if (match) openClimateRoomModal(match);
+          };
+        });
         anchor.appendChild(card);
       });
+    }
+
+    let editingClimateId = null;
+    function renderClimateStrip(sensors) {
+      const strip = $("climateStrip");
+      if (!strip) return;
+      const list = (sensors || []).filter((s) => (s.temp_c !== null && s.temp_c !== undefined) || (s.humidity_pct !== null && s.humidity_pct !== undefined));
+      if (!list.length) {
+        strip.classList.remove("show");
+        strip.innerHTML = "";
+        return;
+      }
+      strip.classList.add("show");
+      strip.innerHTML = list.map((s) => {
+        const tempTxt = s.temp_c !== null && s.temp_c !== undefined ? `${s.temp_c}°` : "—";
+        const humTxt = s.humidity_pct !== null && s.humidity_pct !== undefined ? ` · 💧${s.humidity_pct}%` : "";
+        const lbl = s.room || s.name || "חיישן";
+        return `<button type="button" class="climate-chip" data-cl-chip="${escHtml(s.id)}" title="${escHtml(s.name)} — לחץ לשיוך לחדר"><span>🌡 ${tempTxt}${humTxt}</span><span class="cl-room">${escHtml(lbl)}</span></button>`;
+      }).join("");
+      strip.querySelectorAll("[data-cl-chip]").forEach((btn) => {
+        btn.onclick = () => {
+          const obj = list.find((x) => x.id === btn.dataset.clChip);
+          if (obj) openClimateRoomModal(obj);
+        };
+      });
+    }
+
+    function openClimateRoomModal(sensorObj) {
+      editingClimateId = sensorObj.id;
+      $("clModalTitle").textContent = `🌡 שיוך ${sensorObj.name}`;
+      const readingTxt = sensorObj.temp_c !== null && sensorObj.temp_c !== undefined
+        ? `קריאה נוכחית: ${sensorObj.temp_c}°${sensorObj.humidity_pct !== null && sensorObj.humidity_pct !== undefined ? ` · לחות ${sensorObj.humidity_pct}%` : ""}`
+        : "בחר חדר לשיוך החיישן למזגן הקרוב.";
+      $("clModalMeta").textContent = readingTxt + (sensorObj.last_seen_il ? ` (${sensorObj.last_seen_il})` : "");
+      $("clRoomInput").value = sensorObj.room || "";
+      const quickSet = new Set();
+      (appState?.electra_acs || []).forEach((ac) => { if (ac.name) quickSet.add(ac.name); });
+      ["סלון", "חדר תינוק", "חדר הורים", "מטבח"].forEach((r) => quickSet.add(r));
+      const host = $("clQuickRooms");
+      host.innerHTML = "";
+      quickSet.forEach((rn) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "ctrl-chip room-pill" + (sensorObj.room === rn ? " active" : "");
+        b.textContent = rn;
+        b.onclick = () => {
+          $("clRoomInput").value = rn;
+          host.querySelectorAll("button").forEach((x) => x.classList.toggle("active", x === b));
+        };
+        host.appendChild(b);
+      });
+      $("climateRoomModal").classList.add("open");
     }
 
     function openResetConfirm(itemKey, label) {
@@ -1684,8 +1790,9 @@
       $("kpiAlarm").textContent = ALARM_HEB[alarmKey] || (sum.alarm_pin_configured ? "מוגן" : "—");
       $("kpiPush").textContent = sum.tuya_push_connected ? "חי" : "מנותק";
 
-      // 1. Electra ACs
+      // 1. Electra ACs & Climate Strip
       renderElectraCards(acs);
+      renderClimateStrip(snap.climate_sensors || []);
 
       // 2. IR Remotes
       const irEl = $("irList");
@@ -1892,6 +1999,10 @@
       renderScenesEditor();
       renderPresetsEditor();
       renderHiddenRoomsPicker();
+      const maint = getConfig().maintenance || {};
+      $("rmDockDays").value = String(maint.dock_clean?.interval_days || 14);
+      $("rmFilterDays").value = String(maint.filter_clean?.interval_days || 14);
+      $("rmFilterRuns").value = String(maint.filter_clean?.max_runs || 10);
       $("settingsModal").classList.add("open");
     }
 
@@ -3206,6 +3317,33 @@
       const hidden = Array.from(document.querySelectorAll("#hiddenRoomsPicker button.active")).map((b) => b.dataset.room);
       await saveConfigPatch({ hidden_rooms: hidden });
     };
+    $("saveMaintIntervalsBtn").onclick = async () => {
+      const dcDays = Math.max(1, Math.min(90, parseInt($("rmDockDays").value, 10) || 14));
+      const fcDays = Math.max(1, Math.min(90, parseInt($("rmFilterDays").value, 10) || 14));
+      const fcRuns = Math.max(1, Math.min(50, parseInt($("rmFilterRuns").value, 10) || 10));
+      await saveConfigPatch({
+        maintenance_intervals: { dock_clean_days: dcDays, filter_clean_days: fcDays, filter_clean_runs: fcRuns },
+      });
+    };
+    $("clCloseBtn").onclick = () => { editingClimateId = null; $("climateRoomModal").classList.remove("open"); };
+    $("clSaveBtn").onclick = async () => {
+      if (!editingClimateId) return;
+      const roomName = $("clRoomInput").value.trim();
+      const id = editingClimateId; editingClimateId = null;
+      $("climateRoomModal").classList.remove("open");
+      await saveConfigPatch({ climate_room_overrides: { [id]: roomName } });
+    };
+    $("clClearBtn").onclick = async () => {
+      if (!editingClimateId) return;
+      const id = editingClimateId; editingClimateId = null;
+      $("climateRoomModal").classList.remove("open");
+      await saveConfigPatch({ climate_room_overrides: { [id]: "" } });
+    };
+    $("syncDevicesBtn").onclick = (e) => withButtonBusy(e.currentTarget, "מסנכרן מכשירים...", null, async () => {
+      const r = await apiFetch("/api/home/sync-devices", { method: "POST" });
+      if (r.state) renderState(r.state);
+      return r;
+    });
 
     $("alarmHomeBtn").onclick = (e) => withButtonBusy(e.currentTarget, "דורך מצב בית...", $("cardAlarm"), async () => {
       const r = await apiFetch("/api/home/alarm", { method: "POST", body: JSON.stringify({ state: "home" }) }); if (r.state) renderState(r.state); return r;
