@@ -325,15 +325,186 @@
     .bottom-nav {
       position: fixed; bottom: 0; left: 0; right: 0;
       background: var(--nav-bg); backdrop-filter: blur(14px); border-top: 1px solid var(--border);
-      display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px;
-      padding: 7px 16px max(9px, env(safe-area-inset-bottom)); z-index: 40;
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+      padding: 7px 12px max(9px, env(safe-area-inset-bottom)); z-index: 40;
     }
     .nav-btn {
       border: 1px solid transparent; background: transparent; color: var(--muted);
-      border-radius: 13px; padding: 8px 10px; font-family: inherit; font-size: 13px; font-weight: 700;
-      display: flex; align-items: center; justify-content: center; gap: 7px; cursor: pointer;
+      border-radius: 13px; padding: 8px 6px; font-family: inherit; font-size: 12.5px; font-weight: 700;
+      display: flex; align-items: center; justify-content: center; gap: 5px; cursor: pointer; white-space: nowrap;
     }
     .nav-btn.active { background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent); }
+
+    /* Cashflow Tab (v1.3) */
+    .fin-stack { display: flex; flex-direction: column; gap: 12px; }
+    .fin-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: var(--card); border: 1.5px solid var(--border);
+      border-radius: 18px; padding: 10px 12px;
+    }
+    .fin-month-nav { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }
+    .fin-month-title { font-size: 16.5px; font-weight: 800; line-height: 1.2; text-align: center; flex: 1; }
+    .fin-month-sub { font-size: 11px; color: var(--muted); text-align: center; margin-top: 1px; }
+    .fin-nav-arrow {
+      width: 36px; height: 36px; border-radius: 11px;
+      border: 1px solid var(--border-strong); background: var(--card-2); color: var(--ink);
+      font-size: 15px; font-weight: 700; cursor: pointer; display: grid; place-items: center; flex-shrink: 0;
+    }
+    .fin-nav-arrow:disabled { opacity: 0.4; cursor: not-allowed; }
+    .fin-nav-arrow:active:not(:disabled) { transform: scale(0.93); }
+
+    .fin-ask-chips {
+      display: flex; gap: 6px; overflow-x: auto; padding-top: 6px; scrollbar-width: none;
+    }
+    .fin-ask-chips::-webkit-scrollbar { display: none; }
+    .fin-ask-reply {
+      margin-top: 8px; background: var(--card); border: 1px solid var(--accent-border);
+      border-radius: 14px; padding: 10px 12px; font-size: 13.5px; line-height: 1.5;
+      display: none; justify-content: space-between; align-items: flex-start; gap: 10px;
+      white-space: pre-line;
+    }
+    .fin-ask-reply.show { display: flex; }
+    .fin-ask-reply.error { border-color: var(--red); background: var(--red-soft); }
+    .fin-ask-reply button {
+      border: none; background: transparent; color: var(--muted); font-size: 16px; cursor: pointer; flex-shrink: 0;
+    }
+
+    .fin-kpi-grid {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px;
+    }
+    @media (min-width: 780px) {
+      .fin-kpi-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+    .fin-kpi {
+      background: var(--card); border: 1.5px solid var(--border);
+      border-radius: 18px; padding: 13px;
+      display: flex; flex-direction: column; gap: 6px; min-width: 0;
+    }
+    .fin-kpi-lbl { font-size: 11.5px; color: var(--muted); font-weight: 700; display: flex; justify-content: space-between; align-items: center; gap: 4px; }
+    .fin-kpi-val {
+      font-size: 21px; font-weight: 800; line-height: 1.1;
+      direction: ltr; unicode-bidi: embed; text-align: right;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .fin-kpi-val.pos { color: var(--emerald); }
+    .fin-kpi-val.neg { color: var(--red); }
+    .fin-kpi-sub { font-size: 11.5px; color: var(--muted); line-height: 1.35; }
+    .fin-split-pills { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
+    .fin-mini-bar {
+      height: 6px; border-radius: 999px; background: rgba(148, 163, 184, 0.22);
+      overflow: hidden; display: flex; margin-top: 2px;
+    }
+    .fin-mini-seg-a { height: 100%; background: var(--blue); }
+    .fin-mini-seg-b { height: 100%; background: var(--accent); }
+
+    .fin-num { direction: ltr; unicode-bidi: embed; display: inline-block; font-variant-numeric: tabular-nums; }
+
+    .fin-grid-2 { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    @media (min-width: 820px) {
+      .fin-grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    .fin-insights-list { display: flex; flex-direction: column; gap: 8px; }
+    .fin-insight-row {
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
+      background: var(--card-2); border: 1px solid var(--border);
+      border-radius: 14px; padding: 10px 12px; cursor: pointer;
+      transition: border-color 0.15s ease;
+    }
+    .fin-insight-row:hover { border-color: var(--border-strong); }
+    .fin-insight-row.warn { border-color: rgba(251, 191, 36, 0.42); background: var(--amber-soft); }
+    .fin-insight-row.danger { border-color: rgba(248, 113, 113, 0.42); background: var(--red-soft); }
+    .fin-insight-row.info { border-color: rgba(96, 165, 250, 0.4); background: var(--blue-soft); }
+    .fin-insight-title { font-size: 13px; font-weight: 800; line-height: 1.25; }
+    .fin-insight-detail { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    html[data-theme="dark"] .fin-insight-row.warn .fin-insight-detail,
+    html[data-theme="dark"] .fin-insight-row.danger .fin-insight-detail,
+    html[data-theme="dark"] .fin-insight-row.info .fin-insight-detail { color: var(--ink); opacity: 0.85; }
+
+    .fin-legend { display: flex; gap: 12px; font-size: 11.5px; color: var(--muted); align-items: center; }
+    .fin-leg-dot { width: 9px; height: 9px; border-radius: 3px; display: inline-block; margin-left: 4px; }
+    .fin-trend-svg { width: 100%; height: auto; display: block; overflow: visible; }
+    .fin-trend-col { cursor: pointer; }
+
+    .fin-cats-list { display: flex; flex-direction: column; gap: 8px; }
+    .fin-cat-row {
+      background: var(--card-2); border: 1px solid var(--border);
+      border-radius: 14px; padding: 10px 12px; cursor: pointer;
+      display: flex; flex-direction: column; gap: 6px;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .fin-cat-row.selected { border-color: var(--accent-border); background: var(--accent-soft); }
+    .fin-cat-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .fin-cat-name { font-size: 13.5px; font-weight: 800; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .fin-cat-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .fin-cat-amt { font-size: 13.5px; font-weight: 800; }
+    .fin-cat-meta { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); }
+
+    .fin-sources-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .fin-source-chip {
+      flex: 1 1 130px; min-width: 120px;
+      background: var(--card-2); border: 1px solid var(--border);
+      border-radius: 14px; padding: 9px 12px;
+      display: flex; flex-direction: column; gap: 2px;
+    }
+    .fin-source-name { font-size: 12px; font-weight: 700; color: var(--muted); }
+    .fin-source-amt { font-size: 15px; font-weight: 800; }
+    .fin-source-meta { font-size: 11px; color: var(--muted); }
+
+    .fin-tx-tools { display: flex; flex-direction: column; gap: 8px; }
+    .fin-tx-search-row { display: flex; gap: 8px; align-items: center; }
+    .fin-search {
+      flex: 1; min-width: 0; height: 40px; border-radius: 12px;
+      border: 1px solid var(--border-strong); background: var(--card-2); color: var(--ink);
+      padding: 0 12px; font-family: inherit; font-size: 13.5px; outline: none;
+    }
+    .fin-search:focus { border-color: var(--accent); }
+    .fin-sort-btn {
+      height: 40px; padding: 0 12px; border-radius: 12px;
+      border: 1px solid var(--border-strong); background: var(--card-2); color: var(--ink);
+      font-family: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; white-space: nowrap; flex-shrink: 0;
+    }
+    .fin-filter-row { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+    .fin-filter-row::-webkit-scrollbar { display: none; }
+    .fin-fchip {
+      flex-shrink: 0; padding: 6px 12px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--card-2); color: var(--muted);
+      font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap;
+    }
+    .fin-fchip.active { background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent); }
+    .fin-active-cat-bar { display: none; align-items: center; gap: 6px; font-size: 12px; }
+    .fin-active-cat-bar.show { display: flex; }
+    .fin-active-cat-bar button {
+      border: 1px solid var(--accent-border); background: var(--accent-soft); color: var(--accent);
+      border-radius: 999px; padding: 4px 10px; font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+
+    .fin-tx-list { display: flex; flex-direction: column; gap: 7px; }
+    .fin-tx-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      background: var(--card-2); border: 1px solid var(--border);
+      border-radius: 14px; padding: 10px 12px;
+    }
+    .fin-tx-row.excluded { opacity: 0.6; }
+    .fin-tx-main { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 3px; }
+    .fin-tx-biz { font-size: 13.5px; font-weight: 700; line-height: 1.25; word-break: break-word; }
+    .fin-tx-tags { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; font-size: 11px; color: var(--muted); }
+    .fin-mini-pill {
+      display: inline-flex; align-items: center; padding: 1px 7px; border-radius: 999px;
+      font-size: 10.5px; font-weight: 700; border: 1px solid var(--border);
+      background: var(--card); color: var(--muted);
+    }
+    .fin-mini-pill.fixed { border-color: rgba(96, 165, 250, 0.4); background: var(--blue-soft); color: var(--blue); }
+    .fin-mini-pill.excl { border-color: rgba(251, 191, 36, 0.4); background: var(--amber-soft); color: var(--amber); }
+    .fin-tx-comment { font-size: 11.5px; color: var(--muted); font-style: italic; }
+    .fin-tx-amt {
+      font-size: 14.5px; font-weight: 800; white-space: nowrap; flex-shrink: 0;
+      direction: ltr; unicode-bidi: embed;
+    }
+    .fin-tx-amt.income { color: var(--emerald); }
+    .fin-tx-amt.excluded { text-decoration: line-through; color: var(--muted); }
+    .fin-empty { text-align: center; padding: 18px 12px; color: var(--muted); font-size: 13px; }
+    .fin-loading { text-align: center; padding: 28px 16px; color: var(--muted); font-size: 13.5px; }
 
     @media (min-width: 960px) {
       body { padding-bottom: 18px; padding-right: 192px; }
@@ -583,6 +754,143 @@
       </div>
     </section>
 
+    <!-- CASHFLOW TAB (v1.3 Live RiseUp) -->
+    <section id="tabCashflow" class="tab-view">
+      <div class="fin-stack">
+        <div class="fin-head">
+          <button type="button" class="fin-nav-arrow" id="finPrevMonthBtn" title="חודש קודם" aria-label="חודש קודם">◀</button>
+          <div class="fin-month-nav">
+            <div style="flex:1;min-width:0;">
+              <div class="fin-month-title" id="finMonthLabel">תזרים</div>
+              <div class="fin-month-sub" id="finMonthSub">טוען נתונים מרייזאפ...</div>
+            </div>
+          </div>
+          <button type="button" class="fin-nav-arrow" id="finNextMonthBtn" title="חודש הבא" aria-label="חודש הבא">▶</button>
+          <button type="button" class="fin-nav-arrow" id="finRefreshBtn" title="רענן תזרים" aria-label="רענן תזרים">↻</button>
+        </div>
+
+        <div class="banner" id="finBanner"></div>
+
+        <div>
+          <form class="cmd-bar" id="finAskForm">
+            <input
+              type="text"
+              class="cmd-input"
+              id="finAskInput"
+              placeholder="שאל על התזרים: כמה הוצאנו על סופר? מה התייקר?"
+              autocomplete="off"
+            />
+            <button type="submit" class="send-btn" id="finAskBtn">שאל</button>
+          </form>
+          <div class="fin-ask-chips">
+            <button type="button" class="scene-chip" data-fin-q="מה הכי גדל החודש לעומת 3 החודשים הקודמים?">📈 מה הכי גדל?</button>
+            <button type="button" class="scene-chip" data-fin-q="כמה הוצאנו החודש על סופר ואוכל, ומה העסקאות הגדולות?">🛒 כמה על סופר?</button>
+            <button type="button" class="scene-chip" data-fin-q="על סמך ההוצאות המשתנות, איפה הכי קל לחסוך החודש?">💡 איפה לחסוך?</button>
+          </div>
+          <div class="fin-ask-reply" id="finAskReply">
+            <span id="finAskReplyText"></span>
+            <button type="button" id="finAskReplyClose" aria-label="סגור">✕</button>
+          </div>
+        </div>
+
+        <div id="finBody" style="display:none;flex-direction:column;gap:12px;">
+          <div class="fin-kpi-grid" id="finKpiGrid"></div>
+
+          <article class="card" id="finInsightsCard">
+            <div class="card-head">
+              <div class="card-title-wrap">
+                <div class="card-ico">🛰</div>
+                <div>
+                  <div class="card-title">רדאר חריגות ותובנות</div>
+                  <div class="card-sub">התייקרויות קבועות, כפילויות וקצב הוצאה</div>
+                </div>
+              </div>
+              <span class="pill" id="finInsightsCountPill">0</span>
+            </div>
+            <div class="fin-insights-list" id="finInsightsList"></div>
+          </article>
+
+          <div class="fin-grid-2">
+            <article class="card" id="finTrendCard">
+              <div class="card-head">
+                <div class="card-title-wrap">
+                  <div class="card-ico">📊</div>
+                  <div>
+                    <div class="card-title">מגמה 4 חודשים</div>
+                    <div class="card-sub">לחיצה על חודש עוברת אליו</div>
+                  </div>
+                </div>
+                <div class="fin-legend">
+                  <span><i class="fin-leg-dot" style="background:var(--emerald);"></i>הכנסה</span>
+                  <span><i class="fin-leg-dot" style="background:var(--blue);"></i>הוצאה</span>
+                </div>
+              </div>
+              <div id="finTrendChart"></div>
+            </article>
+
+            <article class="card" id="finSourcesCard">
+              <div class="card-head">
+                <div class="card-title-wrap">
+                  <div class="card-ico">💳</div>
+                  <div>
+                    <div class="card-title">מקורות תשלום</div>
+                    <div class="card-sub">פילוח הוצאות לפי כרטיס או חשבון</div>
+                  </div>
+                </div>
+              </div>
+              <div class="fin-sources-row" id="finSourcesRow"></div>
+            </article>
+          </div>
+
+          <article class="card" id="finCatsCard">
+            <div class="card-head">
+              <div class="card-title-wrap">
+                <div class="card-ico">🗂</div>
+                <div>
+                  <div class="card-title">פילוח לפי קטגוריות</div>
+                  <div class="card-sub">קבוע + משתנה מול ממוצע 3 חודשים (לחיצה מסננת)</div>
+                </div>
+              </div>
+              <span class="pill" id="finCatsCountPill">0</span>
+            </div>
+            <div class="fin-cats-list" id="finCatsList"></div>
+          </article>
+
+          <article class="card" id="finTxCard">
+            <div class="card-head">
+              <div class="card-title-wrap">
+                <div class="card-ico">🧾</div>
+                <div>
+                  <div class="card-title">פירוט תנועות</div>
+                  <div class="card-sub" id="finTxCountSub">0 תנועות</div>
+                </div>
+              </div>
+            </div>
+            <div class="fin-tx-tools">
+              <div class="fin-tx-search-row">
+                <input type="search" class="fin-search" id="finSearchInput" placeholder="חפש עסק, קטגוריה או הערה..." />
+                <button type="button" class="fin-sort-btn" id="finSortBtn">תאריך ↓</button>
+              </div>
+              <div class="fin-filter-row" id="finFilterRow">
+                <button type="button" class="fin-fchip active" data-fin-filter="all">הכל</button>
+                <button type="button" class="fin-fchip" data-fin-filter="expense">הוצאות</button>
+                <button type="button" class="fin-fchip" data-fin-filter="income">הכנסות</button>
+                <button type="button" class="fin-fchip" data-fin-filter="fixed">קבועות</button>
+                <button type="button" class="fin-fchip" data-fin-filter="variable">משתנות</button>
+                <button type="button" class="fin-fchip" data-fin-filter="excluded">מוחרגות</button>
+              </div>
+              <div class="fin-active-cat-bar" id="finActiveCatBar">
+                <button type="button" id="finClearCatBtn"></button>
+              </div>
+            </div>
+            <div class="fin-tx-list" id="finTxList"></div>
+          </article>
+        </div>
+
+        <div class="fin-loading" id="finLoading" style="display:none;">טוען תזרים חי מרייזאפ...</div>
+      </div>
+    </section>
+
     <!-- MAASER TAB -->
     <section id="tabMaaser" class="tab-view">
       <div class="maaser-frame-wrap">
@@ -601,6 +909,7 @@
   <!-- Navigation Bar -->
   <nav class="bottom-nav" aria-label="ניווט ראשי">
     <button class="nav-btn active" data-tab="home">🏠 <span>בית חכם</span></button>
+    <button class="nav-btn" data-tab="cashflow">💳 <span>תזרים</span></button>
     <button class="nav-btn" data-tab="maaser">💚 <span>מעשרות</span></button>
   </nav>
 
@@ -801,6 +1110,14 @@
     const FAULT_MAP = { 68: "מיכל מים מלוכלכים מלא" };
 
     let appState = null;
+    let activeTab = "home";
+    let finData = null;
+    let finMonth = "";
+    let finFilter = "all";
+    let finSort = "date";
+    let finCatFilter = "";
+    let finSearch = "";
+    let finLoadingFlag = false;
     let selectedVacRooms = new Set();
     let rpSelectedRooms = new Set();
     let schSelectedRooms = new Set();
@@ -1394,14 +1711,394 @@
     function openLoginModal() { $("loginApiUrl").value = localStorage.getItem(LS_API) || ""; $("loginModal").classList.add("open"); }
     function openPinModal() { pinBuffer = ""; updatePinDots(); $("pinModal").classList.add("open"); }
     function updatePinDots() { document.querySelectorAll("#pinDots .pin-dot").forEach((d, i) => d.classList.toggle("filled", i < pinBuffer.length)); }
+    function escHtml(val) {
+      return String(val ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function fmtIls(n, signed = false) {
+      const num = Number(n || 0);
+      const absStr = Math.round(Math.abs(num)).toLocaleString("he-IL");
+      if (num < 0) return `-₪${absStr}`;
+      if (signed && num > 0) return `+₪${absStr}`;
+      return `₪${absStr}`;
+    }
+
+    function shiftIsoMonth(ym, delta) {
+      const m = /^(\d{4})-(\d{2})$/.exec(String(ym || ""));
+      let y, mo;
+      if (m) {
+        y = parseInt(m[1], 10);
+        mo = parseInt(m[2], 10);
+      } else {
+        const now = new Date();
+        y = now.getFullYear();
+        mo = now.getMonth() + 1;
+      }
+      mo += delta;
+      while (mo < 1) { mo += 12; y -= 1; }
+      while (mo > 12) { mo -= 12; y += 1; }
+      return `${y}-${String(mo).padStart(2, "0")}`;
+    }
+
+    function getCurrentIlMonth() {
+      const now = new Date();
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+    }
+
+    function fmtShortDate(iso) {
+      const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || ""));
+      return m ? `${m[3]}.${m[2]}` : (iso || "");
+    }
+
+    function renderFinanceKpis(d) {
+      const deltaSign = d.expenseDeltaPct > 0 ? "+" : "";
+      const deltaTxt = d.avg3mExpenses > 0
+        ? `מול ממוצע 3 חוד': ${fmtIls(d.avg3mExpenses)} (${deltaSign}${d.expenseDeltaPct}%)`
+        : "אין היסטוריית 3 חודשים מלאה";
+      const netCls = d.netCashflow >= 0 ? "pos" : "neg";
+      const afterCls = d.netAfterMaaser >= 0 ? "pos" : "neg";
+      const maaserSheetLine = d.maaserSheetBalance !== null && d.maaserSheetBalance !== undefined
+        ? ` · בגיליון: <span class="fin-num">${fmtIls(d.maaserSheetBalance)}</span>`
+        : "";
+      const fixPct = d.totalExpenses > 0 ? Math.max(4, Math.min(96, Math.round((d.fixedExpenses / d.totalExpenses) * 100))) : 50;
+      const varPct = 100 - fixPct;
+      const regPct = d.totalIncome > 0 ? Math.max(4, Math.min(96, Math.round((d.regularIncome / d.totalIncome) * 100))) : 50;
+      const onePct = 100 - regPct;
+      const projLine = d.isCurrentMonth
+        ? `תחזית סוף חודש: <span class="fin-num">${fmtIls(d.projectedNet, true)}</span>`
+        : `חודש סגור · ${deltaTxt}`;
+
+      $("finKpiGrid").innerHTML = `
+        <div class="fin-kpi">
+          <div class="fin-kpi-lbl"><span>מאזן החודש</span><span>${d.netCashflow >= 0 ? "📈" : "📉"}</span></div>
+          <div class="fin-kpi-val ${netCls}">${fmtIls(d.netCashflow, true)}</div>
+          <div class="fin-kpi-sub">${projLine}${d.isCurrentMonth ? `<br>${deltaTxt}` : ""}</div>
+        </div>
+        <div class="fin-kpi">
+          <div class="fin-kpi-lbl"><span>פנוי אחרי מעשר</span><span>💚</span></div>
+          <div class="fin-kpi-val ${afterCls}">${fmtIls(d.netAfterMaaser, true)}</div>
+          <div class="fin-kpi-sub">מעשר משוער: <span class="fin-num">${fmtIls(d.estimatedMaaser)}</span>${maaserSheetLine}</div>
+        </div>
+        <div class="fin-kpi">
+          <div class="fin-kpi-lbl"><span>הכנסות</span><span>💵</span></div>
+          <div class="fin-kpi-val pos">${fmtIls(d.totalIncome)}</div>
+          <div class="fin-mini-bar">
+            <div class="fin-mini-seg-b" style="width:${regPct}%;"></div>
+            <div class="fin-mini-seg-a" style="width:${onePct}%;opacity:0.55;"></div>
+          </div>
+          <div class="fin-split-pills">
+            <span class="pill on">שוטף ${fmtIls(d.regularIncome)}</span>
+            <span class="pill info">חד־פעמי ${fmtIls(d.oneOffIncome)}</span>
+          </div>
+        </div>
+        <div class="fin-kpi">
+          <div class="fin-kpi-lbl"><span>הוצאות</span><span>💸</span></div>
+          <div class="fin-kpi-val">${fmtIls(d.totalExpenses)}</div>
+          <div class="fin-mini-bar">
+            <div class="fin-mini-seg-a" style="width:${fixPct}%;"></div>
+            <div class="fin-mini-seg-b" style="width:${varPct}%;opacity:0.65;"></div>
+          </div>
+          <div class="fin-split-pills">
+            <span class="pill info">קבוע ${fmtIls(d.fixedExpenses)}</span>
+            <span class="pill">משתנה ${fmtIls(d.variableExpenses)}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderFinanceInsights(insights) {
+      const list = insights || [];
+      $("finInsightsCountPill").textContent = list.length;
+      const el = $("finInsightsList");
+      if (!list.length) {
+        el.innerHTML = `<div class="fin-empty">שקט בגזרה — לא זוהו התייקרויות קבועות, כפילויות או חריגות קצב החודש.</div>`;
+        return;
+      }
+      const badgeMap = {
+        price_hike: ["warn", "התייקרות"],
+        duplicate: ["danger", "חשד כפול"],
+        pace: ["info", "קצב"],
+      };
+      el.innerHTML = list.map((it) => {
+        const [cls, lbl] = badgeMap[it.type] || ["info", "תובנה"];
+        return `<div class="fin-insight-row ${escHtml(it.severity || cls)}" data-ins-cat="${escHtml(it.category || "")}">
+          <div style="min-width:0;flex:1;">
+            <div class="fin-insight-title">${escHtml(it.title)}</div>
+            <div class="fin-insight-detail">${escHtml(it.detail)}</div>
+          </div>
+          <span class="pill ${cls}">${lbl}</span>
+        </div>`;
+      }).join("");
+      el.querySelectorAll("[data-ins-cat]").forEach((row) => {
+        row.onclick = () => {
+          const cat = row.dataset.insCat;
+          if (!cat) return;
+          finCatFilter = finCatFilter === cat ? "" : cat;
+          renderFinanceCategories(finData?.categories || []);
+          renderFinanceTransactions(finData?.transactions || []);
+          $("finTxCard")?.scrollIntoView({ behavior: "smooth", block: "start" });
+        };
+      });
+    }
+
+    function renderFinanceTrend(trend, curMonth) {
+      const host = $("finTrendChart");
+      const items = trend || [];
+      if (!items.length) {
+        host.innerHTML = `<div class="fin-empty">אין מספיק חודשים למגמה.</div>`;
+        return;
+      }
+      const w = 360, h = 158;
+      const padTop = 22, padBot = 30, padSide = 12;
+      const plotH = h - padTop - padBot;
+      const maxVal = Math.max(1, ...items.flatMap((m) => [Number(m.income || 0), Number(m.expenses || 0)]));
+      const colW = (w - padSide * 2) / items.length;
+      const barW = Math.min(22, colW * 0.28);
+
+      const colsSvg = items.map((m, idx) => {
+        const cx = padSide + colW * idx + colW / 2;
+        const incH = Math.max(2, (Number(m.income || 0) / maxVal) * plotH);
+        const expH = Math.max(2, (Number(m.expenses || 0) / maxVal) * plotH);
+        const incY = padTop + plotH - incH;
+        const expY = padTop + plotH - expH;
+        const isActive = m.month === curMonth;
+        const incK = m.income >= 1000 ? `${Math.round(m.income / 1000)}k` : `${Math.round(m.income)}`;
+        const expK = m.expenses >= 1000 ? `${Math.round(m.expenses / 1000)}k` : `${Math.round(m.expenses)}`;
+        return `<g class="fin-trend-col" data-trend-month="${escHtml(m.month)}">
+          ${isActive ? `<rect x="${cx - colW * 0.44}" y="2" width="${colW * 0.88}" height="${h - 4}" rx="12" fill="var(--accent-soft)" stroke="var(--accent-border)" stroke-width="1"/>` : ""}
+          <rect x="${cx + 2}" y="${incY.toFixed(1)}" width="${barW}" height="${incH.toFixed(1)}" rx="5" fill="var(--emerald)"/>
+          <rect x="${cx - barW - 2}" y="${expY.toFixed(1)}" width="${barW}" height="${expH.toFixed(1)}" rx="5" fill="var(--blue)"/>
+          <text x="${cx + 2 + barW / 2}" y="${Math.max(11, incY - 4).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--emerald)">${incK}</text>
+          <text x="${cx - 2 - barW / 2}" y="${Math.max(11, expY - 4).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--blue)">${expK}</text>
+          <text x="${cx}" y="${h - 10}" text-anchor="middle" font-size="11" font-weight="${isActive ? "800" : "600"}" fill="${isActive ? "var(--ink)" : "var(--muted)"}">${escHtml(m.label)}</text>
+        </g>`;
+      }).join("");
+
+      host.innerHTML = `<svg class="fin-trend-svg" viewBox="0 0 ${w} ${h}" role="img" aria-label="מגמת 4 חודשים">${colsSvg}</svg>`;
+      host.querySelectorAll("[data-trend-month]").forEach((g) => {
+        g.onclick = () => {
+          const m = g.dataset.trendMonth;
+          if (m && m !== finMonth) loadFinance(m, false);
+        };
+      });
+    }
+
+    function renderFinanceSources(sources) {
+      const host = $("finSourcesRow");
+      const list = sources || [];
+      if (!list.length) {
+        host.innerHTML = `<div class="fin-empty">אין הוצאות בחודש זה.</div>`;
+        return;
+      }
+      host.innerHTML = list.map((s) => `
+        <div class="fin-source-chip">
+          <div class="fin-source-name">${escHtml(s.label)}</div>
+          <div class="fin-source-amt"><span class="fin-num">${fmtIls(s.amount)}</span></div>
+          <div class="fin-source-meta">${s.sharePct}% · ${s.txCount} חיובים</div>
+        </div>
+      `).join("");
+    }
+
+    function renderFinanceCategories(categories) {
+      const list = categories || [];
+      $("finCatsCountPill").textContent = list.length;
+      const host = $("finCatsList");
+      if (!list.length) {
+        host.innerHTML = `<div class="fin-empty">אין הוצאות להצגה בחודש זה.</div>`;
+        return;
+      }
+      const maxAmt = Math.max(1, ...list.map((c) => Number(c.amount || 0)));
+      host.innerHTML = list.map((c) => {
+        const isSel = finCatFilter === c.name;
+        const totalPct = Math.max(3, Math.round((c.amount / maxAmt) * 100));
+        const fixW = c.amount > 0 ? Math.round((c.fixedAmount / c.amount) * totalPct) : 0;
+        const varW = Math.max(0, totalPct - fixW);
+        let deltaPill = "";
+        if (c.avg3m > 0) {
+          const sign = c.deltaPct > 0 ? "+" : "";
+          const pCls = c.deltaPct >= 20 ? "warn" : c.deltaPct <= -10 ? "on" : "";
+          deltaPill = `<span class="pill ${pCls}">${sign}${Math.round(c.deltaPct)}%</span>`;
+        }
+        return `<div class="fin-cat-row ${isSel ? "selected" : ""}" data-cat-name="${escHtml(c.name)}">
+          <div class="fin-cat-top">
+            <div class="fin-cat-name"><span>${escHtml(c.name)}</span><span class="fin-mini-pill">${c.txCount}</span></div>
+            <div class="fin-cat-right">
+              ${deltaPill}
+              <span class="fin-cat-amt fin-num">${fmtIls(c.amount)}</span>
+            </div>
+          </div>
+          <div class="fin-mini-bar" style="height:7px;">
+            <div class="fin-mini-seg-a" style="width:${fixW}%;"></div>
+            <div class="fin-mini-seg-b" style="width:${varW}%;"></div>
+          </div>
+          <div class="fin-cat-meta">
+            <span>${c.sharePct}% מההוצאות${c.fixedAmount > 0 ? ` · קבוע ${fmtIls(c.fixedAmount)}` : ""}</span>
+            <span>${c.avg3m > 0 ? `ממוצע 3 חוד': ${fmtIls(c.avg3m)}` : "ללא היסטוריה"}</span>
+          </div>
+        </div>`;
+      }).join("");
+      host.querySelectorAll("[data-cat-name]").forEach((row) => {
+        row.onclick = () => {
+          const name = row.dataset.catName;
+          finCatFilter = finCatFilter === name ? "" : name;
+          renderFinanceCategories(finData?.categories || []);
+          renderFinanceTransactions(finData?.transactions || []);
+          if (finCatFilter) $("finTxCard")?.scrollIntoView({ behavior: "smooth", block: "start" });
+        };
+      });
+    }
+
+    function renderFinanceTransactions(transactions) {
+      const all = transactions || [];
+      const q = finSearch.trim().toLowerCase();
+      let filtered = all.filter((t) => {
+        if (finCatFilter && t.category !== finCatFilter) return false;
+        if (finFilter === "expense" && (t.isIncome || t.isExcluded)) return false;
+        if (finFilter === "income" && (!t.isIncome || t.isExcluded)) return false;
+        if (finFilter === "fixed" && (!t.isFixed || t.isExcluded)) return false;
+        if (finFilter === "variable" && (t.isFixed || t.isIncome || t.isExcluded)) return false;
+        if (finFilter === "excluded" && !t.isExcluded) return false;
+        if (q) {
+          const hay = `${t.businessName} ${t.category} ${t.comment} ${t.sourceLabel}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      if (finSort === "amount") {
+        filtered.sort((a, b) => Number(b.amount || 0) - Number(a.amount || 0));
+      } else {
+        filtered.sort((a, b) => (b.date || "").localeCompare(a.date || "") || Number(b.amount || 0) - Number(a.amount || 0));
+      }
+
+      const catBar = $("finActiveCatBar");
+      if (finCatFilter) {
+        catBar.classList.add("show");
+        $("finClearCatBtn").textContent = `קטגוריה: ${finCatFilter} ✕`;
+      } else {
+        catBar.classList.remove("show");
+      }
+
+      $("finTxCountSub").textContent = `מציג ${filtered.length} מתוך ${all.length} תנועות`;
+      const host = $("finTxList");
+      if (!filtered.length) {
+        host.innerHTML = `<div class="fin-empty">אין תנועות שתואמות לסינון שנבחר.</div>`;
+        return;
+      }
+      host.innerHTML = filtered.slice(0, 200).map((t) => {
+        const amtCls = t.isExcluded ? "excluded" : t.isIncome ? "income" : "";
+        const amtStr = t.isIncome ? fmtIls(t.amount, true) : fmtIls(t.amount);
+        return `<div class="fin-tx-row ${t.isExcluded ? "excluded" : ""}">
+          <div class="fin-tx-main">
+            <div class="fin-tx-biz">${escHtml(t.businessName)}</div>
+            <div class="fin-tx-tags">
+              <span>${escHtml(fmtShortDate(t.date))}</span>
+              <span class="fin-mini-pill">${escHtml(t.category)}</span>
+              ${t.isFixed ? `<span class="fin-mini-pill fixed">קבוע</span>` : ""}
+              ${t.isExcluded ? `<span class="fin-mini-pill excl">מוחרג</span>` : ""}
+              <span>${escHtml(t.sourceLabel)}</span>
+            </div>
+            ${t.comment ? `<div class="fin-tx-comment">${escHtml(t.comment)}</div>` : ""}
+          </div>
+          <div class="fin-tx-amt ${amtCls}">${amtStr}</div>
+        </div>`;
+      }).join("");
+    }
+
+    function renderFinance(data) {
+      finData = data;
+      finMonth = data.month || finMonth || getCurrentIlMonth();
+      $("finMonthLabel").textContent = data.monthLabel || finMonth;
+      const banner = $("finBanner");
+      if (!data.ok) {
+        banner.className = "banner show offline";
+        banner.textContent = data.message || "לא ניתן לטעון נתוני תזרים כרגע.";
+        $("finMonthSub").textContent = "חיבור רייזאפ דורש בדיקה";
+        $("finBody").style.display = "none";
+        return;
+      }
+      banner.className = "banner";
+      $("finMonthSub").textContent = data.isCurrentMonth
+        ? `יום ${data.daysElapsed}/${data.daysInMonth} (${data.monthProgressPct}%) · עודכן ${data.updatedAt}`
+        : `חודש סגור · עודכן ${data.updatedAt}`;
+      $("finBody").style.display = "flex";
+      renderFinanceKpis(data);
+      renderFinanceInsights(data.insights || []);
+      renderFinanceTrend(data.trend4m || [], data.month);
+      renderFinanceSources(data.sources || []);
+      renderFinanceCategories(data.categories || []);
+      renderFinanceTransactions(data.transactions || []);
+    }
+
+    async function loadFinance(month = "", force = false) {
+      if (finLoadingFlag) return;
+      finLoadingFlag = true;
+      const target = month || finMonth || getCurrentIlMonth();
+      const spinBtn = $("finRefreshBtn");
+      spinBtn.classList.add("spinning");
+      if (!finData) {
+        $("finLoading").style.display = "block";
+        $("finBody").style.display = "none";
+      }
+      try {
+        const qs = new URLSearchParams({ month: target, force: force ? "true" : "false" });
+        const res = await apiFetch(`/api/home/finance/summary?${qs.toString()}`);
+        renderFinance(res);
+        if (force && res.ok) showToast("התזרים רוענן מרייזאפ", "ok", 2000);
+      } catch (e) {
+        const banner = $("finBanner");
+        banner.className = "banner show offline";
+        banner.textContent = e.message || "שגיאה בטעינת נתוני תזרים.";
+        $("finBody").style.display = "none";
+      } finally {
+        finLoadingFlag = false;
+        $("finLoading").style.display = "none";
+        spinBtn.classList.remove("spinning");
+      }
+    }
+
+    async function askFinance(question) {
+      const q = String(question || "").trim();
+      if (!q) return;
+      const btn = $("finAskBtn");
+      const orig = btn.textContent;
+      btn.textContent = "⏳";
+      btn.disabled = true;
+      const box = $("finAskReply");
+      try {
+        const res = await apiFetch("/api/home/finance/ask", {
+          method: "POST",
+          body: JSON.stringify({ question: q, month: finMonth || getCurrentIlMonth() }),
+        });
+        $("finAskReplyText").textContent = res.answer || "לא התקבלה תשובה.";
+        box.classList.toggle("error", !res.ok);
+        box.classList.add("show");
+      } catch (e) {
+        $("finAskReplyText").textContent = e.message || "שגיאה בתשובת התזרים.";
+        box.classList.add("error", "show");
+      } finally {
+        btn.textContent = orig;
+        btn.disabled = false;
+      }
+    }
+
     function switchTab(tab) {
       haptic(10);
+      activeTab = tab;
       document.querySelectorAll(".tab-view").forEach((v) => v.classList.remove("active"));
       document.querySelectorAll(".nav-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
       if (tab === "maaser") {
         $("tabMaaser").classList.add("active");
         const url = getMaaserUrl(); $("maaserExternalLink").href = url;
         if ($("maaserIframe").src === "about:blank" || !$("maaserIframe").src.startsWith("http")) $("maaserIframe").src = url;
+      } else if (tab === "cashflow") {
+        $("tabCashflow").classList.add("active");
+        if (!finData && localStorage.getItem(LS_TOKEN)) loadFinance(finMonth || getCurrentIlMonth(), false);
       } else { $("tabHome").classList.add("active"); }
     }
 
@@ -1537,7 +2234,56 @@
       if (r.state) renderState(r.state); return r;
     });
 
+    // Cashflow tab events (v1.3)
+    $("finPrevMonthBtn").onclick = () => {
+      finCatFilter = "";
+      loadFinance(shiftIsoMonth(finMonth || getCurrentIlMonth(), -1), false);
+    };
+    $("finNextMonthBtn").onclick = () => {
+      finCatFilter = "";
+      loadFinance(shiftIsoMonth(finMonth || getCurrentIlMonth(), 1), false);
+    };
+    $("finRefreshBtn").onclick = () => loadFinance(finMonth || getCurrentIlMonth(), true);
+    $("finAskForm").onsubmit = (e) => {
+      e.preventDefault();
+      const q = $("finAskInput").value.trim();
+      if (!q) return;
+      $("finAskInput").value = "";
+      askFinance(q);
+    };
+    $("finAskReplyClose").onclick = () => $("finAskReply").classList.remove("show");
+    document.querySelectorAll("[data-fin-q]").forEach((b) => {
+      b.onclick = () => askFinance(b.dataset.finQ);
+    });
+    document.querySelectorAll("[data-fin-filter]").forEach((b) => {
+      b.onclick = () => {
+        haptic(10);
+        finFilter = b.dataset.finFilter;
+        document.querySelectorAll("[data-fin-filter]").forEach((x) => x.classList.toggle("active", x === b));
+        renderFinanceTransactions(finData?.transactions || []);
+      };
+    });
+    $("finSearchInput").oninput = (e) => {
+      finSearch = e.target.value || "";
+      renderFinanceTransactions(finData?.transactions || []);
+    };
+    $("finSortBtn").onclick = () => {
+      haptic(10);
+      finSort = finSort === "date" ? "amount" : "date";
+      $("finSortBtn").textContent = finSort === "date" ? "תאריך ↓" : "סכום ↓";
+      renderFinanceTransactions(finData?.transactions || []);
+    };
+    $("finClearCatBtn").onclick = () => {
+      finCatFilter = "";
+      renderFinanceCategories(finData?.categories || []);
+      renderFinanceTransactions(finData?.transactions || []);
+    };
+
     $("refreshBtn").onclick = async () => {
+      if (activeTab === "cashflow") {
+        await loadFinance(finMonth || getCurrentIlMonth(), true);
+        return;
+      }
       haptic(15); $("refreshBtn").classList.add("spinning"); showToast("מרענן...", "sending", 0);
       try { renderState(await apiFetch("/api/home/refresh", { method: "POST" })); showToast("רוענן", "ok", 2000); }
       catch (e) { showToast(e.message, "err", 3200); } finally { $("refreshBtn").classList.remove("spinning"); }
@@ -1575,11 +2321,16 @@
       $("themeBtn").textContent = savedTheme === "dark" ? "☀" : "🌙";
       if (!isLocalDevHost()) $("loginApiUrl").placeholder = DEFAULT_REMOTE_API;
       const params = new URLSearchParams(window.location.search);
-      if (params.get("tab") === "maaser") switchTab("maaser");
+      const tabParam = params.get("tab");
+      if (tabParam === "maaser") switchTab("maaser");
+      else if (tabParam === "cashflow") switchTab("cashflow");
       if (params.get("section") === "vacuum") setTimeout(() => $("cardVacuum")?.scrollIntoView({ behavior: "smooth" }), 400);
       if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {});
       if (!localStorage.getItem(LS_TOKEN)) openLoginModal();
-      else loadState().then(() => { if (params.get("voice") === "1") toggleVoiceRecording(); });
+      else {
+        loadState().then(() => { if (params.get("voice") === "1") toggleVoiceRecording(); });
+        if (tabParam === "cashflow") loadFinance(getCurrentIlMonth(), false);
+      }
     })();
   </script>
 </body>

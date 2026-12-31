@@ -47,6 +47,13 @@
       "icons": [{ "src": "./icon-192.png", "sizes": "192x192" }]
     },
     {
+      "name": "תזרים חי",
+      "short_name": "תזרים",
+      "description": "מעקב הכנסות, הוצאות, תחזית ותובנות מרייזאפ",
+      "url": "./?tab=cashflow",
+      "icons": [{ "src": "./icon-192.png", "sizes": "192x192" }]
+    },
+    {
       "name": "מעשר כספים",
       "short_name": "מעשרות",
       "description": "פתיחת אפליקציית המעשרות",
