@@ -881,26 +881,53 @@
     .fin-plan-lbl { font-size: 11px; color: var(--muted); font-weight: 700; }
     .fin-plan-val { font-size: 15px; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; direction: ltr; unicode-bidi: isolate; }
     .fin-plan-sub { font-size: 10px; color: var(--muted); line-height: 1.3; }
-    .fin-plan-list { display: flex; flex-direction: column; gap: 6px; }
+    .fin-plan-list { display: flex; flex-direction: column; gap: 5px; }
     .fin-plan-row {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      background: var(--box-bg); border: 1px solid var(--border); border-radius: 12px;
-      padding: 8px 10px; cursor: pointer; transition: border-color .15s ease;
+      display: flex; align-items: center; justify-content: space-between; gap: 7px;
+      background: var(--box-bg); border: 1px solid var(--border); border-radius: 10px;
+      padding: 6px 9px; cursor: pointer; transition: border-color .15s ease;
     }
     .fin-plan-row:active { border-color: var(--accent-border); }
     .fin-plan-row.disabled { opacity: 0.58; }
-    .fin-plan-row-title { font-size: 12.5px; font-weight: 700; color: var(--ink); word-break: break-word; }
-    .fin-plan-row-sub { font-size: 10.5px; color: var(--muted); }
-    .fin-plan-row-end { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
-    .fin-plan-sec-lbl { font-size: 11px; font-weight: 700; color: var(--muted); margin-top: 2px; }
+    .fin-plan-row-title { font-size: 12px; font-weight: 700; color: var(--ink); word-break: break-word; line-height: 1.25; }
+    .fin-plan-row-sub { font-size: 10px; color: var(--muted); line-height: 1.2; }
+    .fin-plan-row-end { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+    .fin-plan-sec-lbl { font-size: 10.5px; font-weight: 700; color: var(--muted); margin-top: 2px; }
+    .fin-plan-seg {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 5px;
+      background: var(--box-bg); border: 1px solid var(--border); border-radius: 11px; padding: 3px;
+    }
+    .fin-plan-seg-btn {
+      border: 1px solid transparent; background: transparent; color: var(--muted);
+      border-radius: 8px; padding: 5px 6px; font-family: inherit; font-size: 11px; font-weight: 700;
+      cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .fin-plan-seg-btn.active { background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent); }
+    .fin-salary-mini {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: var(--box-bg); border: 1px solid var(--border); border-radius: 10px;
+      padding: 6px 10px; font-size: 11.5px; font-weight: 700; color: var(--ink);
+    }
+    .fin-salary-mini-meta { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .fin-salary-mini-hrs { color: var(--muted); font-weight: 600; font-size: 10.5px; }
+    .fin-merged-list { display: flex; flex-direction: column; gap: 5px; }
+    .fin-merged-chip {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: var(--card-2); border: 1px solid var(--border); border-radius: 9px;
+      padding: 5px 8px; font-size: 11.5px;
+    }
+    .fin-plan-more-btn {
+      width: 100%; border: 1px solid var(--border); background: var(--card-2); color: var(--muted);
+      border-radius: 9px; padding: 5px 8px; font-family: inherit; font-size: 11px; font-weight: 700; cursor: pointer;
+    }
     .fin-plan-add-btn {
       border: 1px solid var(--accent-border); background: var(--accent-soft); color: var(--accent);
       border-radius: 999px; padding: 4px 10px; font-family: inherit; font-size: 11.5px; font-weight: 700; cursor: pointer; white-space: nowrap;
     }
-    .fin-plan-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; background: var(--box-bg); border: 1px solid var(--border); border-radius: 11px; padding: 3px; }
+    .fin-plan-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; background: var(--box-bg); border: 1px solid var(--border); border-radius: 11px; padding: 3px; }
     .fin-plan-tab {
       border: 1px solid transparent; background: transparent; color: var(--muted);
-      border-radius: 8px; padding: 6px; font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer;
+      border-radius: 8px; padding: 6px 4px; font-family: inherit; font-size: 11px; font-weight: 700; cursor: pointer;
     }
     .fin-plan-tab.active { background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent); }
     .fin-cat-row.no-spend { opacity: 0.88; }
@@ -989,34 +1016,45 @@
     .plug-slot-row.is-on { border-color: var(--accent-border); background: var(--accent-soft); }
     .plug-slot-meta { display: flex; align-items: center; gap: 8px; min-width: 0; }
     .plug-slot-label { font-size: 12.5px; font-weight: 700; color: var(--ink); }
-    .heater-keys-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+    .heater-keys-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
     .heater-key-btn {
       border: 1px solid var(--border-strong); background: var(--card-2); color: var(--ink);
-      border-radius: 10px; padding: 7px 3px; font-family: inherit; font-size: 11px; font-weight: 700;
-      cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px;
+      border-radius: 9px; padding: 6px 4px; font-family: inherit; font-size: 11.5px; font-weight: 700;
+      cursor: pointer; display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 4px;
     }
     .heater-key-btn:active { border-color: var(--accent-border); background: var(--accent-soft); }
     .heater-macro-box {
       background: var(--card-2); border: 1px solid var(--border); border-radius: 12px;
-      padding: 9px; display: flex; flex-direction: column; gap: 7px;
+      padding: 8px; display: flex; flex-direction: column; gap: 6px;
     }
     .heater-shadow-bar {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
-      background: var(--card-2); border: 1px solid var(--border); border-radius: 11px;
-      padding: 6px 9px; font-size: 11.5px; color: var(--ink);
+      display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: nowrap;
+      background: var(--card-2); border: 1px solid var(--border); border-radius: 9px;
+      padding: 4px 8px; font-size: 11px; color: var(--ink);
     }
-    .heater-shadow-txt { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; min-width: 0; font-weight: 700; }
+    .heater-shadow-txt { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; min-width: 0; font-weight: 700; }
     .heater-shadow-lbl { color: var(--muted); font-weight: 600; }
     .heater-shadow-reset {
       border: 1px solid var(--border-strong); background: var(--card); color: var(--muted);
-      border-radius: 999px; padding: 2px 8px; font-family: inherit; font-size: 10.5px; font-weight: 700; cursor: pointer; white-space: nowrap;
+      border-radius: 999px; padding: 2px 7px; font-family: inherit; font-size: 10px; font-weight: 700; cursor: pointer; white-space: nowrap; flex-shrink: 0;
     }
     .heater-shadow-reset:active { border-color: var(--accent-border); color: var(--accent); }
     .ir-pwr-pair { display: flex; gap: 5px; }
     .ir-pwr-btn {
       border: 1px solid var(--border-strong); background: var(--card-2); color: var(--ink);
-      border-radius: 999px; padding: 5px 12px; font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer;
+      border-radius: 999px; padding: 4px 10px; font-family: inherit; font-size: 11.5px; font-weight: 700;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; flex-shrink: 0;
     }
+    .light-bri-row { display: flex; align-items: center; gap: 7px; }
+    .light-slider { flex: 1; accent-color: var(--accent); height: 22px; min-width: 0; cursor: pointer; }
+    .light-num-box {
+      width: 50px; height: 28px; text-align: center; border-radius: 8px;
+      border: 1px solid var(--border-strong); background: var(--card); color: var(--ink);
+      font-family: inherit; font-size: 12px; font-weight: 700; direction: ltr; padding: 0 3px;
+    }
+    .light-pct-lbl { font-size: 11.5px; color: var(--muted); font-weight: 700; }
+    .light-color-pill { display: inline-flex; align-items: center; gap: 5px; position: relative; overflow: hidden; cursor: pointer; }
+    .light-color-dot { width: 12px; height: 12px; border-radius: 50%; border: 1px solid rgba(255,255,255,.5); display: inline-block; flex-shrink: 0; }
     .ir-pwr-btn.on { border-color: var(--accent-border); background: var(--accent-soft); color: var(--accent); }
     .holiday-row {
       display: flex; align-items: center; gap: 8px; padding: 7px 10px;
@@ -1280,18 +1318,17 @@
         <div id="finBody" style="display:none;flex-direction:column;gap:12px;">
           <div class="fin-kpi-grid" id="finKpiGrid"></div>
 
-          <article class="card" id="finPlanCard" style="display:none;">
+          <article class="card" id="finPlanCard" style="display:none;gap:7px;">
             <div class="card-head">
               <div class="card-title-wrap">
                 <div class="card-ico">📐</div>
                 <div>
-                  <div class="card-title">תכנון החודש</div>
-                  <div class="card-sub">הכנסות קבועות ומשתנות צפויות מול ממוצע/יעדים</div>
+                  <div class="card-title">תכנון קבועים</div>
+                  <div class="card-sub">הכנסות והוצאות קבועות — לחיצה לעריכה, איחוד או הסתרה</div>
                 </div>
               </div>
-              <button type="button" class="fin-plan-add-btn" id="finPlanAddBtn">+ הכנסה צפויה</button>
+              <button type="button" class="fin-plan-add-btn" id="finPlanAddBtn">+ הוסף</button>
             </div>
-            <div class="fin-plan-grid" id="finPlanSummary"></div>
             <div id="finPlanBody" class="fin-plan-list"></div>
           </article>
 
@@ -1761,8 +1798,9 @@
       <h2 id="finIpTitle">📐 תכנון הכנסה</h2>
       <div class="card-sub" id="finIpMeta"></div>
       <div class="fin-plan-tabs" id="finIpModeTabs" style="display:none;">
-        <button type="button" class="fin-plan-tab active" data-ip-mode="variable">הכנסה משתנה החודש</button>
-        <button type="button" class="fin-plan-tab" data-ip-mode="custom_regular">הכנסה קבועה חדשה</button>
+        <button type="button" class="fin-plan-tab active" data-ip-mode="variable">משתנה החודש</button>
+        <button type="button" class="fin-plan-tab" data-ip-mode="custom_regular">הכנסה קבועה</button>
+        <button type="button" class="fin-plan-tab" data-ip-mode="custom_fixed_expense">הוצאה קבועה</button>
       </div>
       <div class="field">
         <label for="finIpLabel">שם / תיאור ההכנסה</label>
@@ -1784,8 +1822,12 @@
         <input type="text" id="finIpNote" placeholder="למשל: צפוי ב־15 לחודש" maxlength="120" />
       </div>
       <label class="check-row" id="finIpEnabledWrap" style="display:none;"><input type="checkbox" id="finIpEnabled" checked /> כלול בתכנון החודשי</label>
+      <div class="field" id="finIpMergedListWrap" style="display:none;">
+        <label>אוחדו לתוך שורה זו (לחיצה לביטול איחוד):</label>
+        <div id="finIpMergedList" class="fin-merged-list"></div>
+      </div>
       <div class="field" id="finIpMergeWrap" style="display:none;">
-        <label for="finIpMergeTarget">איחוד עם הכנסה קבועה אחרת (למשל שכר כפול):</label>
+        <label id="finIpMergeLabel" for="finIpMergeTarget">איחוד עם שורה אחרת:</label>
         <div class="fin-ip-merge-row">
           <select id="finIpMergeTarget"></select>
           <button type="button" class="ghost-btn" id="finIpMergeBtn" style="height:38px;width:90px;">🔗 אחד</button>
@@ -2138,7 +2180,10 @@
     let finCatFilter = "";
     let finSearch = "";
     let finLoadingFlag = false;
+    let finPlanTab = "income";
+    let finPlanExpanded = false;
     let expandedCats = new Set();
+    const POWER_ICON_SVG = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.8 0"/></svg>`;
     let activeInsight = null;
     const LS_FIN_CACHE_PREFIX = "rl_fin_cache_v167_";
     const LS_HOME_CACHE = "rl_home_state_cache_v1";
@@ -2869,26 +2914,25 @@
               <div class="tuya-dev-head">
                 <div class="tuya-dev-meta">
                   <div class="tuya-dev-ico">🔥</div>
-                  <div>
+                  <div style="min-width:0;">
                     <div class="tuya-dev-name">${escHtml(r.remote_name)} <span class="queue-badge ${hasPendingHeater ? "show" : ""}" data-ir-qbadge>${hasPendingHeater ? "ממתין לשליחה..." : ""}</span></div>
-                    <div class="card-sub">שלט אינפרא־אדום · שליחה בלבד (ללא חיווי מצב)</div>
+                    <div class="card-sub">ללא חיווי מצב</div>
                   </div>
                 </div>
-                <button type="button" class="ir-pwr-btn" data-hk="on/off">⏻ הפעל / כבה</button>
+                <button type="button" class="ir-pwr-btn" data-hk="on/off">${POWER_ICON_SVG}<span>הפעל/כבה</span></button>
               </div>
               <div class="heater-shadow-bar">
-                <span class="heater-shadow-txt"><span class="heater-shadow-lbl">זיכרון אחרון (משוער):</span> <span data-hshadow-val></span></span>
-                <button type="button" class="heater-shadow-reset" data-hshadow-reset>איפוס ל־25°</button>
+                <span class="heater-shadow-txt"><span class="heater-shadow-lbl">זיכרון (משוער):</span> <span data-hshadow-val></span></span>
+                <button type="button" class="heater-shadow-reset" data-hshadow-reset>איפוס 25°</button>
               </div>
               <div class="heater-keys-grid">
                 <button type="button" class="heater-key-btn" data-hk="power"><span>⚡</span><span>עוצמה</span></button>
-                <button type="button" class="heater-key-btn" data-hk="temp up"><span>➕</span><span>חם יותר</span></button>
-                <button type="button" class="heater-key-btn" data-hk="temp down"><span>➖</span><span>פחות חם</span></button>
+                <button type="button" class="heater-key-btn" data-hk="temp up"><span>➕</span><span>חם</span></button>
+                <button type="button" class="heater-key-btn" data-hk="temp down"><span>➖</span><span>פחות</span></button>
                 <button type="button" class="heater-key-btn" data-hk="humidity"><span>💨</span><span>אדים</span></button>
                 <button type="button" class="heater-key-btn" data-hk="swing"><span>↔</span><span>סיבוב</span></button>
                 <button type="button" class="heater-key-btn" data-hk="timer"><span>⏱</span><span>טיימר</span></button>
               </div>
-              <div class="card-sub" style="font-size:11px;">לחיצות רצופות מתאחדות ונשלחות יחד אחרי 1.2 שנ׳ · ללא חיווי מצב חי</div>
               <details class="heater-macro-details">
                 <summary>🔥 הפעלה מלאה לפי הגדרה (ממצב כבוי בלבד)</summary>
                 <div style="display:flex;flex-direction:column;gap:7px;">
@@ -3014,7 +3058,7 @@
             const dKeys = Array.isArray(r.diy_keys) ? r.diy_keys.filter((k) => k && (k.key_name || k.key)) : [];
             const keysHtml = dKeys.length
               ? `<div class="heater-keys-grid">${dKeys.map((k) => `<button type="button" class="heater-key-btn" data-dkey="${escHtml(k.key || k.key_name)}"><span>${escHtml((k.key_name || k.key).trim())}</span></button>`).join("")}</div>`
-              : `<div style="display:flex;gap:5px;"><button type="button" class="ir-pwr-btn" data-ir="toggle">⏻ הפעל / כבה</button></div>`;
+              : `<div style="display:flex;gap:5px;"><button type="button" class="ir-pwr-btn" data-ir="toggle">${POWER_ICON_SVG}<span>הפעל/כבה</span></button></div>`;
             box.innerHTML = `
               <div class="tuya-dev-head">
                 <div class="tuya-dev-meta">
@@ -3251,12 +3295,19 @@
                       btn.closest(".plug-slot-row")?.classList.toggle("is-on", onBool);
                     }
                   } else {
-                    const onBool = stVal !== "off";
-                    d.is_on = onBool;
-                    if (payload.brightness) d.brightness_pct = Number(payload.brightness);
-                    card.classList.toggle("is-on", onBool);
+                    if (stVal === "on" || stVal === "off") d.is_on = stVal !== "off";
+                    else if (payload.brightness || payload.color_temp !== undefined || payload.color_hex || payload.work_mode) d.is_on = true;
+                    if (payload.brightness !== undefined) d.brightness_pct = Number(payload.brightness);
+                    if (payload.color_hex) { d.color_hex = payload.color_hex; d.work_mode = "colour"; }
+                    else if (payload.work_mode) d.work_mode = payload.work_mode;
+                    else if (payload.color_temp !== undefined) d.work_mode = "white";
+                    card.classList.toggle("is-on", Boolean(d.is_on));
                     const pBtn = card.querySelector("[data-sw-pwr]");
-                    if (pBtn) { pBtn.classList.toggle("is-on", onBool); pBtn.textContent = onBool ? "דלוק" : "כבוי"; }
+                    if (pBtn) { pBtn.classList.toggle("is-on", Boolean(d.is_on)); pBtn.textContent = d.is_on ? "דלוק" : "כבוי"; }
+                    const cPill = card.querySelector(".light-color-pill");
+                    if (cPill) cPill.classList.toggle("active", d.work_mode === "colour");
+                    const mBtn = card.querySelector("[data-music-mode]");
+                    if (mBtn) mBtn.classList.toggle("active", d.work_mode === "music");
                   }
                 },
               });
@@ -3314,12 +3365,27 @@
 
             let extraHtml = "";
             if (kind === "light") {
+              const curBri = Number.isFinite(Number(d.brightness_pct)) ? Math.max(1, Math.min(100, Number(d.brightness_pct))) : 100;
+              const curWm = String(d.work_mode || "white").toLowerCase();
+              const curHex = String(d.color_hex || "#ffaa00");
+              const colorBtnHtml = d.supports_color !== false
+                ? `<label class="tuya-sub-chip light-color-pill ${curWm === "colour" ? "active" : ""}" title="בחר צבע RGB"><span class="light-color-dot" data-color-dot style="background:${escHtml(curHex)};"></span><span>בחר צבע</span><input type="color" value="${escHtml(curHex)}" data-color-pick style="position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;" /></label>`
+                : "";
+              const musicBtnHtml = d.supports_music !== false
+                ? `<button type="button" class="tuya-sub-chip ${curWm === "music" ? "active" : ""}" data-music-mode>🎵 מוזיקה</button>`
+                : "";
               extraHtml = `
+                <div class="light-bri-row">
+                  <input type="range" class="light-slider" min="1" max="100" value="${curBri}" data-bri-slider aria-label="בהירות באחוזים" />
+                  <input type="number" class="light-num-box" min="1" max="100" value="${curBri}" data-bri-num aria-label="אחוז בהירות" />
+                  <span class="light-pct-lbl">%</span>
+                </div>
                 <div class="tuya-sub-chips">
-                  ${[25, 50, 75, 100].map((pct) => `<button type="button" class="tuya-sub-chip ${d.brightness_pct && Math.abs(d.brightness_pct - pct) <= 12 ? "active" : ""}" data-bri="${pct}">${pct}%</button>`).join("")}
                   <button type="button" class="tuya-sub-chip" data-ct="0">חם</button>
                   <button type="button" class="tuya-sub-chip" data-ct="50">לבן</button>
                   <button type="button" class="tuya-sub-chip" data-ct="100">קר</button>
+                  ${colorBtnHtml}
+                  ${musicBtnHtml}
                 </div>`;
             }
 
@@ -3337,12 +3403,40 @@
               ${extraHtml}
             `;
             card.querySelector("[data-sw-pwr]").onclick = (e) => sendSw(e.currentTarget, `${d.name}...`, { state: isOn ? "off" : "on" });
-            card.querySelectorAll("[data-bri]").forEach((b) => {
-              b.onclick = () => sendSw(b, `בהירות ${b.dataset.bri}%...`, { state: "on", brightness: Number(b.dataset.bri) });
-            });
+            const briSlider = card.querySelector("[data-bri-slider]");
+            const briNum = card.querySelector("[data-bri-num]");
+            if (briSlider && briNum) {
+              let briTimer = null;
+              briSlider.oninput = () => {
+                const v = Math.max(1, Math.min(100, parseInt(briSlider.value, 10) || 1));
+                briNum.value = String(v);
+                clearTimeout(briTimer);
+                briTimer = setTimeout(() => sendSw(null, `בהירות ${v}%...`, { state: "on", brightness: v }), 350);
+              };
+              briNum.onchange = () => {
+                const v = Math.max(1, Math.min(100, parseInt(briNum.value, 10) || 1));
+                briNum.value = String(v);
+                briSlider.value = String(v);
+                clearTimeout(briTimer);
+                sendSw(null, `בהירות ${v}%...`, { state: "on", brightness: v });
+              };
+            }
             card.querySelectorAll("[data-ct]").forEach((b) => {
-              b.onclick = () => sendSw(b, `גוון אור...`, { state: "on", color_temp: Number(b.dataset.ct) });
+              b.onclick = () => sendSw(b, `גוון אור...`, { state: "on", color_temp: Number(b.dataset.ct), work_mode: "white" });
             });
+            const colorInp = card.querySelector("[data-color-pick]");
+            const colorDot = card.querySelector("[data-color-dot]");
+            if (colorInp) {
+              colorInp.onchange = () => {
+                const hx = colorInp.value;
+                if (colorDot) colorDot.style.background = hx;
+                sendSw(null, `צבע ${d.name}...`, { state: "on", color_hex: hx, work_mode: "colour" });
+              };
+            }
+            const musicBtn = card.querySelector("[data-music-mode]");
+            if (musicBtn) {
+              musicBtn.onclick = () => sendSw(musicBtn, `מצב מוזיקה...`, { state: "on", work_mode: "music" });
+            }
             stack.appendChild(card);
           });
           sc.appendChild(stack);
@@ -4504,15 +4598,25 @@
       const varPct = 100 - fixPct;
       const regPct = d.totalIncome > 0 ? Math.max(4, Math.min(96, Math.round((d.regularIncome / d.totalIncome) * 100))) : 50;
       const onePct = 100 - regPct;
-      const projLine = d.isCurrentMonth
-        ? `תחזית סוף חודש: <span class="fin-num">${fmtIls(d.projectedNet, true)}</span>`
-        : `חודש סגור · ${deltaTxt}`;
+      const plan = d.monthlyPlan || null;
+      const showPlan = Boolean(plan && plan.isPlanningActive);
+      const projLine = showPlan
+        ? `מתוכנן: <span class="fin-num">${fmtIls(plan.plannedNetBalance, true)}</span>`
+        : (d.isCurrentMonth
+          ? `תחזית סוף חודש: <span class="fin-num">${fmtIls(d.projectedNet, true)}</span>`
+          : `חודש סגור · ${deltaTxt}`);
+      const incPlanLine = showPlan && Number(plan.expectedTotalIncome || 0) > 0
+        ? `<div class="fin-kpi-sub">צפי: <span class="fin-num">${fmtIls(plan.expectedTotalIncome)}</span>${plan.remainingExpectedIncome > 0 ? ` · נותר <span class="fin-num">${fmtIls(plan.remainingExpectedIncome)}</span>` : ""}</div>`
+        : "";
+      const expPlanLine = showPlan && Number(plan.expectedTotalExpenses || 0) > 0
+        ? `<div class="fin-kpi-sub">צפי: <span class="fin-num">${fmtIls(plan.expectedTotalExpenses)}</span>${plan.remainingExpectedExpenses > 0 ? ` · נותר <span class="fin-num">${fmtIls(plan.remainingExpectedExpenses)}</span>` : ""}</div>`
+        : "";
 
       $("finKpiGrid").innerHTML = `
         <div class="fin-kpi">
           <div class="fin-kpi-lbl"><span>מאזן החודש</span><span>${d.netCashflow >= 0 ? "📈" : "📉"}</span></div>
           <div class="fin-kpi-val ${netCls}">${fmtIls(d.netCashflow, true)}</div>
-          <div class="fin-kpi-sub">${projLine}${d.isCurrentMonth ? `<br>${deltaTxt}` : ""}</div>
+          <div class="fin-kpi-sub">${projLine}${(showPlan || d.isCurrentMonth) ? `<br>${deltaTxt}` : ""}</div>
         </div>
         <div class="fin-kpi">
           <div class="fin-kpi-lbl"><span>פנוי אחרי מעשר</span><span>💚</span></div>
@@ -4526,6 +4630,7 @@
             <div class="fin-mini-seg-b" style="width:${regPct}%;"></div>
             <div class="fin-mini-seg-a" style="width:${onePct}%;opacity:0.55;"></div>
           </div>
+          ${incPlanLine}
           <div class="fin-split-pills">
             <span class="pill on">שוטף ${fmtIls(d.regularIncome)}</span>
             <span class="pill info">חד־פעמי ${fmtIls(d.oneOffIncome)}</span>
@@ -4538,6 +4643,7 @@
             <div class="fin-mini-seg-a" style="width:${fixPct}%;"></div>
             <div class="fin-mini-seg-b" style="width:${varPct}%;opacity:0.65;"></div>
           </div>
+          ${expPlanLine}
           <div class="fin-split-pills">
             <span class="pill info">קבוע ${fmtIls(d.fixedExpenses)}</span>
             <span class="pill">משתנה ${fmtIls(d.variableExpenses)}</span>
@@ -5103,25 +5209,54 @@
       const scopeWrap = $("finIpScopeWrap");
       const noteWrap = $("finIpNoteWrap");
       const enWrap = $("finIpEnabledWrap");
+      const mergedListWrap = $("finIpMergedListWrap");
+      const mergedListEl = $("finIpMergedList");
       const mergeWrap = $("finIpMergeWrap");
+      const mergeLabel = $("finIpMergeLabel");
       const hideBtn = $("finIpHideBtn");
       const delBtn = $("finIpDeleteBtn");
       const titleEl = $("finIpTitle");
       const metaEl = $("finIpMeta");
 
+      const paintMergedChildren = (children, isExpense) => {
+        const list = Array.isArray(children) ? children : [];
+        if (!list.length) {
+          mergedListWrap.style.display = "none";
+          mergedListEl.innerHTML = "";
+          return;
+        }
+        mergedListWrap.style.display = "flex";
+        mergedListEl.innerHTML = list.map((ch) => `
+          <div class="fin-merged-chip">
+            <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escHtml(ch.label)}${ch.avgAmount > 0 ? ` <span style="color:var(--muted);">(${fmtIls(ch.avgAmount)})</span>` : ""}</span>
+            <button type="button" class="mini-btn del" data-ip-unmerge="${escHtml(ch.key)}">בטל איחוד</button>
+          </div>
+        `).join("");
+        mergedListEl.querySelectorAll("[data-ip-unmerge]").forEach((b) => {
+          b.onclick = async () => {
+            const sk = b.dataset.ipUnmerge;
+            $("finIncomePlanModal").classList.remove("open");
+            activeIpState = null;
+            await runFinanceAction(isExpense ? "unmerge_fixed_expense" : "unmerge_regular_income", { sourceKey: sk }, "האיחוד בוטל");
+          };
+        });
+      };
+
       if (mode === "new") {
-        activeIpState.newKind = "variable";
+        activeIpState.newKind = finPlanTab === "expense" ? "custom_fixed_expense" : "variable";
         tabsEl.style.display = "grid";
-        tabsEl.querySelectorAll(".fin-plan-tab").forEach((t) => t.classList.toggle("active", t.dataset.ipMode === "variable"));
-        titleEl.textContent = "📐 הוספת הכנסה צפויה";
+        tabsEl.querySelectorAll(".fin-plan-tab").forEach((t) => t.classList.toggle("active", t.dataset.ipMode === activeIpState.newKind));
+        titleEl.textContent = "📐 הוספת פריט לתכנון";
         metaEl.textContent = `חודש: ${finData?.monthLabel || finMonth}`;
         $("finIpLabel").value = "";
         $("finIpAmount").value = "";
+        $("finIpAmount").placeholder = "למשל: 5000";
         $("finIpNote").value = "";
         $("finIpEnabled").checked = true;
         scopeWrap.style.display = "none";
-        noteWrap.style.display = "block";
+        noteWrap.style.display = activeIpState.newKind === "variable" ? "block" : "none";
         enWrap.style.display = "none";
+        mergedListWrap.style.display = "none";
         mergeWrap.style.display = "none";
         hideBtn.style.display = "none";
         delBtn.style.display = "none";
@@ -5135,6 +5270,7 @@
         scopeWrap.style.display = "none";
         noteWrap.style.display = "block";
         enWrap.style.display = "none";
+        mergedListWrap.style.display = "none";
         mergeWrap.style.display = "none";
         hideBtn.style.display = "none";
         delBtn.textContent = "מחק";
@@ -5156,8 +5292,10 @@
         scopeWrap.style.display = "block";
         noteWrap.style.display = "none";
         enWrap.style.display = "flex";
+        paintMergedChildren(item.mergedChildren, false);
         const otherRegs = (finData?.monthlyPlan?.regularItems || []).filter((x) => !x.isCustom && x.key !== item.key);
         if (!item.isCustom && otherRegs.length) {
+          if (mergeLabel) mergeLabel.textContent = "איחוד עם הכנסה קבועה אחרת:";
           $("finIpMergeTarget").innerHTML = otherRegs.map((x) =>
             `<option value="${escHtml(x.key)}">${escHtml(x.label)} (${fmtIls(x.expectedAmount)})</option>`
           ).join("");
@@ -5166,8 +5304,46 @@
           mergeWrap.style.display = "none";
         }
         hideBtn.style.display = item.isCustom ? "none" : "block";
+        hideBtn.textContent = "🗑 הסתר מהצפי";
         if (item.isCustom) {
           delBtn.textContent = "מחק קבועה";
+          delBtn.style.display = "inline-flex";
+        } else if (item.overrideScope) {
+          delBtn.textContent = "חזור לממוצע";
+          delBtn.style.display = "inline-flex";
+        } else {
+          delBtn.style.display = "none";
+        }
+      } else if (mode === "edit_fixed_expense" && item) {
+        activeIpState.origLabel = item.label || "";
+        tabsEl.style.display = "none";
+        titleEl.textContent = `✎ ${item.label || "הוצאה קבועה"}`;
+        metaEl.textContent = item.isCustom
+          ? `הוצאה קבועה שהוספת ידנית · ${item.category || "קבוע"}`
+          : `${item.category || "קבוע"} · ממוצע (${item.monthsSeen || 0} חוד'): ${fmtIls(item.avgAmount)}${item.paid ? ` · שולם החודש: ${fmtIls(item.actualAmount)}` : " · טרם ירד החודש"}`;
+        $("finIpLabel").value = item.label || "";
+        $("finIpAmount").value = item.expectedAmount ? String(item.expectedAmount) : "";
+        $("finIpAmount").placeholder = item.isCustom ? "למשל: 500" : "השאר ריק לחזרה לממוצע";
+        $("finIpScope").value = item.overrideScope === "permanent" ? "permanent" : "month";
+        $("finIpEnabled").checked = item.enabled !== false;
+        scopeWrap.style.display = "block";
+        noteWrap.style.display = "none";
+        enWrap.style.display = "flex";
+        paintMergedChildren(item.mergedChildren, true);
+        const otherExps = (finData?.monthlyPlan?.fixedExpenses || []).filter((x) => !x.isCustom && x.key !== item.key);
+        if (!item.isCustom && otherExps.length) {
+          if (mergeLabel) mergeLabel.textContent = "איחוד עם הוצאה קבועה אחרת:";
+          $("finIpMergeTarget").innerHTML = otherExps.map((x) =>
+            `<option value="${escHtml(x.key)}">${escHtml(x.label)} (${fmtIls(x.expectedAmount)})</option>`
+          ).join("");
+          mergeWrap.style.display = "flex";
+        } else {
+          mergeWrap.style.display = "none";
+        }
+        hideBtn.style.display = item.isCustom ? "none" : "block";
+        hideBtn.textContent = "🗑 הסתר מהצפי";
+        if (item.isCustom) {
+          delBtn.textContent = "מחק הוצאה";
           delBtn.style.display = "inline-flex";
         } else if (item.overrideScope) {
           delBtn.textContent = "חזור לממוצע";
@@ -5181,76 +5357,59 @@
 
     function renderFinanceMonthlyPlan(plan) {
       const card = $("finPlanCard");
-      const sumEl = $("finPlanSummary");
       const bodyEl = $("finPlanBody");
       if (!plan) {
         card.style.display = "none";
         return;
       }
       card.style.display = "flex";
-      const net = Number(plan.plannedNetBalance || 0);
-      const netCls = net >= 0 ? "pos" : "neg";
-      const incNow = Number(finData?.totalIncome || 0);
-      const expNow = Number(finData?.totalExpenses || 0);
-
-      sumEl.innerHTML = `
-        <div class="fin-plan-cell">
-          <div class="fin-plan-lbl">הכנסות צפויות</div>
-          <div class="fin-plan-val" style="color:var(--emerald);">${fmtIls(plan.expectedTotalIncome)}</div>
-          <div class="fin-plan-sub">נכנס ${fmtIls(incNow)}${plan.remainingExpectedIncome > 0 ? `<br>צפוי עוד ${fmtIls(plan.remainingExpectedIncome)}` : ""}</div>
-        </div>
-        <div class="fin-plan-cell">
-          <div class="fin-plan-lbl">הוצאות צפויות</div>
-          <div class="fin-plan-val">${fmtIls(plan.expectedTotalExpenses)}</div>
-          <div class="fin-plan-sub">הוצא ${fmtIls(expNow)}${plan.remainingExpectedExpenses > 0 ? `<br>נותר ${fmtIls(plan.remainingExpectedExpenses)}` : ""}</div>
-        </div>
-        <div class="fin-plan-cell ${netCls}">
-          <div class="fin-plan-lbl">${plan.isPlanningActive ? "מאזן מתוכנן" : "מאזן סופי"}</div>
-          <div class="fin-plan-val" style="color:${net >= 0 ? "var(--emerald)" : "var(--red)"};">${fmtIls(net, true)}</div>
-          <div class="fin-plan-sub">${plan.isPlanningActive ? "צפי סוף חודש" : "חודש סגור"}</div>
-        </div>
-      `;
 
       const regList = plan.regularItems || [];
       const varList = plan.variableItems || [];
-      const parts = [];
-      const ss = plan.salarySync;
-      if (ss && ss.totalNet > 0) {
-        const milPart = ss.miluimDays > 0
-          ? ` · מילואים נטו ${fmtIls(ss.miluimNet)} (מתוך ${fmtIls(ss.miluimGross)} ברוטו, ${Math.round(ss.miluimDays)} ימים)`
-          : "";
-        const blPart = ss.blDirectDiff > 0 ? `<br>הפרש ישיר מביטוח לאומי (משוער): ~${fmtIls(ss.blDirectDiff)}` : "";
-        parts.push(`<div class="fin-salary-sync-bar">
-          <div class="fin-salary-sync-head">
-            <span>📊 דשבורד שכר (${escHtml(ss.workMonthLabel)} ← ${escHtml(finData?.monthLabel || finMonth)})</span>
-            <span class="pill ${ss.receivedInBank ? "on" : "info"} fin-num">${ss.receivedInBank ? "✓ נכנס " : "צפי "}${fmtIls(ss.totalNet)}</span>
-          </div>
-          <div class="fin-salary-sync-sub">
-            ${Number(ss.workHours || 0).toFixed(1)} שעות · עבודה נטו ${fmtIls(ss.workOnlyNet)}${milPart}${blPart}
-          </div>
-        </div>`);
-      }
+      const fixedExps = plan.fixedExpenses || [];
       const plainRegs = regList.map((it, idx) => ({ it, idx })).filter(({ it }) => !it.isSalaryMiluim);
       const milRegs = regList.map((it, idx) => ({ it, idx })).filter(({ it }) => Boolean(it.isSalaryMiluim));
+      const incCount = plainRegs.length + milRegs.length + varList.length;
+
+      const parts = [];
+      const ss = plan.salarySync;
+      if (ss && Number(ss.workOnlyNet || 0) > 0) {
+        const hrsTxt = Number(ss.workHours || 0) > 0 ? ` <span class="fin-salary-mini-hrs">· ${Number(ss.workHours).toFixed(1)} ש'</span>` : "";
+        parts.push(`<div class="fin-salary-mini">
+          <div class="fin-salary-mini-meta">📊 צפי משכורת שירות המזון (${escHtml(ss.workMonthLabel)})${hrsTxt}</div>
+          <span class="pill ${ss.receivedInBank ? "on" : "info"} fin-num">${ss.receivedInBank ? "✓ " : ""}${fmtIls(ss.workOnlyNet)}</span>
+        </div>`);
+      }
+
+      parts.push(`<div class="fin-plan-seg">
+        <button type="button" class="fin-plan-seg-btn ${finPlanTab === "income" ? "active" : ""}" data-fptab="income">הכנסות (${incCount}) · ${fmtIls(plan.expectedTotalIncome)}</button>
+        <button type="button" class="fin-plan-seg-btn ${finPlanTab === "expense" ? "active" : ""}" data-fptab="expense">הוצאות קבועות (${fixedExps.length}) · ${fmtIls(plan.plannedFixedExpensesTotal || 0)}</button>
+      </div>`);
+
       const fmtRegPill = (it) => {
         if (!it.enabled) return `<span class="pill">מוחרג</span>`;
         if (it.received) {
           if (it.expectedAmount > 0 && it.actualAmount < it.expectedAmount * 0.95) {
-            return `<span class="pill info fin-num">נכנס ${fmtIls(it.actualAmount)} / צפי ${fmtIls(it.expectedAmount)}</span>`;
+            return `<span class="pill info fin-num">${fmtIls(it.actualAmount)} / ${fmtIls(it.expectedAmount)}</span>`;
           }
-          return `<span class="pill on fin-num">✓ נכנס ${fmtIls(it.actualAmount)}</span>`;
+          return `<span class="pill on fin-num">✓ ${fmtIls(it.actualAmount)}</span>`;
         }
-        return `<span class="pill info fin-num">צפוי ${fmtIls(it.expectedAmount)}</span>`;
+        return `<span class="pill info fin-num">${fmtIls(it.expectedAmount)}</span>`;
       };
-      if (plainRegs.length) {
-        parts.push(`<div class="fin-plan-sec-lbl">הכנסות קבועות (לחיצה לעריכה, איחוד או הסתרה):</div>`);
+      const fmtExpPill = (it) => {
+        if (!it.enabled) return `<span class="pill">מוחרג</span>`;
+        if (it.paid) return `<span class="pill on fin-num">✓ ${fmtIls(it.actualAmount)}</span>`;
+        return `<span class="pill info fin-num">${fmtIls(it.expectedAmount)}</span>`;
+      };
+
+      const MAX_VISIBLE = 6;
+      if (finPlanTab === "income") {
+        const incRows = [];
         plainRegs.forEach(({ it, idx }) => {
-          const subTxt = it.isCustom
-            ? "מותאם אישית"
-            : (it.fromSalaryDashboard
-              ? `📊 ${escHtml(it.salarySourceLabel || "יומן שעות")}`
-              : `ממוצע: ${fmtIls(it.avgAmount)}${it.overrideScope === "month" ? " · עודכן החודש" : it.overrideScope === "permanent" ? " · קבוע ידני" : ""}`);
-          parts.push(`<div class="fin-plan-row ${it.enabled ? "" : "disabled"}" data-plan-reg="${idx}">
+          const mCnt = (it.mergedChildren || []).length;
+          const mTag = mCnt > 0 ? ` · 🔗 ${mCnt}` : "";
+          const subTxt = (it.isCustom ? "ידני" : (it.fromSalaryDashboard ? "יומן שעות" : `ממוצע ${fmtIls(it.avgAmount)}`)) + mTag;
+          incRows.push(`<div class="fin-plan-row ${it.enabled ? "" : "disabled"}" data-plan-reg="${idx}">
             <div style="min-width:0;flex:1;">
               <div class="fin-plan-row-title">${escHtml(it.label)}</div>
               <div class="fin-plan-row-sub">${subTxt}</div>
@@ -5258,46 +5417,91 @@
             <div class="fin-plan-row-end">${fmtRegPill(it)}</div>
           </div>`);
         });
-      }
-      if (milRegs.length || varList.length) {
-        parts.push(`<div class="fin-plan-sec-lbl">הכנסות משתנות / חד־פעמיות צפויות החודש:</div>`);
         milRegs.forEach(({ it, idx }) => {
-          const subTxt = it.fromSalaryDashboard
-            ? escHtml(it.salarySourceLabel || "מדשבורד שכר")
-            : `ממוצע: ${fmtIls(it.avgAmount)}${it.overrideScope === "month" ? " · עודכן החודש" : it.overrideScope === "permanent" ? " · קבוע ידני" : ""}`;
-          parts.push(`<div class="fin-plan-row ${it.enabled ? "" : "disabled"}" data-plan-reg="${idx}">
+          const mCnt = (it.mergedChildren || []).length;
+          const mTag = mCnt > 0 ? ` · 🔗 ${mCnt}` : "";
+          const subTxt = (it.fromSalaryDashboard ? "דשבורד שכר" : `ממוצע ${fmtIls(it.avgAmount)}`) + mTag;
+          incRows.push(`<div class="fin-plan-row ${it.enabled ? "" : "disabled"}" data-plan-reg="${idx}">
             <div style="min-width:0;flex:1;">
-              <div class="fin-plan-row-title">📊 ${escHtml(it.label)}</div>
+              <div class="fin-plan-row-title">${escHtml(it.label)}</div>
               <div class="fin-plan-row-sub">${subTxt}</div>
             </div>
             <div class="fin-plan-row-end">${fmtRegPill(it)}</div>
           </div>`);
         });
         varList.forEach((v, idx) => {
-          const isAuto = Boolean(v.isAutoSalary);
           const pillHtml = v.received
-            ? `<span class="pill on fin-num">✓ נכנס ${fmtIls(v.amount)}</span>`
+            ? `<span class="pill on fin-num">✓ ${fmtIls(v.amount)}</span>`
             : `<span class="pill info fin-num">+${fmtIls(v.amount)}</span>`;
-          parts.push(`<div class="fin-plan-row" ${isAuto ? "" : `data-plan-var="${idx}"`}>
+          incRows.push(`<div class="fin-plan-row" data-plan-var="${idx}">
             <div style="min-width:0;flex:1;">
-              <div class="fin-plan-row-title">${isAuto ? "📊 " : ""}${escHtml(v.label)}</div>
-              <div class="fin-plan-row-sub">${v.note ? escHtml(v.note) : "הכנסה משתנה צפויה"}</div>
+              <div class="fin-plan-row-title">${escHtml(v.label)}</div>
+              <div class="fin-plan-row-sub">${v.note ? escHtml(v.note) : "משתנה החודש"}</div>
             </div>
             <div class="fin-plan-row-end">
               ${pillHtml}
-              ${isAuto ? "" : `<button type="button" class="mini-btn del" data-plan-var-del="${escHtml(v.id)}" title="מחק">✕</button>`}
+              <button type="button" class="mini-btn del" data-plan-var-del="${escHtml(v.id)}" title="מחק">✕</button>
             </div>
           </div>`);
         });
+        if (!incRows.length) {
+          parts.push(`<div class="fin-empty" style="padding:8px;">טרם זוהו הכנסות קבועות — לחץ "+ הוסף".</div>`);
+        } else {
+          const visible = finPlanExpanded ? incRows : incRows.slice(0, MAX_VISIBLE);
+          parts.push(...visible);
+          if (incRows.length > MAX_VISIBLE) {
+            parts.push(`<button type="button" class="fin-plan-more-btn" data-fp-toggle-more>${finPlanExpanded ? "צמצם ▴" : `הצג עוד (+${incRows.length - MAX_VISIBLE}) ▾`}</button>`);
+          }
+        }
+      } else {
+        const expRows = fixedExps.map((it, idx) => {
+          const mCnt = (it.mergedChildren || []).length;
+          const mTag = mCnt > 0 ? ` · 🔗 ${mCnt}` : "";
+          const subTxt = `${escHtml(it.category || "קבוע")}${it.isCustom ? " · ידני" : ` · ממוצע ${fmtIls(it.avgAmount)}`}${mTag}`;
+          return `<div class="fin-plan-row ${it.enabled ? "" : "disabled"}" data-plan-exp="${idx}">
+            <div style="min-width:0;flex:1;">
+              <div class="fin-plan-row-title">${escHtml(it.label)}</div>
+              <div class="fin-plan-row-sub">${subTxt}</div>
+            </div>
+            <div class="fin-plan-row-end">${fmtExpPill(it)}</div>
+          </div>`;
+        });
+        if (!expRows.length) {
+          parts.push(`<div class="fin-empty" style="padding:8px;">טרם זוהו הוצאות קבועות — לחץ "+ הוסף".</div>`);
+        } else {
+          const visible = finPlanExpanded ? expRows : expRows.slice(0, MAX_VISIBLE);
+          parts.push(...visible);
+          if (expRows.length > MAX_VISIBLE) {
+            parts.push(`<button type="button" class="fin-plan-more-btn" data-fp-toggle-more>${finPlanExpanded ? "צמצם ▴" : `הצג עוד (+${expRows.length - MAX_VISIBLE}) ▾`}</button>`);
+          }
+        }
       }
-      if (!regList.length && !varList.length) {
-        parts.push(`<div class="fin-empty" style="padding:8px;">טרם זוהו הכנסות קבועות — אפשר להוסיף דרך "+ הכנסה צפויה".</div>`);
-      }
+
       bodyEl.innerHTML = parts.join("");
+      bodyEl.querySelectorAll("[data-fptab]").forEach((btn) => {
+        btn.onclick = () => {
+          finPlanTab = btn.dataset.fptab;
+          finPlanExpanded = false;
+          renderFinanceMonthlyPlan(plan);
+        };
+      });
+      const moreBtn = bodyEl.querySelector("[data-fp-toggle-more]");
+      if (moreBtn) {
+        moreBtn.onclick = () => {
+          finPlanExpanded = !finPlanExpanded;
+          renderFinanceMonthlyPlan(plan);
+        };
+      }
       bodyEl.querySelectorAll("[data-plan-reg]").forEach((row) => {
         row.onclick = () => {
           const it = regList[Number(row.dataset.planReg)];
           if (it) openIncomePlanModal("edit_regular", it);
+        };
+      });
+      bodyEl.querySelectorAll("[data-plan-exp]").forEach((row) => {
+        row.onclick = () => {
+          const it = fixedExps[Number(row.dataset.planExp)];
+          if (it) openIncomePlanModal("edit_fixed_expense", it);
         };
       });
       bodyEl.querySelectorAll("[data-plan-var]").forEach((row) => {
@@ -5677,6 +5881,13 @@
       Object.entries(ipSt.merged_regular || {}).forEach(([sk, tk]) => {
         items.push(`<div class="item-row"><div class="item-row-info"><strong>🔗 איחוד הכנסה: ${escHtml(sk)}</strong><div class="item-row-sub">אוחד לתוך ${escHtml(tk)}</div></div><button type="button" class="mini-btn del" data-undo-mrgreg="${escHtml(sk)}">בטל</button></div>`);
       });
+      const epSt = st.expense_plan || {};
+      (epSt.hidden_regular || []).forEach((hk) => {
+        items.push(`<div class="item-row"><div class="item-row-info"><strong>🙈 הוצאה קבועה מוסתרת: ${escHtml(hk)}</strong><div class="item-row-sub">מוסתרת מהצפי החודשי</div></div><button type="button" class="mini-btn del" data-undo-hiexp="${escHtml(hk)}">בטל</button></div>`);
+      });
+      Object.entries(epSt.merged_regular || {}).forEach(([sk, tk]) => {
+        items.push(`<div class="item-row"><div class="item-row-info"><strong>🔗 איחוד הוצאה: ${escHtml(sk)}</strong><div class="item-row-sub">אוחדה לתוך ${escHtml(tk)}</div></div><button type="button" class="mini-btn del" data-undo-mrgexp="${escHtml(sk)}">בטל</button></div>`);
+      });
       hHost.innerHTML = items.length ? items.join("") : `<div class="fin-empty">אין עדיין פריטים שטופלו.</div>`;
 
       hHost.querySelectorAll("[data-undo-hireg]").forEach((b) => {
@@ -5684,6 +5895,12 @@
       });
       hHost.querySelectorAll("[data-undo-mrgreg]").forEach((b) => {
         b.onclick = () => runFinanceAction("unmerge_regular_income", { sourceKey: b.dataset.undoMrgreg }, "האיחוד בוטל");
+      });
+      hHost.querySelectorAll("[data-undo-hiexp]").forEach((b) => {
+        b.onclick = () => runFinanceAction("unhide_fixed_expense", { key: b.dataset.undoHiexp }, "ההוצאה הוחזרה לצפי");
+      });
+      hHost.querySelectorAll("[data-undo-mrgexp]").forEach((b) => {
+        b.onclick = () => runFinanceAction("unmerge_fixed_expense", { sourceKey: b.dataset.undoMrgexp }, "האיחוד בוטל");
       });
 
       hHost.querySelectorAll("[data-undo-perm]").forEach((b) => {
@@ -6353,12 +6570,14 @@
       const amt = Number(rawAmtStr || 0);
       const { mode, item, newKind, origLabel } = activeIpState;
       const ym = finMonth || getCurrentIlMonth();
-      if (!label) { showToast("נא להזין שם הכנסה", "err"); return; }
-      if (!(amt > 0) && mode !== "edit_regular") { showToast("נא להזין סכום גדול מ־0", "err"); return; }
+      if (!label) { showToast("נא להזין שם", "err"); return; }
+      if (!(amt > 0) && mode !== "edit_regular" && mode !== "edit_fixed_expense") { showToast("נא להזין סכום גדול מ־0", "err"); return; }
       $("finIncomePlanModal").classList.remove("open");
       activeIpState = null;
       if (mode === "new" && newKind === "custom_regular") {
         await runFinanceAction("set_regular_income", { isCustom: true, label, amount: amt, enabled: true }, "הכנסה קבועה נוספה");
+      } else if (mode === "new" && newKind === "custom_fixed_expense") {
+        await runFinanceAction("set_fixed_expense", { isCustom: true, label, amount: amt, enabled: true }, "הוצאה קבועה נוספה");
       } else if (mode === "new" || mode === "edit_variable") {
         await runFinanceAction("add_expected_variable_income", {
           id: item?.id || "", month: ym, label, amount: amt, note: $("finIpNote").value.trim(),
@@ -6383,6 +6602,26 @@
             key: item.key, label, amount: amt, enabled, scope: $("finIpScope").value, month: ym,
           }, "הסכום הצפוי עודכן");
         }
+      } else if (mode === "edit_fixed_expense" && item) {
+        const enabled = $("finIpEnabled").checked;
+        if (item.isCustom) {
+          const scope = $("finIpScope").value;
+          if (scope === "month") {
+            await runFinanceAction("set_fixed_expense", { key: item.key, label, amount: amt, enabled, scope: "month", month: ym }, "הסכום עודכן לחודש זה");
+          } else {
+            await runFinanceAction("set_fixed_expense", { isCustom: true, id: item.key, label, amount: amt, enabled }, "ההוצאה הקבועה עודכנה");
+          }
+        } else if (rawAmtStr === "") {
+          await runFinanceAction("set_fixed_expense", {
+            key: item.key, label, amount: null, clearAmount: true,
+            labelChanged: label !== (origLabel || ""),
+            enabled, scope: $("finIpScope").value, month: ym,
+          }, "חזר לממוצע");
+        } else {
+          await runFinanceAction("set_fixed_expense", {
+            key: item.key, label, amount: amt, enabled, scope: $("finIpScope").value, month: ym,
+          }, "הסכום הצפוי עודכן");
+        }
       }
     };
     $("finIpDeleteBtn").onclick = async () => {
@@ -6398,24 +6637,39 @@
           isCustom: Boolean(item.isCustom), key: item.key,
           scope: item.overrideScope || "month", month: ym,
         }, item.isCustom ? "ההכנסה הקבועה נמחקה" : "הסכום חזר לממוצע");
+      } else if (mode === "edit_fixed_expense") {
+        await runFinanceAction("delete_fixed_expense", {
+          isCustom: Boolean(item.isCustom), key: item.key,
+          scope: item.overrideScope || "month", month: ym,
+        }, item.isCustom ? "ההוצאה הקבועה נמחקה" : "הסכום חזר לממוצע");
       }
     };
     $("finIpHideBtn").onclick = async () => {
       if (!activeIpState || !activeIpState.item || activeIpState.item.isCustom) return;
+      const isExp = activeIpState.mode === "edit_fixed_expense";
       const key = activeIpState.item.key;
       const lbl = activeIpState.item.label || key;
       $("finIncomePlanModal").classList.remove("open");
       activeIpState = null;
-      await runFinanceAction("hide_regular_income", { key }, `ההכנסה "${lbl}" הוסתרה מהצפי`);
+      await runFinanceAction(
+        isExp ? "hide_fixed_expense" : "hide_regular_income",
+        { key },
+        `${isExp ? "ההוצאה" : "ההכנסה"} "${lbl}" הוסתרה מהצפי`
+      );
     };
     $("finIpMergeBtn").onclick = async () => {
       if (!activeIpState || !activeIpState.item || activeIpState.item.isCustom) return;
+      const isExp = activeIpState.mode === "edit_fixed_expense";
       const srcKey = activeIpState.item.key;
       const tgtKey = $("finIpMergeTarget").value;
       if (!tgtKey || tgtKey === srcKey) return;
       $("finIncomePlanModal").classList.remove("open");
       activeIpState = null;
-      await runFinanceAction("merge_regular_income", { sourceKey: srcKey, targetKey: tgtKey }, "ההכנסות אוחדו בהצלחה");
+      await runFinanceAction(
+        isExp ? "merge_fixed_expense" : "merge_regular_income",
+        { sourceKey: srcKey, targetKey: tgtKey },
+        isExp ? "ההוצאות אוחדו בהצלחה" : "ההכנסות אוחדו בהצלחה"
+      );
     };
     $("finRecatSaveBtn").onclick = async () => {
       if (!recatTarget) return;
