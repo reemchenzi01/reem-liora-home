@@ -980,6 +980,39 @@
       border-radius: 10px; padding: 6px 10px; font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap;
     }
     .sc-editor-title { font-size: 14px; font-weight: 800; color: var(--ink); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    /* Multi-plug 3-channel slot icons, DIY heater remote & macro, holiday toggle (v1.6.9) */
+    .plug-slot-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: var(--card-2); border: 1px solid var(--border); border-radius: 11px; padding: 7px 9px;
+    }
+    .plug-slot-row.is-on { border-color: var(--accent-border); background: var(--accent-soft); }
+    .plug-slot-meta { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .plug-slot-label { font-size: 12.5px; font-weight: 700; color: var(--ink); }
+    .heater-keys-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+    .heater-key-btn {
+      border: 1px solid var(--border-strong); background: var(--card-2); color: var(--ink);
+      border-radius: 10px; padding: 7px 3px; font-family: inherit; font-size: 11px; font-weight: 700;
+      cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px;
+    }
+    .heater-key-btn:active { border-color: var(--accent-border); background: var(--accent-soft); }
+    .heater-macro-box {
+      background: var(--card-2); border: 1px solid var(--border); border-radius: 12px;
+      padding: 9px; display: flex; flex-direction: column; gap: 7px;
+    }
+    .ir-pwr-pair { display: flex; gap: 5px; }
+    .ir-pwr-btn {
+      border: 1px solid var(--border-strong); background: var(--card-2); color: var(--ink);
+      border-radius: 999px; padding: 5px 12px; font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .ir-pwr-btn.on { border-color: var(--accent-border); background: var(--accent-soft); color: var(--accent); }
+    .holiday-row {
+      display: flex; align-items: center; gap: 8px; padding: 7px 10px;
+      background: var(--card-2); border: 1px solid var(--border); border-radius: 11px;
+      font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .holiday-row input { width: 16px; height: 16px; accent-color: var(--accent); }
+    .zone-sec-title { font-size: 12px; font-weight: 800; color: var(--muted); margin-top: 4px; }
   </style>
 </head>
 <body>
@@ -1804,15 +1837,22 @@
     </div>
   </div>
 
-  <!-- Sensors Status Modal (v1.5) -->
+  <!-- Sensors Status Modal (v1.6.9 with Alarm Zones) -->
   <div class="modal-backdrop" id="sensorsModal">
     <div class="modal-card">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
         <h2>📡 סטטוס חיישנים והתרעות</h2>
-        <span class="pill" id="sensorsCountPill">0</span>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <button type="button" class="mini-btn" id="sensorsSyncBtn" title="סנכרן חיישני אזעקה">🔄</button>
+          <span class="pill" id="sensorsCountPill">0</span>
+        </div>
       </div>
       <div id="lastRealAlertBox"></div>
       <div id="sensorsList" style="display:flex;flex-direction:column;gap:6px;"></div>
+      <div id="alarmZonesWrap" style="display:none;flex-direction:column;gap:6px;">
+        <div class="zone-sec-title">חיישני אזעקה (חלונות, דלתות ונפחים):</div>
+        <div id="alarmZonesList" style="display:flex;flex-direction:column;gap:5px;"></div>
+      </div>
       <div class="card-sub" id="sensorsPendingNote" style="display:none;text-align:center;"></div>
       <button type="button" class="ghost-btn" id="sensorsCloseBtn">סגור</button>
     </div>
@@ -1908,6 +1948,7 @@
             </div>
             <button type="button" class="power-btn" id="shabbatBoardToggleBtn">כבוי</button>
           </div>
+          <label class="holiday-row"><input type="checkbox" id="shabbatHolidaysToggle" /> 🎉 החל גם על חגים (ערב חג כמו ו', יום חג כמו ש')</label>
           <div id="shabbatDevicesSummary" style="display:flex;flex-direction:column;gap:6px;"></div>
           <div class="card-sub" style="font-weight:700;margin-top:2px;">בחר מכשיר להגדרת חלונות שבת:</div>
           <div class="sc-dev-picker" id="shabbatDevicePicker"></div>
@@ -2377,23 +2418,26 @@
         const IR_FAN_NUM = { 0: "AUTO", 1: "LOW", 2: "MED", 3: "HIGH" };
         rems.forEach((r) => {
           if (r.is_ac) {
+            // Passive IR AC: NO fake ON/OFF status pill — explicit הדלק / כבה buttons, settings always highlighted!
             const st = r.ac_state || {};
-            const isOn = Number(st.power ?? 0) === 1;
             const curTemp = Number.isFinite(Number(st.temp)) ? Math.max(16, Math.min(30, parseInt(st.temp, 10))) : 24;
             const curMode = IR_MODE_NUM[st.mode] || "COOL";
             const curFan = IR_FAN_NUM[st.wind] || "AUTO";
             const box = document.createElement("div");
-            box.className = "ir-ac-box" + (isOn ? " is-on" : "");
+            box.className = "ir-ac-box";
             box.innerHTML = `
               <div class="tuya-dev-head">
                 <div class="tuya-dev-meta">
-                  <div class="tuya-dev-ico">${isOn ? (curMode === "HEAT" ? "🔥" : "❄️") : "🌡️"}</div>
+                  <div class="tuya-dev-ico">${curMode === "HEAT" ? "🔥" : "❄️"}</div>
                   <div>
                     <div class="tuya-dev-name">${escHtml(r.remote_name)}</div>
-                    <div class="card-sub">${escHtml(r.ir_name || "שלט חכם")}${r.ir_online === false ? " · מנותק" : ""}</div>
+                    <div class="card-sub">שלט אינפרה־אדום${r.ir_online === false ? " · מנותק" : ""}</div>
                   </div>
                 </div>
-                <button type="button" class="power-btn ${isOn ? "is-on" : ""}" data-ir-act="power">${isOn ? "דלוק" : "כבוי"}</button>
+                <div class="ir-pwr-pair">
+                  <button type="button" class="ir-pwr-btn on" data-ir-act="on">הדלק</button>
+                  <button type="button" class="ir-pwr-btn" data-ir-act="off">כבה</button>
+                </div>
               </div>
               <div class="ctrl-row-ac">
                 <div class="ac-stepper">
@@ -2403,13 +2447,13 @@
                 </div>
                 <div class="ctrl-box" title="מצב עבודה">
                   ${Object.entries(MODE_META).map(([m, [ico, lbl]]) =>
-                    `<button type="button" class="ico-chip ${isOn && curMode === m ? "active" : ""}" data-ir-mode="${m}" title="${lbl}"><span>${ico}</span><span class="micro">${lbl}</span></button>`
+                    `<button type="button" class="ico-chip ${curMode === m ? "active" : ""}" data-ir-mode="${m}" title="${lbl}"><span>${ico}</span><span class="micro">${lbl}</span></button>`
                   ).join("")}
                 </div>
               </div>
               <div class="ctrl-box" title="מאוורר">
                 ${Object.entries(FAN_META).map(([f, [ico, lbl]]) =>
-                  `<button type="button" class="ico-chip ${isOn && curFan === f ? "active" : ""}" data-ir-fan="${f}" title="מאוורר ${lbl}"><span>${ico}</span><span class="micro">${lbl}</span></button>`
+                  `<button type="button" class="ico-chip ${curFan === f ? "active" : ""}" data-ir-fan="${f}" title="מאוורר ${lbl}"><span>${ico}</span><span class="micro">${lbl}</span></button>`
                 ).join("")}
               </div>
             `;
@@ -2422,7 +2466,8 @@
                 if (res.state) renderState(res.state);
                 return res;
               });
-            box.querySelector('[data-ir-act="power"]').onclick = (e) => sendIrPatch(e.currentTarget, isOn ? `מכבה ${r.remote_name}...` : `מדליק ${r.remote_name}...`, { power: isOn ? "off" : "on" });
+            box.querySelector('[data-ir-act="on"]').onclick = (e) => sendIrPatch(e.currentTarget, `מדליק ${r.remote_name}...`, { power: "on", mode: curMode, temperature: curTemp, fan: curFan });
+            box.querySelector('[data-ir-act="off"]').onclick = (e) => sendIrPatch(e.currentTarget, `מכבה ${r.remote_name}...`, { power: "off" });
             box.querySelector('[data-ir-act="minus"]').onclick = (e) => sendIrPatch(e.currentTarget, `מוריד ב${r.remote_name}...`, { power: "on", mode: curMode, temperature: Math.max(16, curTemp - 1), fan: curFan });
             box.querySelector('[data-ir-act="plus"]').onclick = (e) => sendIrPatch(e.currentTarget, `מעלה ב${r.remote_name}...`, { power: "on", mode: curMode, temperature: Math.min(30, curTemp + 1), fan: curFan });
             box.querySelectorAll("[data-ir-mode]").forEach((b) => {
@@ -2432,10 +2477,90 @@
               b.onclick = () => sendIrPatch(b, `מאוורר ${r.remote_name} → ${FAN_META[b.dataset.irFan][1]}`, { power: "on", mode: curMode, temperature: curTemp, fan: b.dataset.irFan });
             });
             irEl.appendChild(box);
+          } else if (r.is_heater || /מפזר|חימום|תנור/.test(r.remote_name || "")) {
+            // DIY Heater remote + ordered Smart Start Macro (Power BEFORE Temp!)
+            const box = document.createElement("div");
+            box.className = "ir-ac-box";
+            let hLevel = "low";
+            let hTemp = 25;
+            let hSwing = false;
+            let hHum = false;
+            box.innerHTML = `
+              <div class="tuya-dev-head">
+                <div class="tuya-dev-meta">
+                  <div class="tuya-dev-ico">🔥</div>
+                  <div>
+                    <div class="tuya-dev-name">${escHtml(r.remote_name)}</div>
+                    <div class="card-sub">ברירת מחדל בהדלקה: 25° חלש</div>
+                  </div>
+                </div>
+                <button type="button" class="ir-pwr-btn on" data-hk="on/off">⏻ הדלק/כבה</button>
+              </div>
+              <div class="heater-keys-grid">
+                <button type="button" class="heater-key-btn" data-hk="power"><span>⚡</span><span>עוצמה</span></button>
+                <button type="button" class="heater-key-btn" data-hk="temp up"><span>➕</span><span>חם יותר</span></button>
+                <button type="button" class="heater-key-btn" data-hk="temp down"><span>➖</span><span>פחות חם</span></button>
+                <button type="button" class="heater-key-btn" data-hk="humidity"><span>💨</span><span>אדים</span></button>
+                <button type="button" class="heater-key-btn" data-hk="swing"><span>↔</span><span>סיבוב</span></button>
+                <button type="button" class="heater-key-btn" data-hk="timer"><span>⏱</span><span>טיימר</span></button>
+              </div>
+              <div class="heater-macro-box">
+                <div class="card-sub" style="font-weight:700;">הפעלה חכמה (עוצמה → טמפרטורה → סיבוב/אדים):</div>
+                <div class="ctrl-row-ac">
+                  <div class="ac-stepper">
+                    <button type="button" class="step-btn" data-hm-minus>−</button>
+                    <div class="ac-temp-val" data-hm-tval>25°</div>
+                    <button type="button" class="step-btn" data-hm-plus>+</button>
+                  </div>
+                  <div class="ctrl-box">
+                    <button type="button" class="ico-chip active" data-hm-lvl="low"><span>1</span><span class="micro">חלש</span></button>
+                    <button type="button" class="ico-chip" data-hm-lvl="medium"><span>2</span><span class="micro">בינוני</span></button>
+                    <button type="button" class="ico-chip" data-hm-lvl="high"><span>3</span><span class="micro">חזק</span></button>
+                  </div>
+                </div>
+                <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                  <button type="button" class="tuya-sub-chip" data-hm-swing>↔ סיבוב</button>
+                  <button type="button" class="tuya-sub-chip" data-hm-hum>💨 אדים</button>
+                  <button type="button" class="primary-btn" data-hm-go style="flex:1;height:34px;font-size:12px;">🔥 הפעל לפי הגדרה</button>
+                </div>
+              </div>
+            `;
+            box.querySelectorAll("[data-hk]").forEach((b) => {
+              b.onclick = () => withButtonBusy(b, `${r.remote_name}...`, box, () =>
+                apiFetch("/api/home/ir-ac", { method: "POST", body: JSON.stringify({ device_name: r.remote_name, custom_key: b.dataset.hk }) })
+              );
+            });
+            const tValEl = box.querySelector("[data-hm-tval]");
+            box.querySelector("[data-hm-minus]").onclick = () => { hTemp = Math.max(16, hTemp - 1); tValEl.textContent = `${hTemp}°`; };
+            box.querySelector("[data-hm-plus]").onclick = () => { hTemp = Math.min(32, hTemp + 1); tValEl.textContent = `${hTemp}°`; };
+            box.querySelectorAll("[data-hm-lvl]").forEach((b) => {
+              b.onclick = () => {
+                hLevel = b.dataset.hmLvl;
+                box.querySelectorAll("[data-hm-lvl]").forEach((x) => x.classList.toggle("active", x === b));
+              };
+            });
+            box.querySelector("[data-hm-swing]").onclick = (e) => { hSwing = !hSwing; e.currentTarget.classList.toggle("active", hSwing); };
+            box.querySelector("[data-hm-hum]").onclick = (e) => { hHum = !hHum; e.currentTarget.classList.toggle("active", hHum); };
+            box.querySelector("[data-hm-go]").onclick = (e) =>
+              withButtonBusy(e.currentTarget, `מפעיל ${r.remote_name}...`, box, () =>
+                apiFetch("/api/home/ir-ac", {
+                  method: "POST",
+                  body: JSON.stringify({
+                    device_name: r.remote_name,
+                    power: "on",
+                    macro: true,
+                    power_level: hLevel,
+                    temperature: hTemp,
+                    swing: hSwing,
+                    humidity: hHum,
+                  }),
+                })
+              );
+            irEl.appendChild(box);
           } else {
             const row = document.createElement("div");
             row.className = "watch-item";
-            row.innerHTML = `<div style="display:flex;align-items:center;gap:6px;"><span>${/מפזר|חימום|תנור/.test(r.remote_name) ? "🔥" : "📡"}</span><strong>${escHtml(r.remote_name)}</strong></div><div style="display:flex;gap:5px;"><button type="button" data-ir="on" style="border-color:var(--accent-border);background:var(--accent-soft);color:var(--accent);">הדלק</button><button type="button" data-ir="off">כבה</button></div>`;
+            row.innerHTML = `<div style="display:flex;align-items:center;gap:6px;"><span>📡</span><strong>${escHtml(r.remote_name)}</strong></div><div style="display:flex;gap:5px;"><button type="button" data-ir="on" style="border-color:var(--accent-border);background:var(--accent-soft);color:var(--accent);">הדלק</button><button type="button" data-ir="off">כבה</button></div>`;
             row.querySelectorAll("button").forEach((b) => {
               b.onclick = () => withButtonBusy(b, `${r.remote_name}...`, $("cardIr"), () =>
                 apiFetch("/api/home/ir-ac", { method: "POST", body: JSON.stringify({ device_name: r.remote_name, power: b.dataset.ir }) })
@@ -2633,6 +2758,56 @@
                 return res;
               });
 
+            if (kind === "multi_plug") {
+              const slotSvg = (slot) => {
+                const acCol = slot === "ac" ? "var(--accent)" : "var(--muted)";
+                const utCol = slot === "usb_top" ? "var(--accent)" : "var(--muted)";
+                const ubCol = slot === "usb_bottom" ? "var(--accent)" : "var(--muted)";
+                return `<svg width="26" height="28" viewBox="0 0 26 28" aria-hidden="true" style="flex-shrink:0;">
+                  <rect x="1" y="1" width="24" height="26" rx="5" fill="var(--card)" stroke="var(--border-strong)" stroke-width="1.2"/>
+                  <circle cx="9.5" cy="14" r="5.5" fill="none" stroke="${acCol}" stroke-width="${slot === "ac" ? "2" : "1.2"}"/>
+                  <circle cx="9.5" cy="12" r="1" fill="${acCol}"/><circle cx="7.5" cy="16" r="1" fill="${acCol}"/><circle cx="11.5" cy="16" r="1" fill="${acCol}"/>
+                  <rect x="17.5" y="7" width="4.5" height="5" rx="1" fill="${slot === "usb_top" ? utCol : "none"}" stroke="${utCol}" stroke-width="1.2"/>
+                  <rect x="17.5" y="15.5" width="4.5" height="5" rx="1" fill="${slot === "usb_bottom" ? ubCol : "none"}" stroke="${ubCol}" stroke-width="1.2"/>
+                </svg>`;
+              };
+              const channels = (Array.isArray(d.switches) && d.switches.length >= 2)
+                ? d.switches
+                : [
+                    { code: "switch_1", label: "שקע חשמל", slot: "ac", is_on: isOn },
+                    { code: "switch_2", label: "USB עליון", slot: "usb_top", is_on: false },
+                    { code: "switch_3", label: "USB תחתון", slot: "usb_bottom", is_on: false },
+                  ];
+              card.innerHTML = `
+                <div class="tuya-dev-head">
+                  <div class="tuya-dev-meta">
+                    <div class="tuya-dev-ico">🔌</div>
+                    <div>
+                      <div class="tuya-dev-name">${escHtml(d.name)}</div>
+                      <div class="card-sub">3 כניסות עצמאיות${d.online === false ? " · מנותק" : ""}</div>
+                    </div>
+                  </div>
+                </div>
+                <div style="display:flex;flex-direction:column;gap:5px;">
+                  ${channels.map((sw) => `
+                    <div class="plug-slot-row ${sw.is_on ? "is-on" : ""}">
+                      <div class="plug-slot-meta">
+                        ${slotSvg(sw.slot || "ac")}
+                        <div class="plug-slot-label">${escHtml(sw.label)}</div>
+                      </div>
+                      <button type="button" class="power-btn ${sw.is_on ? "is-on" : ""}" data-dp="${escHtml(sw.code)}" data-dpon="${sw.is_on ? "1" : "0"}">${sw.is_on ? "דלוק" : "כבוי"}</button>
+                    </div>
+                  `).join("")}
+                </div>
+              `;
+              card.querySelectorAll("[data-dp]").forEach((b) => {
+                const nextState = b.dataset.dpon === "1" ? "off" : "on";
+                b.onclick = () => sendSw(b, `${d.name}...`, { state: `${b.dataset.dp}=${nextState}` });
+              });
+              stack.appendChild(card);
+              return;
+            }
+
             let extraHtml = "";
             if (kind === "light") {
               extraHtml = `
@@ -2642,10 +2817,6 @@
                   <button type="button" class="tuya-sub-chip" data-ct="50">לבן</button>
                   <button type="button" class="tuya-sub-chip" data-ct="100">קר</button>
                 </div>`;
-            } else if (kind === "multi_plug" && Array.isArray(d.switches) && d.switches.length > 1) {
-              extraHtml = `<div class="tuya-sub-chips">${d.switches.map((sw) =>
-                `<button type="button" class="tuya-sub-chip ${sw.is_on ? "active" : ""}" data-dp="${escHtml(sw.code)}" data-dpon="${sw.is_on ? "1" : "0"}">${escHtml(sw.label)}: ${sw.is_on ? "דלוק" : "כבוי"}</button>`
-              ).join("")}</div>`;
             }
 
             card.innerHTML = `
@@ -2667,10 +2838,6 @@
             });
             card.querySelectorAll("[data-ct]").forEach((b) => {
               b.onclick = () => sendSw(b, `גוון אור...`, { state: "on", color_temp: Number(b.dataset.ct) });
-            });
-            card.querySelectorAll("[data-dp]").forEach((b) => {
-              const nextState = b.dataset.dpon === "1" ? "off" : "on";
-              b.onclick = () => sendSw(b, `${d.name}...`, { state: `${b.dataset.dp}=${nextState}` });
             });
             stack.appendChild(card);
           });
@@ -2752,18 +2919,38 @@
         list.push({ target_type: "electra_ac", device_name: ac.name, icon: "❄️", label: `מזגן ${ac.name}` });
       });
       (appState?.ir_remotes || []).forEach((r) => {
-        list.push({
-          target_type: "ir_ac",
-          device_name: r.remote_name,
-          icon: r.is_ac ? "📡" : "🔥",
-          label: r.remote_name,
-        });
+        if (r.is_ac) {
+          list.push({ target_type: "ir_ac", device_name: r.remote_name, icon: "📡", label: r.remote_name });
+        } else if (r.is_heater || /מפזר|חימום|תנור/.test(r.remote_name || "")) {
+          list.push({ target_type: "ir_heater", device_name: r.remote_name, icon: "🔥", label: r.remote_name });
+        } else {
+          list.push({ target_type: "ir_ac", device_name: r.remote_name, icon: "📡", label: r.remote_name });
+        }
       });
       (appState?.tuya_devices || [])
         .filter((d) => !NON_SW_CATS_SCHED.has(d.category) && !(/t\s*&\s*h|sensor|חיישן/i.test(d.name || "")))
         .forEach((d) => {
-          const ico = d.device_kind === "light" ? "💡" : "🔌";
-          list.push({ target_type: "tuya_switch", device_name: d.name, icon: ico, label: d.name });
+          const kind = d.device_kind || (d.category === "dj" ? "light" : d.category === "pc" ? "multi_plug" : "switch");
+          if (kind === "multi_plug") {
+            const chs = (Array.isArray(d.switches) && d.switches.length >= 2)
+              ? d.switches
+              : [
+                  { code: "switch_1", label: "שקע חשמל" },
+                  { code: "switch_2", label: "USB עליון" },
+                  { code: "switch_3", label: "USB תחתון" },
+                ];
+            chs.forEach((sw) => {
+              list.push({
+                target_type: "tuya_switch",
+                device_name: `${d.name}|${sw.code}`,
+                icon: sw.code === "switch_1" ? "🔌" : "🔋",
+                label: `${d.name} · ${sw.label}`,
+              });
+            });
+          } else {
+            const ico = kind === "light" ? "💡" : "🔌";
+            list.push({ target_type: "tuya_switch", device_name: d.name, icon: ico, label: d.name, device_kind: kind });
+          }
         });
       if (appState?.xiaomi_vacuum) {
         list.push({ target_type: "xiaomi_vacuum", device_name: "רימון", icon: "🤖", label: "רימון (שואב)" });
@@ -2771,11 +2958,30 @@
       return list;
     }
 
+    function devLabelFor(targetType, deviceName) {
+      const hit = getSchedulableDevices().find((d) => d.target_type === targetType && d.device_name === deviceName);
+      if (hit) return hit.label;
+      if (deviceName && deviceName.includes("|")) {
+        const [bn, dp] = deviceName.split("|");
+        const dpMap = { switch_1: "שקע חשמל", switch_2: "USB עליון", switch_3: "USB תחתון" };
+        return `${bn} · ${dpMap[dp] || dp}`;
+      }
+      return deviceName;
+    }
+
+    function isLightTarget(targetType, deviceName) {
+      if (targetType !== "tuya_switch") return false;
+      const base = (deviceName || "").split("|")[0];
+      const dev = (appState?.tuya_devices || []).find((d) => d.name === base);
+      return Boolean(dev && (dev.device_kind === "light" || dev.category === "dj"));
+    }
+
     function devIconFor(targetType, deviceName) {
       const hit = getSchedulableDevices().find((d) => d.target_type === targetType && d.device_name === deviceName);
       if (hit) return hit.icon;
       if (targetType === "electra_ac") return "❄️";
       if (targetType === "ir_ac") return "📡";
+      if (targetType === "ir_heater") return "🔥";
       if (targetType === "xiaomi_vacuum") return "🤖";
       if (targetType === "scene") return "⚡";
       return "🔌";
@@ -2799,6 +3005,14 @@
         const fn = p.fan ? (FAN_SHORT_HEB[p.fan] || p.fan) : "";
         const sh = p.shabat === "on" ? " · שבת" : "";
         extra = ` · ${[m, tmp, fn].filter(Boolean).join(" ")}${sh}`;
+      } else if (s.target_type === "ir_heater" && s.time_hhmm) {
+        const plLbl = { low: "חלש", medium: "בינוני", high: "חזק" }[p.power_level || "low"] || "חלש";
+        extra = ` · ${plLbl} ${p.temperature || 25}°${p.swing ? " · סיבוב" : ""}${p.humidity ? " · אדים" : ""}`;
+      } else if (s.target_type === "tuya_switch" && s.time_hhmm && (p.brightness || p.color_temp !== undefined)) {
+        const parts = [];
+        if (p.brightness) parts.push(`${p.brightness}%`);
+        if (p.color_temp !== undefined && p.color_temp !== "") parts.push(Number(p.color_temp) <= 20 ? "חם" : Number(p.color_temp) >= 80 ? "קר" : "לבן");
+        if (parts.length) extra = ` · ${parts.join(" ")}`;
       } else if (s.target_type === "xiaomi_vacuum" && s.time_hhmm) {
         extra = (p.rooms && p.rooms.length) ? ` · ${p.rooms.join(",")}` : " · כל הבית";
       }
@@ -2815,9 +3029,11 @@
           ? { power: "on", mode: "HEAT", temperature: 24, fan: "AUTO", shabat: "off" }
           : targetType === "ir_ac"
             ? { power: "on", mode: "HEAT", temperature: 24, fan: "AUTO" }
-            : targetType === "xiaomi_vacuum"
-              ? { rooms: [], suction: "strong", mop_level: "medium" }
-              : { state: "on" });
+            : targetType === "ir_heater"
+              ? { power_level: "low", temperature: 25, swing: false, humidity: false }
+              : targetType === "xiaomi_vacuum"
+                ? { rooms: [], suction: "strong", mop_level: "medium" }
+                : { state: "on" });
       return {
         id: "",
         enabled: true,
@@ -2853,7 +3069,7 @@
           }))
         : [newDraftWindow(editingDevCtx.board, targetType)];
 
-      $("scEditorTitle").textContent = `${editingDevCtx.icon} ${deviceName}`;
+      $("scEditorTitle").textContent = `${editingDevCtx.icon} ${devLabelFor(targetType, deviceName)}`;
       $("scEditorBoardPill").textContent = editingDevCtx.board === "shabbat" ? "🕯 לוח שבת" : "⏰ ימים רגילים";
       $("scOverviewView").style.display = "none";
       $("scDeviceEditorView").style.display = "flex";
@@ -2868,7 +3084,7 @@
       renderScheduleCenter();
     }
 
-    function fmtParamsLine(targetType, params) {
+    function fmtParamsLine(targetType, params, deviceName = "") {
       const p = params || {};
       if (targetType === "electra_ac" || targetType === "ir_ac") {
         return [
@@ -2877,6 +3093,15 @@
           `מאוורר ${FAN_SHORT_HEB[p.fan || "AUTO"] || p.fan}`,
           p.shabat === "on" ? "מצב שבת" : "",
         ].filter(Boolean).join(" · ");
+      }
+      if (targetType === "ir_heater") {
+        const plLbl = { low: "חלש", medium: "בינוני", high: "חזק" }[p.power_level || "low"] || "חלש";
+        return [`עוצמה ${plLbl}`, `${p.temperature || 25}°`, p.swing ? "סיבוב" : "", p.humidity ? "אדים" : ""].filter(Boolean).join(" · ");
+      }
+      if (isLightTarget(targetType, deviceName)) {
+        const briTxt = p.brightness ? `בהירות ${p.brightness}%` : "בהירות נוכחית";
+        const ctTxt = p.color_temp !== undefined && p.color_temp !== "" ? (Number(p.color_temp) <= 20 ? "אור חם" : Number(p.color_temp) >= 80 ? "אור קר" : "אור לבן") : "";
+        return [briTxt, ctTxt].filter(Boolean).join(" · ");
       }
       if (targetType === "xiaomi_vacuum") {
         const rms = (p.rooms && p.rooms.length) ? p.rooms.join(", ") : "כל הבית";
@@ -2888,8 +3113,9 @@
     function renderDeviceWindowRows() {
       const host = $("devWinRows");
       if (!editingDevCtx) return;
-      const { board, target_type: tType } = editingDevCtx;
-      const hasMultiFn = tType === "electra_ac" || tType === "ir_ac" || tType === "xiaomi_vacuum";
+      const { board, target_type: tType, device_name: devName } = editingDevCtx;
+      const isLight = isLightTarget(tType, devName);
+      const hasMultiFn = tType === "electra_ac" || tType === "ir_ac" || tType === "ir_heater" || tType === "xiaomi_vacuum" || isLight;
       if (!editingDevWins.length) {
         host.innerHTML = `<div class="card-sub" style="text-align:center;padding:8px;">אין חלונות למכשיר — לחץ למטה להוסיף חלון.</div>`;
         return;
@@ -2941,6 +3167,48 @@
               </div>
               ${tType === "electra_ac" ? `<label class="check-row"><input type="checkbox" data-p-shabat ${p.shabat === "on" ? "checked" : ""} /> הפעל מצב שבת במזגן</label>` : ""}
             </div>`;
+          } else if (tType === "ir_heater") {
+            const p = w.params || {};
+            drawerHtml = `<div class="dev-win-drawer">
+              <div class="field-row-2">
+                <div class="field"><label>עוצמה (נבחרת לפני טמפ')</label>
+                  <select data-p-plevel>
+                    <option value="low" ${(p.power_level || "low") === "low" ? "selected" : ""}>חלש</option>
+                    <option value="medium" ${p.power_level === "medium" ? "selected" : ""}>בינוני</option>
+                    <option value="high" ${p.power_level === "high" ? "selected" : ""}>חזק</option>
+                  </select>
+                </div>
+                <div class="field"><label>טמפ' (ברירת מחדל 25°)</label><input type="number" min="16" max="32" data-p-htemp value="${p.temperature || 25}" /></div>
+              </div>
+              <div style="display:flex;gap:14px;">
+                <label class="check-row"><input type="checkbox" data-p-swing ${p.swing ? "checked" : ""} /> ↔ סיבוב</label>
+                <label class="check-row"><input type="checkbox" data-p-hum ${p.humidity ? "checked" : ""} /> 💨 אדים</label>
+              </div>
+            </div>`;
+          } else if (isLight) {
+            const p = w.params || {};
+            drawerHtml = `<div class="dev-win-drawer">
+              <div class="field-row-2">
+                <div class="field"><label>בהירות</label>
+                  <select data-p-bri>
+                    <option value="" ${!p.brightness ? "selected" : ""}>נוכחית</option>
+                    <option value="10" ${Number(p.brightness) === 10 ? "selected" : ""}>10%</option>
+                    <option value="25" ${Number(p.brightness) === 25 ? "selected" : ""}>25%</option>
+                    <option value="50" ${Number(p.brightness) === 50 ? "selected" : ""}>50%</option>
+                    <option value="75" ${Number(p.brightness) === 75 ? "selected" : ""}>75%</option>
+                    <option value="100" ${Number(p.brightness) === 100 ? "selected" : ""}>100%</option>
+                  </select>
+                </div>
+                <div class="field"><label>גוון אור</label>
+                  <select data-p-ct>
+                    <option value="" ${p.color_temp === undefined || p.color_temp === "" ? "selected" : ""}>נוכחי</option>
+                    <option value="0" ${p.color_temp !== undefined && p.color_temp !== "" && Number(p.color_temp) === 0 ? "selected" : ""}>חם</option>
+                    <option value="50" ${Number(p.color_temp) === 50 ? "selected" : ""}>לבן</option>
+                    <option value="100" ${Number(p.color_temp) === 100 ? "selected" : ""}>קר</option>
+                  </select>
+                </div>
+              </div>
+            </div>`;
           } else if (tType === "xiaomi_vacuum") {
             const p = w.params || {};
             const selRooms = new Set(p.rooms || []);
@@ -2986,7 +3254,7 @@
             <label class="dev-win-time-field"><span>הדלקה (אופציונלי)</span><input type="time" data-win-start value="${escHtml(w.time_hhmm)}" /></label>
             <label class="dev-win-time-field"><span>כיבוי (אופציונלי)</span><input type="time" data-win-end value="${escHtml(w.end_time_hhmm)}" /></label>
           </div>
-          ${hasMultiFn ? `<div class="dev-win-summary-bar"><span data-win-sum>${escHtml(fmtParamsLine(tType, w.params))}</span></div>` : ""}
+          ${hasMultiFn ? `<div class="dev-win-summary-bar"><span data-win-sum>${escHtml(fmtParamsLine(tType, w.params, devName))}</span></div>` : ""}
           ${drawerHtml}
         `;
 
@@ -3019,7 +3287,7 @@
 
         // Wire inline drawer fields
         const sumEl = row.querySelector("[data-win-sum]");
-        const updSum = () => { if (sumEl) sumEl.textContent = fmtParamsLine(tType, w.params); };
+        const updSum = () => { if (sumEl) sumEl.textContent = fmtParamsLine(tType, w.params, devName); };
         const pMode = row.querySelector("[data-p-mode]");
         if (pMode) pMode.onchange = (e) => { w.params.mode = e.target.value; updSum(); };
         const pTemp = row.querySelector("[data-p-temp]");
@@ -3028,6 +3296,18 @@
         if (pFan) pFan.onchange = (e) => { w.params.fan = e.target.value; updSum(); };
         const pShabat = row.querySelector("[data-p-shabat]");
         if (pShabat) pShabat.onchange = (e) => { w.params.shabat = e.target.checked ? "on" : "off"; updSum(); };
+        const pPlevel = row.querySelector("[data-p-plevel]");
+        if (pPlevel) pPlevel.onchange = (e) => { w.params.power_level = e.target.value; updSum(); };
+        const pHtemp = row.querySelector("[data-p-htemp]");
+        if (pHtemp) pHtemp.onchange = (e) => { w.params.temperature = Math.max(16, Math.min(32, parseInt(e.target.value, 10) || 25)); updSum(); };
+        const pSwing = row.querySelector("[data-p-swing]");
+        if (pSwing) pSwing.onchange = (e) => { w.params.swing = e.target.checked; updSum(); };
+        const pHum = row.querySelector("[data-p-hum]");
+        if (pHum) pHum.onchange = (e) => { w.params.humidity = e.target.checked; updSum(); };
+        const pBri = row.querySelector("[data-p-bri]");
+        if (pBri) pBri.onchange = (e) => { if (e.target.value) w.params.brightness = Number(e.target.value); else delete w.params.brightness; updSum(); };
+        const pCt = row.querySelector("[data-p-ct]");
+        if (pCt) pCt.onchange = (e) => { if (e.target.value !== "") w.params.color_temp = Number(e.target.value); else delete w.params.color_temp; updSum(); };
         const pSuc = row.querySelector("[data-p-suc]");
         if (pSuc) pSuc.onchange = (e) => { w.params.suction = e.target.value; updSum(); };
         const pMop = row.querySelector("[data-p-mop]");
@@ -3078,7 +3358,7 @@
         const ico = devIconFor(g.target_type, g.device_name);
         card.innerHTML = `
           <div class="sc-dev-summary-head">
-            <span>${ico} ${escHtml(g.device_name)}</span>
+            <span>${ico} ${escHtml(devLabelFor(g.target_type, g.device_name))}</span>
             <span class="pill">${g.items.length} חלונות · ✎</span>
           </div>
           <div class="sc-dev-chips">
@@ -3113,6 +3393,8 @@
       $("shabbatToggleCard").classList.toggle("is-on", shabbatOn);
       $("shabbatBoardToggleBtn").classList.toggle("is-on", shabbatOn);
       $("shabbatBoardToggleBtn").textContent = shabbatOn ? "פעיל" : "כבוי";
+      const holEl = $("shabbatHolidaysToggle");
+      if (holEl) holEl.checked = Boolean(appState?.shabbat_apply_holidays);
       const badge = $("scCenterShabbatBadge");
       badge.textContent = shabbatOn ? "🕯 שבת פעיל" : "שבת כבוי";
       badge.className = "pill " + (shabbatOn ? "on" : "");
@@ -3297,6 +3579,34 @@
             </div>
           </div>`;
         }).join("");
+      }
+      const zWrap = $("alarmZonesWrap");
+      const zListEl = $("alarmZonesList");
+      const zones = safety.alarm_zones || [];
+      if (zones.length && zWrap && zListEl) {
+        zWrap.style.display = "flex";
+        zListEl.innerHTML = zones.map((z) => {
+          const zIco = z.kind === "window" ? "🪟" : z.kind === "door" ? "🚪" : z.kind === "motion" ? "🏃" : "📍";
+          const rowCls = z.battery_level === "low" ? "warn" : "";
+          const bPill = z.battery_level === "low" ? "danger" : "info";
+          const hPill = z.battery_level === "low" ? "warn" : "on";
+          const sub = [`אזור ${z.zone_code}`, z.last_seen_il ? `עדכון ${z.last_seen_il}` : ""].filter(Boolean).join(" · ");
+          return `<div class="sensor-row ${rowCls}">
+            <div class="sensor-main">
+              <div class="sensor-ico">${zIco}</div>
+              <div style="min-width:0;">
+                <div class="sensor-name">${escHtml(z.name)}</div>
+                <div class="sensor-sub">${escHtml(sub)}</div>
+              </div>
+            </div>
+            <div class="sensor-badges">
+              <span class="pill ${bPill}">🔋 ${escHtml(z.battery_label || "תקין")}</span>
+              <span class="pill ${hPill}">${escHtml(z.health_label || "פעיל")}</span>
+            </div>
+          </div>`;
+        }).join("");
+      } else if (zWrap) {
+        zWrap.style.display = "none";
       }
       const pNote = $("sensorsPendingNote");
       if (safety.tuya_catalog_pending) {
@@ -5130,6 +5440,19 @@
       renderScheduleCenter();
       showToast(r.message, "ok", 2200);
     };
+    $("shabbatHolidaysToggle").onchange = async (e) => {
+      const next = Boolean(e.target.checked);
+      const r = await apiFetch("/api/home/schedules", { method: "POST", body: JSON.stringify({ op: "set_shabbat_holidays", shabbat_apply_holidays: next }) });
+      if (r.state) renderState(r.state);
+      renderScheduleCenter();
+      showToast(r.message, "ok", 2200);
+    };
+    $("sensorsSyncBtn").onclick = (e) => withButtonBusy(e.currentTarget, "מסנכרן חיישנים...", null, async () => {
+      const r = await apiFetch("/api/home/sync-devices", { method: "POST" });
+      if (r.state) renderState(r.state);
+      renderSensorsModal();
+      return r;
+    });
     // Per-Device Multi-Window Schedule Editor Events (v1.6.8)
     $("scEditorBackBtn").onclick = closeDeviceWindowEditor;
     $("scAddWinRowBtn").onclick = () => {
@@ -5546,6 +5869,28 @@
         showToast(`שלום ${res.display_name}!`, "ok"); loadState();
       } catch (e) { $("loginError").textContent = e.message; $("loginError").style.display = "block"; }
     };
+
+    // Close ANY popup modal by tapping outside its card or pressing Escape (except mandatory login gate)
+    document.querySelectorAll(".modal-backdrop").forEach((bd) => {
+      bd.addEventListener("click", (e) => {
+        if (e.target !== bd) return;
+        if (bd.id === "loginModal" && !localStorage.getItem(LS_TOKEN)) return;
+        bd.classList.remove("open");
+        if (bd.id === "pinModal") { pinBuffer = ""; updatePinDots(); }
+        if (bd.id === "scheduleCenterModal") { editingDevCtx = null; editingDevWins = []; }
+        if (bd.id === "finReimbModal") { activeReimbItem = null; activeReimbPickedMap = new Map(); }
+        if (bd.id === "finBudgetModal") { activeBudgetCat = null; }
+        if (bd.id === "finIncomePlanModal") { activeIpState = null; }
+        if (bd.id === "finRecatModal") { recatTarget = null; }
+      });
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape") return;
+      document.querySelectorAll(".modal-backdrop.open").forEach((bd) => {
+        if (bd.id === "loginModal" && !localStorage.getItem(LS_TOKEN)) return;
+        bd.classList.remove("open");
+      });
+    });
 
     (function init() {
       const savedTheme = localStorage.getItem(LS_THEME) || "dark";
