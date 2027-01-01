@@ -1013,6 +1013,29 @@
     }
     .holiday-row input { width: 16px; height: 16px; accent-color: var(--accent); }
     .zone-sec-title { font-size: 12px; font-weight: 800; color: var(--muted); margin-top: 4px; }
+
+    /* v1.6.10: stateless IR helper, Shabbat OFF warning banner, salary sync bar, merge/hide */
+    .shabbat-off-banner {
+      display: none; align-items: center; justify-content: space-between; gap: 8px;
+      background: var(--amber-soft); border: 1px solid rgba(251,191,36,.45);
+      border-radius: 12px; padding: 8px 10px; font-size: 12px; font-weight: 700; color: var(--ink);
+    }
+    .heater-macro-details {
+      background: var(--card-2); border: 1px solid var(--border); border-radius: 12px; padding: 8px 9px;
+    }
+    .heater-macro-details > summary {
+      cursor: pointer; font-size: 12px; font-weight: 700; color: var(--muted); list-style: none;
+    }
+    .heater-macro-details[open] > summary { color: var(--ink); margin-bottom: 8px; }
+    .fin-salary-sync-bar {
+      background: var(--accent-soft); border: 1px solid var(--accent-border); border-radius: 13px;
+      padding: 9px 11px; display: flex; flex-direction: column; gap: 4px; margin-bottom: 8px;
+    }
+    .fin-salary-sync-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12.5px; font-weight: 800; color: var(--ink); }
+    .fin-salary-sync-sub { font-size: 11px; color: var(--muted); line-height: 1.45; }
+    .fin-ip-merge-row { display: flex; gap: 6px; align-items: center; }
+    .fin-ip-merge-row select { flex: 1; height: 38px; border-radius: 10px; border: 1px solid var(--border-strong); background: var(--card-2); color: var(--ink); padding: 0 8px; font-family: inherit; font-size: 12.5px; }
+    .fin-tx-split-note { font-size: 10.5px; color: var(--accent); margin-top: 2px; line-height: 1.35; }
   </style>
 </head>
 <body>
@@ -1738,10 +1761,18 @@
         <input type="text" id="finIpNote" placeholder="למשל: צפוי ב־15 לחודש" maxlength="120" />
       </div>
       <label class="check-row" id="finIpEnabledWrap" style="display:none;"><input type="checkbox" id="finIpEnabled" checked /> כלול בתכנון החודשי</label>
+      <div class="field" id="finIpMergeWrap" style="display:none;">
+        <label for="finIpMergeTarget">איחוד עם הכנסה קבועה אחרת (למשל שכר כפול):</label>
+        <div class="fin-ip-merge-row">
+          <select id="finIpMergeTarget"></select>
+          <button type="button" class="ghost-btn" id="finIpMergeBtn" style="height:38px;width:90px;">🔗 אחד</button>
+        </div>
+      </div>
       <div style="display:flex;gap:8px;">
         <button type="button" class="primary-btn" id="finIpSaveBtn">שמור</button>
         <button type="button" class="ghost-btn" id="finIpDeleteBtn" style="height:42px;width:110px;display:none;">איפוס / מחיקה</button>
       </div>
+      <button type="button" class="ghost-btn" id="finIpHideBtn" style="display:none;color:var(--red);border-color:rgba(248,113,113,.38);">🗑 הסתר מהצפי</button>
       <button type="button" class="ghost-btn" id="finIpCloseBtn">ביטול</button>
     </div>
   </div>
@@ -1949,6 +1980,10 @@
             <button type="button" class="power-btn" id="shabbatBoardToggleBtn">כבוי</button>
           </div>
           <label class="holiday-row"><input type="checkbox" id="shabbatHolidaysToggle" /> 🎉 החל גם על חגים (ערב חג כמו ו', יום חג כמו ש')</label>
+          <div class="shabbat-off-banner" id="shabbatOffBanner">
+            <span>⚠ לוח שבת כבוי כרגע — התזמונים לא יפעלו עד להפעלה</span>
+            <button type="button" class="mini-btn" id="shabbatQuickEnableBtn" style="border-color:var(--accent-border);background:var(--accent-soft);color:var(--accent);white-space:nowrap;">הפעל עכשיו</button>
+          </div>
           <div id="shabbatDevicesSummary" style="display:flex;flex-direction:column;gap:6px;"></div>
           <div class="card-sub" style="font-weight:700;margin-top:2px;">בחר מכשיר להגדרת חלונות שבת:</div>
           <div class="sc-dev-picker" id="shabbatDevicePicker"></div>
@@ -2478,7 +2513,7 @@
             });
             irEl.appendChild(box);
           } else if (r.is_heater || /מפזר|חימום|תנור/.test(r.remote_name || "")) {
-            // DIY Heater remote + ordered Smart Start Macro (Power BEFORE Temp!)
+            // Stateless Toggle-IR Heater remote: NO fake ON/OFF indicator!
             const box = document.createElement("div");
             box.className = "ir-ac-box";
             let hLevel = "low";
@@ -2491,10 +2526,10 @@
                   <div class="tuya-dev-ico">🔥</div>
                   <div>
                     <div class="tuya-dev-name">${escHtml(r.remote_name)}</div>
-                    <div class="card-sub">ברירת מחדל בהדלקה: 25° חלש</div>
+                    <div class="card-sub">שלט אינפרא־אדום · שליחה בלבד (ללא חיווי מצב)</div>
                   </div>
                 </div>
-                <button type="button" class="ir-pwr-btn on" data-hk="on/off">⏻ הדלק/כבה</button>
+                <button type="button" class="ir-pwr-btn" data-hk="on/off">⏻ הפעל / כבה</button>
               </div>
               <div class="heater-keys-grid">
                 <button type="button" class="heater-key-btn" data-hk="power"><span>⚡</span><span>עוצמה</span></button>
@@ -2504,26 +2539,30 @@
                 <button type="button" class="heater-key-btn" data-hk="swing"><span>↔</span><span>סיבוב</span></button>
                 <button type="button" class="heater-key-btn" data-hk="timer"><span>⏱</span><span>טיימר</span></button>
               </div>
-              <div class="heater-macro-box">
-                <div class="card-sub" style="font-weight:700;">הפעלה חכמה (עוצמה → טמפרטורה → סיבוב/אדים):</div>
-                <div class="ctrl-row-ac">
-                  <div class="ac-stepper">
-                    <button type="button" class="step-btn" data-hm-minus>−</button>
-                    <div class="ac-temp-val" data-hm-tval>25°</div>
-                    <button type="button" class="step-btn" data-hm-plus>+</button>
+              <div class="card-sub" style="font-size:11px;">💨 אדים מגיב גם כשהמכשיר כבוי · שאר המקשים רק כשהמפזר דלוק</div>
+              <details class="heater-macro-details">
+                <summary>🔥 הפעלה מלאה לפי הגדרה (ממצב כבוי בלבד)</summary>
+                <div style="display:flex;flex-direction:column;gap:7px;">
+                  <div class="card-sub" style="font-size:11px;">סדר שליחה: הדלקה ← עוצמה ← טמפרטורה (ביחס ל־25°) ← סיבוב/אדים</div>
+                  <div class="ctrl-row-ac">
+                    <div class="ac-stepper">
+                      <button type="button" class="step-btn" data-hm-minus>−</button>
+                      <div class="ac-temp-val" data-hm-tval>25°</div>
+                      <button type="button" class="step-btn" data-hm-plus>+</button>
+                    </div>
+                    <div class="ctrl-box">
+                      <button type="button" class="ico-chip active" data-hm-lvl="low"><span>1</span><span class="micro">חלש</span></button>
+                      <button type="button" class="ico-chip" data-hm-lvl="medium"><span>2</span><span class="micro">בינוני</span></button>
+                      <button type="button" class="ico-chip" data-hm-lvl="high"><span>3</span><span class="micro">חזק</span></button>
+                    </div>
                   </div>
-                  <div class="ctrl-box">
-                    <button type="button" class="ico-chip active" data-hm-lvl="low"><span>1</span><span class="micro">חלש</span></button>
-                    <button type="button" class="ico-chip" data-hm-lvl="medium"><span>2</span><span class="micro">בינוני</span></button>
-                    <button type="button" class="ico-chip" data-hm-lvl="high"><span>3</span><span class="micro">חזק</span></button>
+                  <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                    <button type="button" class="tuya-sub-chip" data-hm-swing>↔ סיבוב</button>
+                    <button type="button" class="tuya-sub-chip" data-hm-hum>💨 אדים</button>
+                    <button type="button" class="primary-btn" data-hm-go style="flex:1;height:34px;font-size:12px;">🔥 שלח רצף ממצב כבוי</button>
                   </div>
                 </div>
-                <div style="display:flex;gap:5px;flex-wrap:wrap;">
-                  <button type="button" class="tuya-sub-chip" data-hm-swing>↔ סיבוב</button>
-                  <button type="button" class="tuya-sub-chip" data-hm-hum>💨 אדים</button>
-                  <button type="button" class="primary-btn" data-hm-go style="flex:1;height:34px;font-size:12px;">🔥 הפעל לפי הגדרה</button>
-                </div>
-              </div>
+              </details>
             `;
             box.querySelectorAll("[data-hk]").forEach((b) => {
               b.onclick = () => withButtonBusy(b, `${r.remote_name}...`, box, () =>
@@ -2558,15 +2597,35 @@
               );
             irEl.appendChild(box);
           } else {
-            const row = document.createElement("div");
-            row.className = "watch-item";
-            row.innerHTML = `<div style="display:flex;align-items:center;gap:6px;"><span>📡</span><strong>${escHtml(r.remote_name)}</strong></div><div style="display:flex;gap:5px;"><button type="button" data-ir="on" style="border-color:var(--accent-border);background:var(--accent-soft);color:var(--accent);">הדלק</button><button type="button" data-ir="off">כבה</button></div>`;
-            row.querySelectorAll("button").forEach((b) => {
-              b.onclick = () => withButtonBusy(b, `${r.remote_name}...`, $("cardIr"), () =>
+            const box = document.createElement("div");
+            box.className = "ir-ac-box";
+            const dKeys = Array.isArray(r.diy_keys) ? r.diy_keys.filter((k) => k && (k.key_name || k.key)) : [];
+            const keysHtml = dKeys.length
+              ? `<div class="heater-keys-grid">${dKeys.map((k) => `<button type="button" class="heater-key-btn" data-dkey="${escHtml(k.key || k.key_name)}"><span>${escHtml((k.key_name || k.key).trim())}</span></button>`).join("")}</div>`
+              : `<div style="display:flex;gap:5px;"><button type="button" class="ir-pwr-btn" data-ir="toggle">⏻ הפעל / כבה</button></div>`;
+            box.innerHTML = `
+              <div class="tuya-dev-head">
+                <div class="tuya-dev-meta">
+                  <div class="tuya-dev-ico">📡</div>
+                  <div>
+                    <div class="tuya-dev-name">${escHtml(r.remote_name)}</div>
+                    <div class="card-sub">שלט אינפרא־אדום · שליחה בלבד (ללא חיווי מצב)</div>
+                  </div>
+                </div>
+              </div>
+              ${keysHtml}
+            `;
+            box.querySelectorAll("[data-dkey]").forEach((b) => {
+              b.onclick = () => withButtonBusy(b, `${r.remote_name}...`, box, () =>
+                apiFetch("/api/home/ir-ac", { method: "POST", body: JSON.stringify({ device_name: r.remote_name, custom_key: b.dataset.dkey }) })
+              );
+            });
+            box.querySelectorAll("[data-ir]").forEach((b) => {
+              b.onclick = () => withButtonBusy(b, `${r.remote_name}...`, box, () =>
                 apiFetch("/api/home/ir-ac", { method: "POST", body: JSON.stringify({ device_name: r.remote_name, power: b.dataset.ir }) })
               );
             });
-            irEl.appendChild(row);
+            irEl.appendChild(box);
           }
         });
       }
@@ -2775,8 +2834,8 @@
                 ? d.switches
                 : [
                     { code: "switch_1", label: "שקע חשמל", slot: "ac", is_on: isOn },
-                    { code: "switch_2", label: "USB עליון", slot: "usb_top", is_on: false },
-                    { code: "switch_3", label: "USB תחתון", slot: "usb_bottom", is_on: false },
+                    { code: "switch_3", label: "USB עליון", slot: "usb_top", is_on: false },
+                    { code: "switch_2", label: "USB תחתון", slot: "usb_bottom", is_on: false },
                   ];
               card.innerHTML = `
                 <div class="tuya-dev-head">
@@ -2936,8 +2995,8 @@
               ? d.switches
               : [
                   { code: "switch_1", label: "שקע חשמל" },
-                  { code: "switch_2", label: "USB עליון" },
-                  { code: "switch_3", label: "USB תחתון" },
+                  { code: "switch_3", label: "USB עליון" },
+                  { code: "switch_2", label: "USB תחתון" },
                 ];
             chs.forEach((sw) => {
               list.push({
@@ -2963,7 +3022,7 @@
       if (hit) return hit.label;
       if (deviceName && deviceName.includes("|")) {
         const [bn, dp] = deviceName.split("|");
-        const dpMap = { switch_1: "שקע חשמל", switch_2: "USB עליון", switch_3: "USB תחתון" };
+        const dpMap = { switch_1: "שקע חשמל", switch_2: "USB תחתון", switch_3: "USB עליון" };
         return `${bn} · ${dpMap[dp] || dp}`;
       }
       return deviceName;
@@ -3400,7 +3459,24 @@
       badge.className = "pill " + (shabbatOn ? "on" : "");
 
       const all = appState?.home_schedules || [];
-      renderGroupedDeviceSummaries("shabbatDevicesSummary", "shabbat", all.filter((s) => s.board === "shabbat"));
+      const shItems = all.filter((s) => s.board === "shabbat");
+      const offBanner = $("shabbatOffBanner");
+      if (offBanner) offBanner.style.display = (!shabbatOn && shItems.length > 0) ? "flex" : "none";
+      const qEnBtn = $("shabbatQuickEnableBtn");
+      if (qEnBtn) {
+        qEnBtn.onclick = async () => {
+          try {
+            const res = await apiFetch("/api/home/schedules", {
+              method: "POST",
+              body: JSON.stringify({ op: "set_shabbat_enabled", shabbat_enabled: true }),
+            });
+            if (res.state) renderState(res.state);
+            renderScheduleCenter();
+            showToast(res.message || "לוח שבת הופעל", "ok", 2200);
+          } catch (e) { showToast(e.message, "err"); }
+        };
+      }
+      renderGroupedDeviceSummaries("shabbatDevicesSummary", "shabbat", shItems);
       renderGroupedDeviceSummaries("regularDevicesSummary", "regular", all.filter((s) => s.board !== "shabbat"));
       renderDevicePicker("shabbatDevicePicker", "shabbat");
       renderDevicePicker("regularDevicePicker", "regular");
@@ -4569,6 +4645,8 @@
       const scopeWrap = $("finIpScopeWrap");
       const noteWrap = $("finIpNoteWrap");
       const enWrap = $("finIpEnabledWrap");
+      const mergeWrap = $("finIpMergeWrap");
+      const hideBtn = $("finIpHideBtn");
       const delBtn = $("finIpDeleteBtn");
       const titleEl = $("finIpTitle");
       const metaEl = $("finIpMeta");
@@ -4586,6 +4664,8 @@
         scopeWrap.style.display = "none";
         noteWrap.style.display = "block";
         enWrap.style.display = "none";
+        mergeWrap.style.display = "none";
+        hideBtn.style.display = "none";
         delBtn.style.display = "none";
       } else if (mode === "edit_variable" && item) {
         tabsEl.style.display = "none";
@@ -4597,6 +4677,8 @@
         scopeWrap.style.display = "none";
         noteWrap.style.display = "block";
         enWrap.style.display = "none";
+        mergeWrap.style.display = "none";
+        hideBtn.style.display = "none";
         delBtn.textContent = "מחק";
         delBtn.style.display = "inline-flex";
       } else if (mode === "edit_regular" && item) {
@@ -4604,7 +4686,7 @@
         titleEl.textContent = `✎ ${item.label || "הכנסה קבועה"}`;
         metaEl.textContent = item.isCustom
           ? "הכנסה קבועה שהוספת ידנית"
-          : `ממוצע היסטורי (${item.monthsSeen || 0} חוד'): ${fmtIls(item.avgAmount)}${item.received ? ` · נכנס החודש: ${fmtIls(item.actualAmount)}` : " · טרם נכנס החודש"}`;
+          : `${item.fromSalaryDashboard ? `📊 ${item.salarySourceLabel} · ` : ""}ממוצע היסטורי (${item.monthsSeen || 0} חוד'): ${fmtIls(item.avgAmount)}${item.received ? ` · נכנס החודש: ${fmtIls(item.actualAmount)}` : " · טרם נכנס החודש"}`;
         $("finIpLabel").value = item.label || "";
         $("finIpAmount").value = item.expectedAmount ? String(item.expectedAmount) : "";
         $("finIpScope").value = item.overrideScope === "permanent" ? "permanent" : "month";
@@ -4612,6 +4694,16 @@
         scopeWrap.style.display = "block";
         noteWrap.style.display = "none";
         enWrap.style.display = "flex";
+        const otherRegs = (finData?.monthlyPlan?.regularItems || []).filter((x) => !x.isCustom && x.key !== item.key);
+        if (!item.isCustom && otherRegs.length) {
+          $("finIpMergeTarget").innerHTML = otherRegs.map((x) =>
+            `<option value="${escHtml(x.key)}">${escHtml(x.label)} (${fmtIls(x.expectedAmount)})</option>`
+          ).join("");
+          mergeWrap.style.display = "flex";
+        } else {
+          mergeWrap.style.display = "none";
+        }
+        hideBtn.style.display = item.isCustom ? "none" : "block";
         if (item.isCustom) {
           delBtn.textContent = "מחק קבועה";
           delBtn.style.display = "inline-flex";
@@ -4660,8 +4752,24 @@
       const regList = plan.regularItems || [];
       const varList = plan.variableItems || [];
       const parts = [];
+      const ss = plan.salarySync;
+      if (ss && ss.totalNet > 0) {
+        const milPart = ss.miluimDays > 0
+          ? ` · מילואים נטו ${fmtIls(ss.miluimNet)} (מתוך ${fmtIls(ss.miluimGross)} ברוטו, ${Math.round(ss.miluimDays)} ימים)`
+          : "";
+        const blPart = ss.blDirectDiff > 0 ? `<br>הפרש ישיר מביטוח לאומי (משוער): ~${fmtIls(ss.blDirectDiff)}` : "";
+        parts.push(`<div class="fin-salary-sync-bar">
+          <div class="fin-salary-sync-head">
+            <span>📊 דשבורד שכר (${escHtml(ss.workMonthLabel)} ← ${escHtml(finData?.monthLabel || finMonth)})</span>
+            <span class="pill ${ss.receivedInBank ? "on" : "info"} fin-num">${ss.receivedInBank ? "✓ נכנס " : "צפי "}${fmtIls(ss.totalNet)}</span>
+          </div>
+          <div class="fin-salary-sync-sub">
+            ${Number(ss.workHours || 0).toFixed(1)} שעות · עבודה נטו ${fmtIls(ss.workOnlyNet)}${milPart}${blPart}
+          </div>
+        </div>`);
+      }
       if (regList.length) {
-        parts.push(`<div class="fin-plan-sec-lbl">הכנסות קבועות (לחיצה לעריכת סכום צפוי):</div>`);
+        parts.push(`<div class="fin-plan-sec-lbl">הכנסות קבועות (לחיצה לעריכה, איחוד או הסתרה):</div>`);
         regList.forEach((it, idx) => {
           let pillHtml = "";
           if (!it.enabled) pillHtml = `<span class="pill">מוחרג</span>`;
@@ -4669,7 +4777,9 @@
           else pillHtml = `<span class="pill info fin-num">צפוי ${fmtIls(it.expectedAmount)}</span>`;
           const subTxt = it.isCustom
             ? "מותאם אישית"
-            : `ממוצע: ${fmtIls(it.avgAmount)}${it.overrideScope === "month" ? " · עודכן החודש" : it.overrideScope === "permanent" ? " · קבוע ידני" : ""}`;
+            : (it.fromSalaryDashboard
+              ? `📊 ${escHtml(it.salarySourceLabel || "יומן שעות")}`
+              : `ממוצע: ${fmtIls(it.avgAmount)}${it.overrideScope === "month" ? " · עודכן החודש" : it.overrideScope === "permanent" ? " · קבוע ידני" : ""}`);
           parts.push(`<div class="fin-plan-row ${it.enabled ? "" : "disabled"}" data-plan-reg="${idx}">
             <div style="min-width:0;flex:1;">
               <div class="fin-plan-row-title">${escHtml(it.label)}</div>
@@ -4682,14 +4792,18 @@
       if (varList.length) {
         parts.push(`<div class="fin-plan-sec-lbl">הכנסות משתנות / חד־פעמיות צפויות החודש:</div>`);
         varList.forEach((v, idx) => {
-          parts.push(`<div class="fin-plan-row" data-plan-var="${idx}">
+          const isAuto = Boolean(v.isAutoSalary);
+          const pillHtml = v.received
+            ? `<span class="pill on fin-num">✓ נכנס ${fmtIls(v.amount)}</span>`
+            : `<span class="pill info fin-num">+${fmtIls(v.amount)}</span>`;
+          parts.push(`<div class="fin-plan-row" ${isAuto ? "" : `data-plan-var="${idx}"`}>
             <div style="min-width:0;flex:1;">
-              <div class="fin-plan-row-title">${escHtml(v.label)}</div>
+              <div class="fin-plan-row-title">${isAuto ? "📊 " : ""}${escHtml(v.label)}</div>
               <div class="fin-plan-row-sub">${v.note ? escHtml(v.note) : "הכנסה משתנה צפויה"}</div>
             </div>
             <div class="fin-plan-row-end">
-              <span class="pill info fin-num">+${fmtIls(v.amount)}</span>
-              <button type="button" class="mini-btn del" data-plan-var-del="${escHtml(v.id)}" title="מחק">✕</button>
+              ${pillHtml}
+              ${isAuto ? "" : `<button type="button" class="mini-btn del" data-plan-var-del="${escHtml(v.id)}" title="מחק">✕</button>`}
             </div>
           </div>`);
         });
@@ -4892,9 +5006,11 @@
               ${catChip}
               ${t.isFixed ? `<span class="fin-mini-pill fixed">קבוע</span>` : ""}
               ${t.heverLinked ? `<span class="fin-mini-pill hever">חבר</span>` : ""}
+              ${t.salarySplitNote ? `<span class="fin-mini-pill info">📊 פוצל משכר</span>` : ""}
               ${t.isOffset ? `<span class="fin-mini-pill offset">מקוזז</span>` : (t.isExcluded ? `<span class="fin-mini-pill excl">מוחרג</span>` : "")}
               <span>${escHtml(t.sourceLabel)}</span>
             </div>
+            ${t.salarySplitNote ? `<div class="fin-tx-split-note">${escHtml(t.salarySplitNote)}</div>` : ""}
             ${t.comment ? `<div class="fin-tx-comment">${escHtml(t.comment)}</div>` : ""}
           </div>
           <div class="fin-tx-amt ${amtCls}">${amtStr}</div>
@@ -5072,7 +5188,21 @@
           items.push(`<div class="item-row"><div class="item-row-info"><strong>🎯 יעד ${escHtml(mk)}: ${escHtml(cname)}</strong><div class="item-row-sub">${fmtIls(amt)} לחודש בודד</div></div><button type="button" class="mini-btn del" data-undo-bud-mo="${escHtml(mk)}|${escHtml(cname)}">בטל</button></div>`);
         });
       });
+      const ipSt = st.income_plan || {};
+      (ipSt.hidden_regular || []).forEach((hk) => {
+        items.push(`<div class="item-row"><div class="item-row-info"><strong>🙈 הכנסה מוסתרת: ${escHtml(hk)}</strong><div class="item-row-sub">מוסתרת מהצפי החודשי</div></div><button type="button" class="mini-btn del" data-undo-hireg="${escHtml(hk)}">בטל</button></div>`);
+      });
+      Object.entries(ipSt.merged_regular || {}).forEach(([sk, tk]) => {
+        items.push(`<div class="item-row"><div class="item-row-info"><strong>🔗 איחוד הכנסה: ${escHtml(sk)}</strong><div class="item-row-sub">אוחד לתוך ${escHtml(tk)}</div></div><button type="button" class="mini-btn del" data-undo-mrgreg="${escHtml(sk)}">בטל</button></div>`);
+      });
       hHost.innerHTML = items.length ? items.join("") : `<div class="fin-empty">אין עדיין פריטים שטופלו.</div>`;
+
+      hHost.querySelectorAll("[data-undo-hireg]").forEach((b) => {
+        b.onclick = () => runFinanceAction("unhide_regular_income", { key: b.dataset.undoHireg }, "ההכנסה הוחזרה לצפי");
+      });
+      hHost.querySelectorAll("[data-undo-mrgreg]").forEach((b) => {
+        b.onclick = () => runFinanceAction("unmerge_regular_income", { sourceKey: b.dataset.undoMrgreg }, "האיחוד בוטל");
+      });
 
       hHost.querySelectorAll("[data-undo-perm]").forEach((b) => {
         b.onclick = () => runFinanceAction("insight_undo", { merchantKey: b.dataset.undoPerm }, "ההשתקה בוטלה");
@@ -5780,6 +5910,23 @@
           scope: item.overrideScope || "month", month: ym,
         }, item.isCustom ? "ההכנסה הקבועה נמחקה" : "הסכום חזר לממוצע");
       }
+    };
+    $("finIpHideBtn").onclick = async () => {
+      if (!activeIpState || !activeIpState.item || activeIpState.item.isCustom) return;
+      const key = activeIpState.item.key;
+      const lbl = activeIpState.item.label || key;
+      $("finIncomePlanModal").classList.remove("open");
+      activeIpState = null;
+      await runFinanceAction("hide_regular_income", { key }, `ההכנסה "${lbl}" הוסתרה מהצפי`);
+    };
+    $("finIpMergeBtn").onclick = async () => {
+      if (!activeIpState || !activeIpState.item || activeIpState.item.isCustom) return;
+      const srcKey = activeIpState.item.key;
+      const tgtKey = $("finIpMergeTarget").value;
+      if (!tgtKey || tgtKey === srcKey) return;
+      $("finIncomePlanModal").classList.remove("open");
+      activeIpState = null;
+      await runFinanceAction("merge_regular_income", { sourceKey: srcKey, targetKey: tgtKey }, "ההכנסות אוחדו בהצלחה");
     };
     $("finRecatSaveBtn").onclick = async () => {
       if (!recatTarget) return;
