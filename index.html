@@ -1000,6 +1000,18 @@
       background: var(--card-2); border: 1px solid var(--border); border-radius: 12px;
       padding: 9px; display: flex; flex-direction: column; gap: 7px;
     }
+    .heater-shadow-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      background: var(--card-2); border: 1px solid var(--border); border-radius: 11px;
+      padding: 6px 9px; font-size: 11.5px; color: var(--ink);
+    }
+    .heater-shadow-txt { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; min-width: 0; font-weight: 700; }
+    .heater-shadow-lbl { color: var(--muted); font-weight: 600; }
+    .heater-shadow-reset {
+      border: 1px solid var(--border-strong); background: var(--card); color: var(--muted);
+      border-radius: 999px; padding: 2px 8px; font-family: inherit; font-size: 10.5px; font-weight: 700; cursor: pointer; white-space: nowrap;
+    }
+    .heater-shadow-reset:active { border-color: var(--accent-border); color: var(--accent); }
     .ir-pwr-pair { display: flex; gap: 5px; }
     .ir-pwr-btn {
       border: 1px solid var(--border-strong); background: var(--card-2); color: var(--ink);
@@ -2130,12 +2142,132 @@
     let activeInsight = null;
     const LS_FIN_CACHE_PREFIX = "rl_fin_cache_v167_";
     const LS_HOME_CACHE = "rl_home_state_cache_v1";
+    const DEBOUNCE_SEND_MS = 1200;
+    const LS_HEATER_SHADOW = "rl_heater_shadow_v1";
+    const HEATER_LEVELS = ["low", "medium", "high"];
+    const HEATER_LEVEL_HEB = { low: "חלש", medium: "בינוני", high: "חזק" };
     const pendingActionMeta = new Map();
     const pageFallbackQueue = [];
     let pageFallbackRunning = false;
     let actionSeq = 0;
     const irAcDebounceMap = new Map();
     const irQueuedCounts = new Map();
+    const electraPendingMap = new Map();
+    const heaterPendingMap = new Map();
+
+    function loadHeaterShadow(name) {
+      const def = { temp: 25, level: "low", swing: false, humidity: false, updatedAt: 0 };
+      try {
+        const all = JSON.parse(localStorage.getItem(LS_HEATER_SHADOW) || "{}");
+        const raw = all && all[name];
+        if (!raw || typeof raw !== "object") return def;
+        const t = Number(raw.temp);
+        const temp = Number.isFinite(t) ? Math.max(16, Math.min(32, Math.round(t))) : 25;
+        const level = HEATER_LEVELS.includes(raw.level) ? raw.level : "low";
+        return {
+          temp,
+          level,
+          swing: Boolean(raw.swing),
+          humidity: Boolean(raw.humidity),
+          updatedAt: Number(raw.updatedAt || 0),
+        };
+      } catch (_) {
+        return def;
+      }
+    }
+
+    function saveHeaterShadow(name, state) {
+      try {
+        const all = JSON.parse(localStorage.getItem(LS_HEATER_SHADOW) || "{}");
+        const next = (all && typeof all === "object") ? all : {};
+        next[name] = {
+          temp: Math.max(16, Math.min(32, Math.round(Number(state.temp || 25)))),
+          level: HEATER_LEVELS.includes(state.level) ? state.level : "low",
+          swing: Boolean(state.swing),
+          humidity: Boolean(state.humidity),
+          updatedAt: Number(state.updatedAt || Date.now()),
+        };
+        localStorage.setItem(LS_HEATER_SHADOW, JSON.stringify(next));
+      } catch (_) {}
+    }
+
+    function applyElectraPatchToOper(oper, patch) {
+      if (!oper || !patch) return;
+      if (patch.power) oper.TURN_ON_OFF = patch.power === "on" ? "ON" : "OFF";
+      if (patch.temperature !== undefined) oper.SPT = String(patch.temperature);
+      if (patch.mode) oper.AC_MODE = String(patch.mode).toUpperCase();
+      if (patch.fan) oper.FANSPD = String(patch.fan).toUpperCase();
+      ["shabat", "sleep", "turbo", "vswing", "hswing", "ifeel"].forEach((k) => {
+        if (patch[k] !== undefined) oper[k.toUpperCase()] = patch[k] === "on" ? "ON" : "OFF";
+      });
+    }
+
+    function flushElectraPending(acName) {
+      const entry = electraPendingMap.get(acName);
+      if (!entry) return;
+      clearTimeout(entry.timer);
+      electraPendingMap.delete(acName);
+      const escName = (window.CSS && CSS.escape) ? CSS.escape(acName) : acName.replace(/"/g, '\\"');
+      const liveCard = document.querySelector(`[data-electra-card="${escName}"]`);
+      const badge = liveCard && liveCard.querySelector("[data-ac-qbadge]");
+      if (badge) { badge.textContent = "שולח..."; badge.classList.add("show"); }
+      dispatchQueuedAction({
+        path: "/api/home/electra",
+        body: { device_name: acName, ...entry.patch },
+        label: entry.label || `מעדכן ${acName}`,
+        cardEl: liveCard,
+        onDone: () => {
+          const curCard = document.querySelector(`[data-electra-card="${escName}"]`);
+          const b = curCard && curCard.querySelector("[data-ac-qbadge]");
+          if (b && !electraPendingMap.has(acName)) { b.textContent = ""; b.classList.remove("show"); }
+        },
+      });
+    }
+
+    function flushHeaterPending(devName) {
+      const entry = heaterPendingMap.get(devName);
+      if (!entry) return;
+      clearTimeout(entry.timer);
+      heaterPendingMap.delete(devName);
+      const escName = (window.CSS && CSS.escape) ? CSS.escape(devName) : devName.replace(/"/g, '\\"');
+      const liveBox = document.querySelector(`[data-heater-card="${escName}"]`);
+      const liveBadge = liveBox && liveBox.querySelector("[data-ir-qbadge]");
+      const keys = [];
+      const pPresses = ((entry.powerPresses || 0) % 3 + 3) % 3;
+      for (let i = 0; i < pPresses; i++) keys.push("power");
+      const tDelta = Number(entry.tempDelta || 0);
+      if (tDelta > 0) {
+        for (let i = 0; i < tDelta; i++) keys.push("temp up");
+      } else if (tDelta < 0) {
+        for (let i = 0; i < Math.abs(tDelta); i++) keys.push("temp down");
+      }
+      if ((entry.swingToggles || 0) % 2 === 1) keys.push("swing");
+      if ((entry.humToggles || 0) % 2 === 1) keys.push("humidity");
+      const timerCount = Number(entry.timerPresses || 0);
+      for (let i = 0; i < timerCount; i++) keys.push("timer");
+      if (!keys.length) {
+        if (liveBadge && !(irQueuedCounts.get(devName) > 0)) {
+          liveBadge.textContent = "";
+          liveBadge.classList.remove("show");
+        }
+        return;
+      }
+      for (const k of keys) {
+        sendRapidIrKey(null, devName, k, liveBox, liveBadge);
+      }
+    }
+
+    function flushAllPendingDebounces() {
+      for (const acName of [...electraPendingMap.keys()]) {
+        flushElectraPending(acName);
+      }
+      for (const entry of [...irAcDebounceMap.values()]) {
+        if (entry && typeof entry.flush === "function") entry.flush();
+      }
+      for (const devName of [...heaterPendingMap.keys()]) {
+        flushHeaterPending(devName);
+      }
+    }
     let activeIpState = null;
     let recatTarget = null;
     let activeReimbItem = null;
@@ -2391,7 +2523,9 @@
       }
 
       acs.forEach((ac) => {
-        const op = ac.oper || {};
+        const op = { ...(ac.oper || {}) };
+        const pendingEntry = electraPendingMap.get(ac.name);
+        if (pendingEntry && pendingEntry.patch) applyElectraPatchToOper(op, pendingEntry.patch);
         const isOn = op.TURN_ON_OFF === "ON";
         const curTemp = parseInt(op.SPT || "23", 10);
         const curMode = op.AC_MODE || "COOL";
@@ -2405,12 +2539,13 @@
 
         const card = document.createElement("article");
         card.className = "card" + (isOn ? " is-active" : "");
+        card.dataset.electraCard = ac.name;
         card.innerHTML = `
           <div class="card-head">
             <div class="card-title-wrap">
               <div class="card-ico">${isOn ? (curMode === "HEAT" ? "🔥" : "❄️") : "🌡️"}</div>
               <div>
-                <div class="card-title">${ac.name}</div>
+                <div class="card-title">${ac.name} <span class="queue-badge ${pendingEntry ? "show" : ""}" data-ac-qbadge>${pendingEntry ? "ממתין לשליחה..." : ""}</span></div>
                 <div class="badges-row" style="margin-top:2px;">${extClimatePill}${roomTempPill}${ac.time_delta != null ? `<span class="card-sub">${ac.time_delta}שנ'</span>` : ""}</div>
               </div>
             </div>
@@ -2453,25 +2588,19 @@
 
         const sendPatch = (_btn, label, patch) => {
           haptic(12);
-          dispatchQueuedAction({
-            path: "/api/home/electra",
-            body: { device_name: ac.name, ...patch },
-            label,
-            cardEl: card,
-            optimisticFn: () => {
-              const target = (appState?.electra_acs || []).find((x) => x.name === ac.name);
-              if (!target) return;
-              target.oper = target.oper || {};
-              if (patch.power) target.oper.TURN_ON_OFF = patch.power === "on" ? "ON" : "OFF";
-              if (patch.temperature !== undefined) target.oper.SPT = String(patch.temperature);
-              if (patch.mode) target.oper.AC_MODE = String(patch.mode).toUpperCase();
-              if (patch.fan) target.oper.FANSPD = String(patch.fan).toUpperCase();
-              ["shabat", "sleep", "turbo", "vswing", "hswing", "ifeel"].forEach((k) => {
-                if (patch[k] !== undefined) target.oper[k.toUpperCase()] = patch[k] === "on" ? "ON" : "OFF";
-              });
-              renderElectraCards(appState.electra_acs);
-            },
-          });
+          const target = (appState?.electra_acs || []).find((x) => x.name === ac.name);
+          if (target) {
+            target.oper = target.oper || {};
+            applyElectraPatchToOper(target.oper, patch);
+          }
+          const entry = electraPendingMap.get(ac.name) || { timer: null, patch: {}, label };
+          if (entry.timer) clearTimeout(entry.timer);
+          if (patch.power === "off") entry.patch = { power: "off" };
+          else Object.assign(entry.patch, patch);
+          entry.label = label;
+          entry.timer = setTimeout(() => flushElectraPending(ac.name), DEBOUNCE_SEND_MS);
+          electraPendingMap.set(ac.name, entry);
+          if (appState?.electra_acs) renderElectraCards(appState.electra_acs);
         };
 
         card.querySelector('[data-act="power"]').onclick = (e) => sendPatch(e.currentTarget, isOn ? `מכבה ${ac.name}...` : `מדליק ${ac.name}...`, { power: isOn ? "off" : "on" });
@@ -2660,13 +2789,16 @@
               setTimeout(() => btn.classList.remove("ir-tap-pulse"), 200);
             };
             const queueDebouncedIrAc = () => {
-              const oldT = irAcDebounceMap.get(r.remote_name);
-              if (oldT) clearTimeout(oldT);
+              const oldEntry = irAcDebounceMap.get(r.remote_name);
+              if (oldEntry) clearTimeout(oldEntry.timer);
               const qBadge = box.querySelector("[data-ir-qbadge]");
-              if (qBadge) { qBadge.textContent = "ממתין..."; qBadge.classList.add("show"); }
-              const t = setTimeout(() => {
+              if (qBadge) { qBadge.textContent = "ממתין לשליחה..."; qBadge.classList.add("show"); }
+              const flush = () => {
+                const curEntry = irAcDebounceMap.get(r.remote_name);
+                if (curEntry) clearTimeout(curEntry.timer);
                 irAcDebounceMap.delete(r.remote_name);
-                if (qBadge) { qBadge.textContent = "שולח..."; }
+                const liveB0 = box.querySelector("[data-ir-qbadge]");
+                if (liveB0) { liveB0.textContent = "שולח..."; liveB0.classList.add("show"); }
                 dispatchQueuedAction({
                   path: "/api/home/ir-ac",
                   body: { device_name: r.remote_name, power: "on", mode: curMode, temperature: curTemp, fan: curFan },
@@ -2675,15 +2807,19 @@
                   silentOk: true,
                   onDone: (msg) => {
                     const liveB = box.querySelector("[data-ir-qbadge]");
-                    if (liveB) { liveB.textContent = ""; liveB.classList.remove("show"); }
+                    if (liveB && !irAcDebounceMap.has(r.remote_name)) { liveB.textContent = ""; liveB.classList.remove("show"); }
                     if (msg.ok) showToast(`${r.remote_name} → ${curTemp}°`, "ok", 1400);
                   },
                 });
-              }, 320);
-              irAcDebounceMap.set(r.remote_name, t);
+              };
+              const timer = setTimeout(flush, DEBOUNCE_SEND_MS);
+              irAcDebounceMap.set(r.remote_name, { timer, flush });
             };
             box.querySelector('[data-ir-act="on"]').onclick = (e) => {
-              const oldT = irAcDebounceMap.get(r.remote_name); if (oldT) { clearTimeout(oldT); irAcDebounceMap.delete(r.remote_name); }
+              const oldEntry = irAcDebounceMap.get(r.remote_name);
+              if (oldEntry) { clearTimeout(oldEntry.timer); irAcDebounceMap.delete(r.remote_name); }
+              const qBadge = box.querySelector("[data-ir-qbadge]");
+              if (qBadge) { qBadge.textContent = ""; qBadge.classList.remove("show"); }
               haptic(12); pulseBtn(e.currentTarget);
               dispatchQueuedAction({
                 path: "/api/home/ir-ac",
@@ -2693,7 +2829,10 @@
               });
             };
             box.querySelector('[data-ir-act="off"]').onclick = (e) => {
-              const oldT = irAcDebounceMap.get(r.remote_name); if (oldT) { clearTimeout(oldT); irAcDebounceMap.delete(r.remote_name); }
+              const oldEntry = irAcDebounceMap.get(r.remote_name);
+              if (oldEntry) { clearTimeout(oldEntry.timer); irAcDebounceMap.delete(r.remote_name); }
+              const qBadge = box.querySelector("[data-ir-qbadge]");
+              if (qBadge) { qBadge.textContent = ""; qBadge.classList.remove("show"); }
               haptic(12); pulseBtn(e.currentTarget);
               dispatchQueuedAction({
                 path: "/api/home/ir-ac",
@@ -2716,23 +2855,30 @@
             });
             irEl.appendChild(box);
           } else if (r.is_heater || /מפזר|חימום|תנור/.test(r.remote_name || "")) {
-            // Stateless Toggle-IR Heater remote: NO fake ON/OFF indicator + rapid-fire non-blocking queue!
+            // Stateless Toggle-IR Heater remote: persistent shadow-state memory + 1.2s coalesced debounce!
             const box = document.createElement("div");
             box.className = "ir-ac-box";
-            let hLevel = "low";
-            let hTemp = 25;
-            let hSwing = false;
-            let hHum = false;
+            box.dataset.heaterCard = r.remote_name;
+            let hs = loadHeaterShadow(r.remote_name);
+            let hLevel = hs.level;
+            let hTemp = hs.temp;
+            let hSwing = hs.swing;
+            let hHum = hs.humidity;
+            const hasPendingHeater = heaterPendingMap.has(r.remote_name);
             box.innerHTML = `
               <div class="tuya-dev-head">
                 <div class="tuya-dev-meta">
                   <div class="tuya-dev-ico">🔥</div>
                   <div>
-                    <div class="tuya-dev-name">${escHtml(r.remote_name)} <span class="queue-badge" data-ir-qbadge></span></div>
+                    <div class="tuya-dev-name">${escHtml(r.remote_name)} <span class="queue-badge ${hasPendingHeater ? "show" : ""}" data-ir-qbadge>${hasPendingHeater ? "ממתין לשליחה..." : ""}</span></div>
                     <div class="card-sub">שלט אינפרא־אדום · שליחה בלבד (ללא חיווי מצב)</div>
                   </div>
                 </div>
                 <button type="button" class="ir-pwr-btn" data-hk="on/off">⏻ הפעל / כבה</button>
+              </div>
+              <div class="heater-shadow-bar">
+                <span class="heater-shadow-txt"><span class="heater-shadow-lbl">זיכרון אחרון (משוער):</span> <span data-hshadow-val></span></span>
+                <button type="button" class="heater-shadow-reset" data-hshadow-reset>איפוס ל־25°</button>
               </div>
               <div class="heater-keys-grid">
                 <button type="button" class="heater-key-btn" data-hk="power"><span>⚡</span><span>עוצמה</span></button>
@@ -2742,7 +2888,7 @@
                 <button type="button" class="heater-key-btn" data-hk="swing"><span>↔</span><span>סיבוב</span></button>
                 <button type="button" class="heater-key-btn" data-hk="timer"><span>⏱</span><span>טיימר</span></button>
               </div>
-              <div class="card-sub" style="font-size:11px;">לחיצות רצופות נשלחות בתור מסודר · בלי חיווי מצב חי</div>
+              <div class="card-sub" style="font-size:11px;">לחיצות רצופות מתאחדות ונשלחות יחד אחרי 1.2 שנ׳ · ללא חיווי מצב חי</div>
               <details class="heater-macro-details">
                 <summary>🔥 הפעלה מלאה לפי הגדרה (ממצב כבוי בלבד)</summary>
                 <div style="display:flex;flex-direction:column;gap:7px;">
@@ -2754,7 +2900,7 @@
                       <button type="button" class="step-btn" data-hm-plus>+</button>
                     </div>
                     <div class="ctrl-box">
-                      <button type="button" class="ico-chip active" data-hm-lvl="low"><span>1</span><span class="micro">חלש</span></button>
+                      <button type="button" class="ico-chip" data-hm-lvl="low"><span>1</span><span class="micro">חלש</span></button>
                       <button type="button" class="ico-chip" data-hm-lvl="medium"><span>2</span><span class="micro">בינוני</span></button>
                       <button type="button" class="ico-chip" data-hm-lvl="high"><span>3</span><span class="micro">חזק</span></button>
                     </div>
@@ -2768,10 +2914,76 @@
               </details>
             `;
             const qBadge = box.querySelector("[data-ir-qbadge]");
-            box.querySelectorAll("[data-hk]").forEach((b) => {
-              b.onclick = () => sendRapidIrKey(b, r.remote_name, b.dataset.hk, box, qBadge);
-            });
+            const shadowValEl = box.querySelector("[data-hshadow-val]");
             const tValEl = box.querySelector("[data-hm-tval]");
+            const swingBtnEl = box.querySelector("[data-hm-swing]");
+            const humBtnEl = box.querySelector("[data-hm-hum]");
+            const paintHeaterShadow = () => {
+              const lvlHeb = HEATER_LEVEL_HEB[hs.level] || "חלש";
+              shadowValEl.textContent = `${hs.temp}° · ${lvlHeb}${hs.swing ? " · ↔ סיבוב" : ""}${hs.humidity ? " · 💨 אדים" : ""}`;
+              hTemp = hs.temp;
+              hLevel = hs.level;
+              hSwing = hs.swing;
+              hHum = hs.humidity;
+              tValEl.textContent = `${hTemp}°`;
+              box.querySelectorAll("[data-hm-lvl]").forEach((x) => x.classList.toggle("active", x.dataset.hmLvl === hLevel));
+              swingBtnEl.classList.toggle("active", hSwing);
+              humBtnEl.classList.toggle("active", hHum);
+            };
+            paintHeaterShadow();
+
+            box.querySelector("[data-hshadow-reset]").onclick = () => {
+              haptic(10);
+              hs = { temp: 25, level: "low", swing: false, humidity: false, updatedAt: Date.now() };
+              saveHeaterShadow(r.remote_name, hs);
+              paintHeaterShadow();
+              showToast("הזיכרון אופס ל־25° חלש (ללא שליחה)", "ok", 1800);
+            };
+
+            box.querySelectorAll("[data-hk]").forEach((b) => {
+              const key = b.dataset.hk;
+              if (key === "on/off") {
+                b.onclick = () => sendRapidIrKey(b, r.remote_name, key, box, qBadge);
+                return;
+              }
+              b.onclick = () => {
+                haptic(10);
+                b.classList.remove("ir-tap-pulse");
+                void b.offsetWidth;
+                b.classList.add("ir-tap-pulse");
+                setTimeout(() => b.classList.remove("ir-tap-pulse"), 200);
+
+                if (key === "power") {
+                  const idx = HEATER_LEVELS.indexOf(hs.level);
+                  hs.level = HEATER_LEVELS[((idx >= 0 ? idx : 0) + 1) % 3];
+                } else if (key === "temp up") {
+                  hs.temp = Math.min(32, hs.temp + 1);
+                } else if (key === "temp down") {
+                  hs.temp = Math.max(16, hs.temp - 1);
+                } else if (key === "swing") {
+                  hs.swing = !hs.swing;
+                } else if (key === "humidity") {
+                  hs.humidity = !hs.humidity;
+                }
+                hs.updatedAt = Date.now();
+                saveHeaterShadow(r.remote_name, hs);
+                paintHeaterShadow();
+
+                const entry = heaterPendingMap.get(r.remote_name) || {
+                  timer: null, tempDelta: 0, powerPresses: 0, swingToggles: 0, humToggles: 0, timerPresses: 0,
+                };
+                if (entry.timer) clearTimeout(entry.timer);
+                if (key === "power") entry.powerPresses += 1;
+                else if (key === "temp up") entry.tempDelta += 1;
+                else if (key === "temp down") entry.tempDelta -= 1;
+                else if (key === "swing") entry.swingToggles += 1;
+                else if (key === "humidity") entry.humToggles += 1;
+                else if (key === "timer") entry.timerPresses += 1;
+                if (qBadge) { qBadge.textContent = "ממתין לשליחה..."; qBadge.classList.add("show"); }
+                entry.timer = setTimeout(() => flushHeaterPending(r.remote_name), DEBOUNCE_SEND_MS);
+                heaterPendingMap.set(r.remote_name, entry);
+              };
+            });
             box.querySelector("[data-hm-minus]").onclick = () => { hTemp = Math.max(16, hTemp - 1); tValEl.textContent = `${hTemp}°`; };
             box.querySelector("[data-hm-plus]").onclick = () => { hTemp = Math.min(32, hTemp + 1); tValEl.textContent = `${hTemp}°`; };
             box.querySelectorAll("[data-hm-lvl]").forEach((b) => {
@@ -2780,10 +2992,13 @@
                 box.querySelectorAll("[data-hm-lvl]").forEach((x) => x.classList.toggle("active", x === b));
               };
             });
-            box.querySelector("[data-hm-swing]").onclick = (e) => { hSwing = !hSwing; e.currentTarget.classList.toggle("active", hSwing); };
-            box.querySelector("[data-hm-hum]").onclick = (e) => { hHum = !hHum; e.currentTarget.classList.toggle("active", hHum); };
-            box.querySelector("[data-hm-go]").onclick = (e) => {
+            swingBtnEl.onclick = (e) => { hSwing = !hSwing; e.currentTarget.classList.toggle("active", hSwing); };
+            humBtnEl.onclick = (e) => { hHum = !hHum; e.currentTarget.classList.toggle("active", hHum); };
+            box.querySelector("[data-hm-go]").onclick = () => {
               haptic(12);
+              hs = { temp: hTemp, level: hLevel, swing: hSwing, humidity: hHum, updatedAt: Date.now() };
+              saveHeaterShadow(r.remote_name, hs);
+              paintHeaterShadow();
               showToast(`שולח רצף ל${r.remote_name}...`, "sending", 1600);
               dispatchQueuedAction({
                 path: "/api/home/ir-ac",
@@ -6328,6 +6543,10 @@
         navigator.serviceWorker.addEventListener("message", (ev) => handleSwActionResult(ev.data));
         navigator.serviceWorker.register("./sw.js").then(() => syncPushStatus()).catch(() => {});
       }
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "hidden") flushAllPendingDebounces();
+      });
+      window.addEventListener("pagehide", flushAllPendingDebounces);
       if (!localStorage.getItem(LS_TOKEN)) openLoginModal();
       else {
         try {
