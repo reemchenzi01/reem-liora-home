@@ -1036,6 +1036,17 @@
     .fin-ip-merge-row { display: flex; gap: 6px; align-items: center; }
     .fin-ip-merge-row select { flex: 1; height: 38px; border-radius: 10px; border: 1px solid var(--border-strong); background: var(--card-2); color: var(--ink); padding: 0 8px; font-family: inherit; font-size: 12.5px; }
     .fin-tx-split-note { font-size: 10.5px; color: var(--accent); margin-top: 2px; line-height: 1.35; }
+    @keyframes irTapPulse {
+      0% { transform: scale(0.94); border-color: var(--accent-border); background: var(--accent-soft); }
+      100% { transform: scale(1); }
+    }
+    .ir-tap-pulse { animation: irTapPulse 0.19s ease-out; }
+    .queue-badge {
+      display: none; font-size: 10.5px; font-weight: 800; color: var(--accent);
+      background: var(--accent-soft); border: 1px solid var(--accent-border);
+      border-radius: 999px; padding: 2px 7px; white-space: nowrap;
+    }
+    .queue-badge.show { display: inline-flex; align-items: center; }
   </style>
 </head>
 <body>
@@ -2118,6 +2129,13 @@
     let expandedCats = new Set();
     let activeInsight = null;
     const LS_FIN_CACHE_PREFIX = "rl_fin_cache_v167_";
+    const LS_HOME_CACHE = "rl_home_state_cache_v1";
+    const pendingActionMeta = new Map();
+    const pageFallbackQueue = [];
+    let pageFallbackRunning = false;
+    let actionSeq = 0;
+    const irAcDebounceMap = new Map();
+    const irQueuedCounts = new Map();
     let activeIpState = null;
     let recatTarget = null;
     let activeReimbItem = null;
@@ -2212,6 +2230,120 @@
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.detail || data.message || "שגיאת תקשורת מול השרת.");
       return data;
+    }
+
+    function handleSwActionResult(msg) {
+      if (!msg || msg.type !== "ACTION_RESULT") return;
+      const meta = pendingActionMeta.get(msg.id);
+      pendingActionMeta.delete(msg.id);
+      if (meta && typeof meta.onDone === "function") {
+        try { meta.onDone(msg); } catch (_) {}
+      }
+      if (msg.ok) {
+        if (msg.data && msg.data.state && msg.remaining === 0) {
+          renderState(msg.data.state, false);
+        }
+        if (meta && meta.cardEl) flashCard(meta.cardEl, true);
+        haptic([12, 25, 12]);
+        if (!meta || !meta.silentOk) {
+          showToast((msg.data && msg.data.message) || "בוצע", "ok", 1800);
+        }
+      } else {
+        haptic([45, 30, 45]);
+        if (meta && meta.cardEl) flashCard(meta.cardEl, false);
+        showToast(msg.error || `${msg.label || "הפעולה"} נכשלה`, "err", 4200);
+        if (msg.remaining === 0) loadState();
+      }
+    }
+
+    async function drainPageFallbackQueue() {
+      if (pageFallbackRunning) return;
+      pageFallbackRunning = true;
+      try {
+        while (pageFallbackQueue.length > 0) {
+          const act = pageFallbackQueue.shift();
+          let ok = false, data = {}, errMsg = "";
+          for (let attempt = 0; attempt < 2; attempt++) {
+            try {
+              const headers = { "Content-Type": "application/json", "ngrok-skip-browser-warning": "true" };
+              if (act.token) headers["Authorization"] = "Bearer " + act.token;
+              const res = await fetch(act.url, { method: "POST", headers, body: JSON.stringify(act.body || {}) });
+              data = await res.json().catch(() => ({}));
+              if ((res.status === 502 || res.status === 503 || res.status === 504) && attempt === 0) {
+                await new Promise((r) => setTimeout(r, 1500));
+                continue;
+              }
+              ok = res.ok && data.ok !== false;
+              errMsg = ok ? "" : (data.detail || data.message || (!res.ok ? `שגיאת שרת ${res.status}` : "הפעולה נכשלה"));
+              break;
+            } catch (_) {
+              if (attempt === 0) { await new Promise((r) => setTimeout(r, 1500)); continue; }
+              errMsg = "אין תקשורת מול השרת";
+            }
+          }
+          handleSwActionResult({ type: "ACTION_RESULT", id: act.id, ok, label: act.label, data, error: errMsg, remaining: pageFallbackQueue.length });
+          if (act.spaceMs > 0 && pageFallbackQueue.length > 0) {
+            await new Promise((r) => setTimeout(r, Number(act.spaceMs)));
+          }
+        }
+      } finally {
+        pageFallbackRunning = false;
+      }
+    }
+
+    function dispatchQueuedAction({ path, body, label, cardEl = null, spaceMs = 0, optimisticFn = null, silentOk = false, onDone = null }) {
+      if (typeof optimisticFn === "function") {
+        try { optimisticFn(); } catch (_) {}
+      }
+      const id = `act_${Date.now()}_${++actionSeq}`;
+      pendingActionMeta.set(id, { cardEl, label, silentOk, onDone });
+      const actionObj = {
+        id,
+        label: label || path,
+        url: getApiBase() + path,
+        token: localStorage.getItem(LS_TOKEN) || "",
+        body: body || {},
+        spaceMs: Number(spaceMs || 0),
+      };
+      if (navigator.serviceWorker && navigator.serviceWorker.controller) {
+        navigator.serviceWorker.controller.postMessage({ type: "ENQUEUE_ACTION", action: actionObj });
+      } else {
+        pageFallbackQueue.push(actionObj);
+        drainPageFallbackQueue();
+      }
+      return id;
+    }
+
+    function sendRapidIrKey(btn, deviceName, key, box, badgeEl) {
+      haptic(10);
+      if (btn) {
+        btn.classList.remove("ir-tap-pulse");
+        void btn.offsetWidth;
+        btn.classList.add("ir-tap-pulse");
+        setTimeout(() => btn.classList.remove("ir-tap-pulse"), 200);
+      }
+      const qKey = deviceName || "_ir";
+      const nextCnt = (irQueuedCounts.get(qKey) || 0) + 1;
+      irQueuedCounts.set(qKey, nextCnt);
+      if (badgeEl) { badgeEl.textContent = `שולח (${nextCnt})`; badgeEl.classList.add("show"); }
+      dispatchQueuedAction({
+        path: "/api/home/ir-ac",
+        body: { device_name: deviceName, custom_key: key },
+        label: `${deviceName}: ${key}`,
+        cardEl: box,
+        spaceMs: 380,
+        silentOk: true,
+        onDone: (msg) => {
+          const curCnt = Math.max(0, (irQueuedCounts.get(qKey) || 1) - 1);
+          irQueuedCounts.set(qKey, curCnt);
+          const liveBadge = box && document.body.contains(box) ? box.querySelector("[data-ir-qbadge]") : badgeEl;
+          if (liveBadge) {
+            if (curCnt > 0) { liveBadge.textContent = `שולח (${curCnt})`; liveBadge.classList.add("show"); }
+            else { liveBadge.textContent = ""; liveBadge.classList.remove("show"); }
+          }
+          if (msg.ok && curCnt === 0) showToast(`${deviceName} — נשלח`, "ok", 1400);
+        },
+      });
     }
     function fmtTimeNow() {
       return new Date().toLocaleTimeString("he-IL", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
@@ -2319,12 +2451,28 @@
           </div>
         `;
 
-        const sendPatch = (btn, label, patch) =>
-          withButtonBusy(btn, label, card, async () => {
-            const res = await apiFetch("/api/home/electra", { method: "POST", body: JSON.stringify({ device_name: ac.name, ...patch }) });
-            if (res.state) renderState(res.state);
-            return res;
+        const sendPatch = (_btn, label, patch) => {
+          haptic(12);
+          dispatchQueuedAction({
+            path: "/api/home/electra",
+            body: { device_name: ac.name, ...patch },
+            label,
+            cardEl: card,
+            optimisticFn: () => {
+              const target = (appState?.electra_acs || []).find((x) => x.name === ac.name);
+              if (!target) return;
+              target.oper = target.oper || {};
+              if (patch.power) target.oper.TURN_ON_OFF = patch.power === "on" ? "ON" : "OFF";
+              if (patch.temperature !== undefined) target.oper.SPT = String(patch.temperature);
+              if (patch.mode) target.oper.AC_MODE = String(patch.mode).toUpperCase();
+              if (patch.fan) target.oper.FANSPD = String(patch.fan).toUpperCase();
+              ["shabat", "sleep", "turbo", "vswing", "hswing", "ifeel"].forEach((k) => {
+                if (patch[k] !== undefined) target.oper[k.toUpperCase()] = patch[k] === "on" ? "ON" : "OFF";
+              });
+              renderElectraCards(appState.electra_acs);
+            },
           });
+        };
 
         card.querySelector('[data-act="power"]').onclick = (e) => sendPatch(e.currentTarget, isOn ? `מכבה ${ac.name}...` : `מדליק ${ac.name}...`, { power: isOn ? "off" : "on" });
         card.querySelector('[data-act="minus"]').onclick = (e) => sendPatch(e.currentTarget, `מוריד ב${ac.name}...`, { temperature: Math.max(16, (Number.isFinite(curTemp) ? curTemp : 23) - 1) });
@@ -2404,16 +2552,19 @@
       $("resetConfirmModal").classList.add("open");
     }
 
-    function renderState(snap) {
+    function renderState(snap, fromCache = false) {
       if (!snap) return;
       appState = snap;
+      if (!fromCache) {
+        try { localStorage.setItem(LS_HOME_CACHE, JSON.stringify({ ts: Date.now(), snap })); } catch (_) {}
+      }
       const sum = snap.summary || {};
       const cfg = getConfig();
       const isDemo = !!sum.demo_mode;
 
       $("connDot").className = "dot" + (isDemo ? " demo" : "");
       $("connText").textContent = isDemo ? "הדגמה" : "מחובר";
-      $("lastSyncText").textContent = `· ${fmtTimeNow()}`;
+      $("lastSyncText").textContent = fromCache ? "· מרענן ברקע..." : `· ${fmtTimeNow()}`;
 
       const banner = $("modeBanner");
       if (isDemo) {
@@ -2453,20 +2604,22 @@
         const IR_FAN_NUM = { 0: "AUTO", 1: "LOW", 2: "MED", 3: "HIGH" };
         rems.forEach((r) => {
           if (r.is_ac) {
-            // Passive IR AC: NO fake ON/OFF status pill — explicit הדלק / כבה buttons, settings always highlighted!
-            const st = r.ac_state || {};
-            const curTemp = Number.isFinite(Number(st.temp)) ? Math.max(16, Math.min(30, parseInt(st.temp, 10))) : 24;
-            const curMode = IR_MODE_NUM[st.mode] || "COOL";
-            const curFan = IR_FAN_NUM[st.wind] || "AUTO";
+            // Passive IR AC: NO fake ON/OFF status pill — instant optimistic UI + 320ms debounce + queued SW dispatch!
+            const st = r.ac_state || (r.ac_state = {});
+            let curTemp = Number.isFinite(Number(st.temp)) ? Math.max(16, Math.min(30, parseInt(st.temp, 10))) : 24;
+            let curMode = IR_MODE_NUM[st.mode] || "COOL";
+            let curFan = IR_FAN_NUM[st.wind] || "AUTO";
+            const modeToNum = { COOL: 0, HEAT: 1, AUTO: 2, FAN: 3, DRY: 4 };
+            const fanToNum = { AUTO: 0, LOW: 1, MED: 2, HIGH: 3 };
             const box = document.createElement("div");
             box.className = "ir-ac-box";
             box.innerHTML = `
               <div class="tuya-dev-head">
                 <div class="tuya-dev-meta">
-                  <div class="tuya-dev-ico">${curMode === "HEAT" ? "🔥" : "❄️"}</div>
+                  <div class="tuya-dev-ico" data-ir-ico>${curMode === "HEAT" ? "🔥" : "❄️"}</div>
                   <div>
                     <div class="tuya-dev-name">${escHtml(r.remote_name)}</div>
-                    <div class="card-sub">שלט אינפרה־אדום${r.ir_online === false ? " · מנותק" : ""}</div>
+                    <div class="card-sub">שלט אינפרה־אדום${r.ir_online === false ? " · מנותק" : ""} <span class="queue-badge" data-ir-qbadge></span></div>
                   </div>
                 </div>
                 <div class="ir-pwr-pair">
@@ -2477,7 +2630,7 @@
               <div class="ctrl-row-ac">
                 <div class="ac-stepper">
                   <button type="button" class="step-btn" data-ir-act="minus" aria-label="הורד">−</button>
-                  <div class="ac-temp-val">${curTemp}°</div>
+                  <div class="ac-temp-val" data-ir-tval>${curTemp}°</div>
                   <button type="button" class="step-btn" data-ir-act="plus" aria-label="העלה">+</button>
                 </div>
                 <div class="ctrl-box" title="מצב עבודה">
@@ -2492,28 +2645,78 @@
                 ).join("")}
               </div>
             `;
-            const sendIrPatch = (btn, label, patch) =>
-              withButtonBusy(btn, label, box, async () => {
-                const res = await apiFetch("/api/home/ir-ac", {
-                  method: "POST",
-                  body: JSON.stringify({ device_name: r.remote_name, ...patch }),
+            const paintIrAc = () => {
+              box.querySelector("[data-ir-tval]").textContent = `${curTemp}°`;
+              box.querySelector("[data-ir-ico]").textContent = curMode === "HEAT" ? "🔥" : "❄️";
+              box.querySelectorAll("[data-ir-mode]").forEach((b) => b.classList.toggle("active", b.dataset.irMode === curMode));
+              box.querySelectorAll("[data-ir-fan]").forEach((b) => b.classList.toggle("active", b.dataset.irFan === curFan));
+              st.temp = curTemp;
+              if (modeToNum[curMode] !== undefined) st.mode = modeToNum[curMode];
+              if (fanToNum[curFan] !== undefined) st.wind = fanToNum[curFan];
+            };
+            const pulseBtn = (btn) => {
+              if (!btn) return;
+              btn.classList.remove("ir-tap-pulse"); void btn.offsetWidth; btn.classList.add("ir-tap-pulse");
+              setTimeout(() => btn.classList.remove("ir-tap-pulse"), 200);
+            };
+            const queueDebouncedIrAc = () => {
+              const oldT = irAcDebounceMap.get(r.remote_name);
+              if (oldT) clearTimeout(oldT);
+              const qBadge = box.querySelector("[data-ir-qbadge]");
+              if (qBadge) { qBadge.textContent = "ממתין..."; qBadge.classList.add("show"); }
+              const t = setTimeout(() => {
+                irAcDebounceMap.delete(r.remote_name);
+                if (qBadge) { qBadge.textContent = "שולח..."; }
+                dispatchQueuedAction({
+                  path: "/api/home/ir-ac",
+                  body: { device_name: r.remote_name, power: "on", mode: curMode, temperature: curTemp, fan: curFan },
+                  label: `${r.remote_name} → ${curTemp}°`,
+                  cardEl: box,
+                  silentOk: true,
+                  onDone: (msg) => {
+                    const liveB = box.querySelector("[data-ir-qbadge]");
+                    if (liveB) { liveB.textContent = ""; liveB.classList.remove("show"); }
+                    if (msg.ok) showToast(`${r.remote_name} → ${curTemp}°`, "ok", 1400);
+                  },
                 });
-                if (res.state) renderState(res.state);
-                return res;
+              }, 320);
+              irAcDebounceMap.set(r.remote_name, t);
+            };
+            box.querySelector('[data-ir-act="on"]').onclick = (e) => {
+              const oldT = irAcDebounceMap.get(r.remote_name); if (oldT) { clearTimeout(oldT); irAcDebounceMap.delete(r.remote_name); }
+              haptic(12); pulseBtn(e.currentTarget);
+              dispatchQueuedAction({
+                path: "/api/home/ir-ac",
+                body: { device_name: r.remote_name, power: "on", mode: curMode, temperature: curTemp, fan: curFan },
+                label: `הדלקת ${r.remote_name}`,
+                cardEl: box,
               });
-            box.querySelector('[data-ir-act="on"]').onclick = (e) => sendIrPatch(e.currentTarget, `מדליק ${r.remote_name}...`, { power: "on", mode: curMode, temperature: curTemp, fan: curFan });
-            box.querySelector('[data-ir-act="off"]').onclick = (e) => sendIrPatch(e.currentTarget, `מכבה ${r.remote_name}...`, { power: "off" });
-            box.querySelector('[data-ir-act="minus"]').onclick = (e) => sendIrPatch(e.currentTarget, `מוריד ב${r.remote_name}...`, { power: "on", mode: curMode, temperature: Math.max(16, curTemp - 1), fan: curFan });
-            box.querySelector('[data-ir-act="plus"]').onclick = (e) => sendIrPatch(e.currentTarget, `מעלה ב${r.remote_name}...`, { power: "on", mode: curMode, temperature: Math.min(30, curTemp + 1), fan: curFan });
+            };
+            box.querySelector('[data-ir-act="off"]').onclick = (e) => {
+              const oldT = irAcDebounceMap.get(r.remote_name); if (oldT) { clearTimeout(oldT); irAcDebounceMap.delete(r.remote_name); }
+              haptic(12); pulseBtn(e.currentTarget);
+              dispatchQueuedAction({
+                path: "/api/home/ir-ac",
+                body: { device_name: r.remote_name, power: "off" },
+                label: `כיבוי ${r.remote_name}`,
+                cardEl: box,
+              });
+            };
+            box.querySelector('[data-ir-act="minus"]').onclick = (e) => {
+              haptic(8); pulseBtn(e.currentTarget); curTemp = Math.max(16, curTemp - 1); paintIrAc(); queueDebouncedIrAc();
+            };
+            box.querySelector('[data-ir-act="plus"]').onclick = (e) => {
+              haptic(8); pulseBtn(e.currentTarget); curTemp = Math.min(30, curTemp + 1); paintIrAc(); queueDebouncedIrAc();
+            };
             box.querySelectorAll("[data-ir-mode]").forEach((b) => {
-              b.onclick = () => sendIrPatch(b, `${r.remote_name} → ${MODE_META[b.dataset.irMode][1]}`, { power: "on", mode: b.dataset.irMode, temperature: curTemp, fan: curFan });
+              b.onclick = () => { haptic(8); pulseBtn(b); curMode = b.dataset.irMode; paintIrAc(); queueDebouncedIrAc(); };
             });
             box.querySelectorAll("[data-ir-fan]").forEach((b) => {
-              b.onclick = () => sendIrPatch(b, `מאוורר ${r.remote_name} → ${FAN_META[b.dataset.irFan][1]}`, { power: "on", mode: curMode, temperature: curTemp, fan: b.dataset.irFan });
+              b.onclick = () => { haptic(8); pulseBtn(b); curFan = b.dataset.irFan; paintIrAc(); queueDebouncedIrAc(); };
             });
             irEl.appendChild(box);
           } else if (r.is_heater || /מפזר|חימום|תנור/.test(r.remote_name || "")) {
-            // Stateless Toggle-IR Heater remote: NO fake ON/OFF indicator!
+            // Stateless Toggle-IR Heater remote: NO fake ON/OFF indicator + rapid-fire non-blocking queue!
             const box = document.createElement("div");
             box.className = "ir-ac-box";
             let hLevel = "low";
@@ -2525,7 +2728,7 @@
                 <div class="tuya-dev-meta">
                   <div class="tuya-dev-ico">🔥</div>
                   <div>
-                    <div class="tuya-dev-name">${escHtml(r.remote_name)}</div>
+                    <div class="tuya-dev-name">${escHtml(r.remote_name)} <span class="queue-badge" data-ir-qbadge></span></div>
                     <div class="card-sub">שלט אינפרא־אדום · שליחה בלבד (ללא חיווי מצב)</div>
                   </div>
                 </div>
@@ -2539,7 +2742,7 @@
                 <button type="button" class="heater-key-btn" data-hk="swing"><span>↔</span><span>סיבוב</span></button>
                 <button type="button" class="heater-key-btn" data-hk="timer"><span>⏱</span><span>טיימר</span></button>
               </div>
-              <div class="card-sub" style="font-size:11px;">💨 אדים מגיב גם כשהמכשיר כבוי · שאר המקשים רק כשהמפזר דלוק</div>
+              <div class="card-sub" style="font-size:11px;">לחיצות רצופות נשלחות בתור מסודר · בלי חיווי מצב חי</div>
               <details class="heater-macro-details">
                 <summary>🔥 הפעלה מלאה לפי הגדרה (ממצב כבוי בלבד)</summary>
                 <div style="display:flex;flex-direction:column;gap:7px;">
@@ -2564,10 +2767,9 @@
                 </div>
               </details>
             `;
+            const qBadge = box.querySelector("[data-ir-qbadge]");
             box.querySelectorAll("[data-hk]").forEach((b) => {
-              b.onclick = () => withButtonBusy(b, `${r.remote_name}...`, box, () =>
-                apiFetch("/api/home/ir-ac", { method: "POST", body: JSON.stringify({ device_name: r.remote_name, custom_key: b.dataset.hk }) })
-              );
+              b.onclick = () => sendRapidIrKey(b, r.remote_name, b.dataset.hk, box, qBadge);
             });
             const tValEl = box.querySelector("[data-hm-tval]");
             box.querySelector("[data-hm-minus]").onclick = () => { hTemp = Math.max(16, hTemp - 1); tValEl.textContent = `${hTemp}°`; };
@@ -2580,21 +2782,16 @@
             });
             box.querySelector("[data-hm-swing]").onclick = (e) => { hSwing = !hSwing; e.currentTarget.classList.toggle("active", hSwing); };
             box.querySelector("[data-hm-hum]").onclick = (e) => { hHum = !hHum; e.currentTarget.classList.toggle("active", hHum); };
-            box.querySelector("[data-hm-go]").onclick = (e) =>
-              withButtonBusy(e.currentTarget, `מפעיל ${r.remote_name}...`, box, () =>
-                apiFetch("/api/home/ir-ac", {
-                  method: "POST",
-                  body: JSON.stringify({
-                    device_name: r.remote_name,
-                    power: "on",
-                    macro: true,
-                    power_level: hLevel,
-                    temperature: hTemp,
-                    swing: hSwing,
-                    humidity: hHum,
-                  }),
-                })
-              );
+            box.querySelector("[data-hm-go]").onclick = (e) => {
+              haptic(12);
+              showToast(`שולח רצף ל${r.remote_name}...`, "sending", 1600);
+              dispatchQueuedAction({
+                path: "/api/home/ir-ac",
+                body: { device_name: r.remote_name, power: "on", macro: true, power_level: hLevel, temperature: hTemp, swing: hSwing, humidity: hHum },
+                label: `הפעלת ${r.remote_name} (${hTemp}°)`,
+                cardEl: box,
+              });
+            };
             irEl.appendChild(box);
           } else {
             const box = document.createElement("div");
@@ -2608,22 +2805,28 @@
                 <div class="tuya-dev-meta">
                   <div class="tuya-dev-ico">📡</div>
                   <div>
-                    <div class="tuya-dev-name">${escHtml(r.remote_name)}</div>
+                    <div class="tuya-dev-name">${escHtml(r.remote_name)} <span class="queue-badge" data-ir-qbadge></span></div>
                     <div class="card-sub">שלט אינפרא־אדום · שליחה בלבד (ללא חיווי מצב)</div>
                   </div>
                 </div>
               </div>
               ${keysHtml}
             `;
+            const qBadge = box.querySelector("[data-ir-qbadge]");
             box.querySelectorAll("[data-dkey]").forEach((b) => {
-              b.onclick = () => withButtonBusy(b, `${r.remote_name}...`, box, () =>
-                apiFetch("/api/home/ir-ac", { method: "POST", body: JSON.stringify({ device_name: r.remote_name, custom_key: b.dataset.dkey }) })
-              );
+              b.onclick = () => sendRapidIrKey(b, r.remote_name, b.dataset.dkey, box, qBadge);
             });
             box.querySelectorAll("[data-ir]").forEach((b) => {
-              b.onclick = () => withButtonBusy(b, `${r.remote_name}...`, box, () =>
-                apiFetch("/api/home/ir-ac", { method: "POST", body: JSON.stringify({ device_name: r.remote_name, power: b.dataset.ir }) })
-              );
+              b.onclick = () => {
+                haptic(10);
+                dispatchQueuedAction({
+                  path: "/api/home/ir-ac",
+                  body: { device_name: r.remote_name, power: b.dataset.ir },
+                  label: `${r.remote_name}`,
+                  cardEl: box,
+                  spaceMs: 380,
+                });
+              };
             });
             irEl.appendChild(box);
           }
@@ -2810,12 +3013,39 @@
             if (kind === "light" && d.brightness_pct) metaParts.push(`בהירות ${d.brightness_pct}%`);
             const card = document.createElement("div");
             card.className = "tuya-dev-card" + (isOn ? " is-on" : "");
-            const sendSw = (btn, label, payload) =>
-              withButtonBusy(btn, label, card, async () => {
-                const res = await apiFetch("/api/home/switch", { method: "POST", body: JSON.stringify({ device_name: d.name, ...payload }) });
-                if (res.state) renderState(res.state);
-                return res;
+            const sendSw = (btn, label, payload) => {
+              haptic(12);
+              dispatchQueuedAction({
+                path: "/api/home/switch",
+                body: { device_name: d.name, ...payload },
+                label,
+                cardEl: card,
+                optimisticFn: () => {
+                  const stVal = String(payload.state || "");
+                  if (stVal.includes("=")) {
+                    const [dpCode, dpState] = stVal.split("=");
+                    const onBool = dpState !== "off";
+                    if (Array.isArray(d.switches)) {
+                      const swObj = d.switches.find((x) => x.code === dpCode);
+                      if (swObj) swObj.is_on = onBool;
+                    }
+                    if (btn) {
+                      btn.dataset.dpon = onBool ? "1" : "0";
+                      btn.classList.toggle("is-on", onBool);
+                      btn.textContent = onBool ? "דלוק" : "כבוי";
+                      btn.closest(".plug-slot-row")?.classList.toggle("is-on", onBool);
+                    }
+                  } else {
+                    const onBool = stVal !== "off";
+                    d.is_on = onBool;
+                    if (payload.brightness) d.brightness_pct = Number(payload.brightness);
+                    card.classList.toggle("is-on", onBool);
+                    const pBtn = card.querySelector("[data-sw-pwr]");
+                    if (pBtn) { pBtn.classList.toggle("is-on", onBool); pBtn.textContent = onBool ? "דלוק" : "כבוי"; }
+                  }
+                },
               });
+            };
 
             if (kind === "multi_plug") {
               const slotSvg = (slot) => {
@@ -3603,12 +3833,18 @@
 
     async function loadState() {
       try {
-        renderState(await apiFetch("/api/home/state"));
+        renderState(await apiFetch("/api/home/state"), false);
       } catch (e) {
-        $("connDot").className = "dot offline";
-        $("connText").textContent = "לא זמין";
-        $("modeBanner").className = "banner show offline";
-        $("modeBanner").textContent = "שרת הבית החכם לא זמין כרגע — לשונית המעשרות ממשיכה לעבוד.";
+        if (appState) {
+          $("connDot").className = "dot offline";
+          $("connText").textContent = "לא מחובר";
+          $("lastSyncText").textContent = "· מוצג מצב אחרון";
+        } else {
+          $("connDot").className = "dot offline";
+          $("connText").textContent = "לא זמין";
+          $("modeBanner").className = "banner show offline";
+          $("modeBanner").textContent = "שרת הבית החכם לא זמין כרגע — לשונית המעשרות ממשיכה לעבוד.";
+        }
       }
     }
 
@@ -3916,11 +4152,18 @@
       } finally { $("sendCmdBtn").textContent = "שלח"; }
     }
 
-    async function sendVacCommand(btn, label, payload) {
-      return withButtonBusy(btn, label, $("cardVacuum"), async () => {
-        const res = await apiFetch("/api/home/vacuum", { method: "POST", body: JSON.stringify(payload) });
-        if (res.state) renderState(res.state);
-        return res;
+    function sendVacCommand(btn, label, payload) {
+      haptic(12);
+      dispatchQueuedAction({
+        path: "/api/home/vacuum",
+        body: payload,
+        label,
+        cardEl: $("cardVacuum"),
+        optimisticFn: () => {
+          if (payload.command === "clean" && $("vacStatusText")) $("vacStatusText").textContent = "שולח לניקוי...";
+          else if (payload.command === "stop" && $("vacStatusText")) $("vacStatusText").textContent = "משהה...";
+          else if (payload.command === "dock" && $("vacStatusText")) $("vacStatusText").textContent = "חוזר לעגינה...";
+        },
       });
     }
 
@@ -4682,6 +4925,7 @@
         delBtn.textContent = "מחק";
         delBtn.style.display = "inline-flex";
       } else if (mode === "edit_regular" && item) {
+        activeIpState.origLabel = item.label || "";
         tabsEl.style.display = "none";
         titleEl.textContent = `✎ ${item.label || "הכנסה קבועה"}`;
         metaEl.textContent = item.isCustom
@@ -4689,6 +4933,9 @@
           : `${item.fromSalaryDashboard ? `📊 ${item.salarySourceLabel} · ` : ""}ממוצע היסטורי (${item.monthsSeen || 0} חוד'): ${fmtIls(item.avgAmount)}${item.received ? ` · נכנס החודש: ${fmtIls(item.actualAmount)}` : " · טרם נכנס החודש"}`;
         $("finIpLabel").value = item.label || "";
         $("finIpAmount").value = item.expectedAmount ? String(item.expectedAmount) : "";
+        $("finIpAmount").placeholder = item.isCustom
+          ? "למשל: 5000"
+          : (item.fromSalaryDashboard ? "השאר ריק לחזרה לדשבורד שכר" : "השאר ריק לחזרה לממוצע");
         $("finIpScope").value = item.overrideScope === "permanent" ? "permanent" : "month";
         $("finIpEnabled").checked = item.enabled !== false;
         scopeWrap.style.display = "block";
@@ -4768,13 +5015,21 @@
           </div>
         </div>`);
       }
-      if (regList.length) {
+      const plainRegs = regList.map((it, idx) => ({ it, idx })).filter(({ it }) => !it.isSalaryMiluim);
+      const milRegs = regList.map((it, idx) => ({ it, idx })).filter(({ it }) => Boolean(it.isSalaryMiluim));
+      const fmtRegPill = (it) => {
+        if (!it.enabled) return `<span class="pill">מוחרג</span>`;
+        if (it.received) {
+          if (it.expectedAmount > 0 && it.actualAmount < it.expectedAmount * 0.95) {
+            return `<span class="pill info fin-num">נכנס ${fmtIls(it.actualAmount)} / צפי ${fmtIls(it.expectedAmount)}</span>`;
+          }
+          return `<span class="pill on fin-num">✓ נכנס ${fmtIls(it.actualAmount)}</span>`;
+        }
+        return `<span class="pill info fin-num">צפוי ${fmtIls(it.expectedAmount)}</span>`;
+      };
+      if (plainRegs.length) {
         parts.push(`<div class="fin-plan-sec-lbl">הכנסות קבועות (לחיצה לעריכה, איחוד או הסתרה):</div>`);
-        regList.forEach((it, idx) => {
-          let pillHtml = "";
-          if (!it.enabled) pillHtml = `<span class="pill">מוחרג</span>`;
-          else if (it.received) pillHtml = `<span class="pill on fin-num">✓ נכנס ${fmtIls(it.actualAmount)}</span>`;
-          else pillHtml = `<span class="pill info fin-num">צפוי ${fmtIls(it.expectedAmount)}</span>`;
+        plainRegs.forEach(({ it, idx }) => {
           const subTxt = it.isCustom
             ? "מותאם אישית"
             : (it.fromSalaryDashboard
@@ -4785,12 +5040,24 @@
               <div class="fin-plan-row-title">${escHtml(it.label)}</div>
               <div class="fin-plan-row-sub">${subTxt}</div>
             </div>
-            <div class="fin-plan-row-end">${pillHtml}</div>
+            <div class="fin-plan-row-end">${fmtRegPill(it)}</div>
           </div>`);
         });
       }
-      if (varList.length) {
+      if (milRegs.length || varList.length) {
         parts.push(`<div class="fin-plan-sec-lbl">הכנסות משתנות / חד־פעמיות צפויות החודש:</div>`);
+        milRegs.forEach(({ it, idx }) => {
+          const subTxt = it.fromSalaryDashboard
+            ? escHtml(it.salarySourceLabel || "מדשבורד שכר")
+            : `ממוצע: ${fmtIls(it.avgAmount)}${it.overrideScope === "month" ? " · עודכן החודש" : it.overrideScope === "permanent" ? " · קבוע ידני" : ""}`;
+          parts.push(`<div class="fin-plan-row ${it.enabled ? "" : "disabled"}" data-plan-reg="${idx}">
+            <div style="min-width:0;flex:1;">
+              <div class="fin-plan-row-title">📊 ${escHtml(it.label)}</div>
+              <div class="fin-plan-row-sub">${subTxt}</div>
+            </div>
+            <div class="fin-plan-row-end">${fmtRegPill(it)}</div>
+          </div>`);
+        });
         varList.forEach((v, idx) => {
           const isAuto = Boolean(v.isAutoSalary);
           const pillHtml = v.received
@@ -5867,8 +6134,9 @@
     $("finIpSaveBtn").onclick = async () => {
       if (!activeIpState) return;
       const label = $("finIpLabel").value.trim();
-      const amt = Number($("finIpAmount").value || 0);
-      const { mode, item, newKind } = activeIpState;
+      const rawAmtStr = $("finIpAmount").value.trim();
+      const amt = Number(rawAmtStr || 0);
+      const { mode, item, newKind, origLabel } = activeIpState;
       const ym = finMonth || getCurrentIlMonth();
       if (!label) { showToast("נא להזין שם הכנסה", "err"); return; }
       if (!(amt > 0) && mode !== "edit_regular") { showToast("נא להזין סכום גדול מ־0", "err"); return; }
@@ -5889,6 +6157,12 @@
           } else {
             await runFinanceAction("set_regular_income", { isCustom: true, id: item.key, label, amount: amt, enabled }, "ההכנסה הקבועה עודכנה");
           }
+        } else if (rawAmtStr === "") {
+          await runFinanceAction("set_regular_income", {
+            key: item.key, label, amount: null, clearAmount: true,
+            labelChanged: label !== (origLabel || ""),
+            enabled, scope: $("finIpScope").value, month: ym,
+          }, item.fromSalaryDashboard ? "חזר לדשבורד השכר" : "חזר לממוצע");
         } else {
           await runFinanceAction("set_regular_income", {
             key: item.key, label, amount: amt, enabled, scope: $("finIpScope").value, month: ym,
@@ -6051,12 +6325,22 @@
       if (params.get("section") === "vacuum") setTimeout(() => $("cardVacuum")?.scrollIntoView({ behavior: "smooth" }), 400);
       if (params.get("section") === "alarm") setTimeout(() => $("cardAlarm")?.scrollIntoView({ behavior: "smooth" }), 400);
       if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.addEventListener("message", (ev) => handleSwActionResult(ev.data));
         navigator.serviceWorker.register("./sw.js").then(() => syncPushStatus()).catch(() => {});
       }
       if (!localStorage.getItem(LS_TOKEN)) openLoginModal();
       else {
+        try {
+          const cachedHome = JSON.parse(localStorage.getItem(LS_HOME_CACHE) || "null");
+          if (cachedHome && cachedHome.snap) renderState(cachedHome.snap, true);
+        } catch (_) {}
         loadState().then(() => { if (params.get("voice") === "1") toggleVoiceRecording(); });
         if (tabParam === "cashflow") loadFinance(getCurrentIlMonth(), false);
+        setTimeout(() => {
+          if ($("maaserIframe") && $("maaserIframe").src === "about:blank") {
+            $("maaserIframe").src = getMaaserUrl();
+          }
+        }, 1500);
       }
     })();
   </script>
