@@ -869,6 +869,117 @@
     .toast.sending { border-color: var(--blue); color: var(--blue); }
     .toast.ok { border-color: var(--emerald); color: var(--emerald); }
     .toast.err { border-color: var(--red); background: var(--red-soft); color: var(--ink); }
+
+    /* Monthly Plan Card (v1.6.7 — no vertical accent bars inside rounded cards) */
+    .fin-plan-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .fin-plan-cell {
+      background: var(--box-bg); border: 1px solid var(--border); border-radius: 13px;
+      padding: 9px 8px; display: flex; flex-direction: column; gap: 3px; text-align: center; min-width: 0;
+    }
+    .fin-plan-cell.pos { border-color: rgba(52,211,153,.4); background: var(--emerald-soft); }
+    .fin-plan-cell.neg { border-color: rgba(248,113,113,.4); background: var(--red-soft); }
+    .fin-plan-lbl { font-size: 11px; color: var(--muted); font-weight: 700; }
+    .fin-plan-val { font-size: 15px; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; direction: ltr; unicode-bidi: isolate; }
+    .fin-plan-sub { font-size: 10px; color: var(--muted); line-height: 1.3; }
+    .fin-plan-list { display: flex; flex-direction: column; gap: 6px; }
+    .fin-plan-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: var(--box-bg); border: 1px solid var(--border); border-radius: 12px;
+      padding: 8px 10px; cursor: pointer; transition: border-color .15s ease;
+    }
+    .fin-plan-row:active { border-color: var(--accent-border); }
+    .fin-plan-row.disabled { opacity: 0.58; }
+    .fin-plan-row-title { font-size: 12.5px; font-weight: 700; color: var(--ink); word-break: break-word; }
+    .fin-plan-row-sub { font-size: 10.5px; color: var(--muted); }
+    .fin-plan-row-end { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .fin-plan-sec-lbl { font-size: 11px; font-weight: 700; color: var(--muted); margin-top: 2px; }
+    .fin-plan-add-btn {
+      border: 1px solid var(--accent-border); background: var(--accent-soft); color: var(--accent);
+      border-radius: 999px; padding: 4px 10px; font-family: inherit; font-size: 11.5px; font-weight: 700; cursor: pointer; white-space: nowrap;
+    }
+    .fin-plan-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; background: var(--box-bg); border: 1px solid var(--border); border-radius: 11px; padding: 3px; }
+    .fin-plan-tab {
+      border: 1px solid transparent; background: transparent; color: var(--muted);
+      border-radius: 8px; padding: 6px; font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .fin-plan-tab.active { background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent); }
+    .fin-cat-row.no-spend { opacity: 0.88; }
+
+    /* Per-type Tuya Cards & Multi-Window Device Schedule Editor (v1.6.8) */
+    .tuya-dev-card {
+      background: var(--box-bg); border: 1px solid var(--border); border-radius: 14px;
+      padding: 10px 11px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .tuya-dev-card.is-on { border-color: var(--accent-border); background: var(--accent-soft); }
+    .tuya-dev-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .tuya-dev-meta { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .tuya-dev-ico { width: 32px; height: 32px; border-radius: 10px; background: var(--card-2); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+    .tuya-dev-name { font-size: 13.5px; font-weight: 800; color: var(--ink); word-break: break-word; }
+    .tuya-sub-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+    .tuya-sub-chip {
+      border: 1px solid var(--border-strong); background: var(--card-2); color: var(--ink);
+      border-radius: 10px; padding: 5px 10px; font-family: inherit; font-size: 11.5px; font-weight: 700; cursor: pointer;
+    }
+    .tuya-sub-chip.active { border-color: var(--accent-border); background: var(--accent-soft); color: var(--accent); }
+    .ir-ac-box {
+      background: var(--box-bg); border: 1px solid var(--border); border-radius: 14px;
+      padding: 10px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .ir-ac-box.is-on { border-color: var(--accent-border); }
+    .sc-dev-summary {
+      background: var(--box-bg); border: 1px solid var(--border); border-radius: 13px;
+      padding: 9px 11px; display: flex; flex-direction: column; gap: 5px; cursor: pointer;
+    }
+    .sc-dev-summary:active { border-color: var(--accent-border); }
+    .sc-dev-summary-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; font-weight: 800; }
+    .sc-dev-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+    .sc-win-chip {
+      font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+      border: 1px solid var(--border-strong); background: var(--card-2); color: var(--ink);
+    }
+    .sc-dev-picker { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+    .sc-pick-btn {
+      border: 1px solid var(--border-strong); background: var(--card-2); color: var(--ink);
+      border-radius: 11px; padding: 8px 9px; font-family: inherit; font-size: 12px; font-weight: 700;
+      display: flex; align-items: center; gap: 6px; cursor: pointer; text-align: right; min-width: 0;
+    }
+    .sc-pick-btn:active { border-color: var(--accent-border); background: var(--accent-soft); }
+    .sc-pick-btn span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .dev-win-row {
+      background: var(--box-bg); border: 1px solid var(--border-strong); border-radius: 13px;
+      padding: 9px; display: flex; flex-direction: column; gap: 7px;
+    }
+    .dev-win-top { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+    .dev-win-day {
+      height: 34px; border-radius: 9px; border: 1px solid var(--border-strong);
+      background: var(--card-2); color: var(--ink); font-family: inherit; font-size: 12px; font-weight: 700; padding: 0 6px;
+    }
+    .dev-win-times { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .dev-win-time-field { display: flex; flex-direction: column; gap: 2px; font-size: 10.5px; color: var(--muted); font-weight: 700; }
+    .dev-win-time-field input {
+      height: 34px; border-radius: 9px; border: 1px solid var(--border-strong);
+      background: var(--card-2); color: var(--ink); padding: 0 6px; font-family: inherit; font-size: 12.5px; width: 100%;
+    }
+    .dev-win-btns { display: flex; align-items: center; gap: 4px; margin-right: auto; }
+    .dev-win-ico-btn {
+      width: 32px; height: 32px; border-radius: 9px; border: 1px solid var(--border-strong);
+      background: var(--card-2); color: var(--ink); font-size: 14px; font-weight: 800; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .dev-win-ico-btn.add { border-color: var(--accent-border); background: var(--accent-soft); color: var(--accent); }
+    .dev-win-ico-btn.del { border-color: rgba(248,113,113,.4); background: var(--red-soft); color: var(--red); }
+    .dev-win-ico-btn.cfg.active { border-color: var(--accent-border); background: var(--accent-soft); color: var(--accent); }
+    .dev-win-drawer {
+      background: var(--card-2); border: 1px solid var(--border); border-radius: 11px;
+      padding: 8px; display: flex; flex-direction: column; gap: 7px;
+    }
+    .dev-win-summary-bar { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 11px; color: var(--muted); font-weight: 700; }
+    .sc-editor-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .sc-back-btn {
+      border: 1px solid var(--border-strong); background: var(--card-2); color: var(--ink);
+      border-radius: 10px; padding: 6px 10px; font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap;
+    }
+    .sc-editor-title { font-size: 14px; font-weight: 800; color: var(--ink); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   </style>
 </head>
 <body>
@@ -1089,6 +1200,21 @@
 
         <div id="finBody" style="display:none;flex-direction:column;gap:12px;">
           <div class="fin-kpi-grid" id="finKpiGrid"></div>
+
+          <article class="card" id="finPlanCard" style="display:none;">
+            <div class="card-head">
+              <div class="card-title-wrap">
+                <div class="card-ico">📐</div>
+                <div>
+                  <div class="card-title">תכנון החודש</div>
+                  <div class="card-sub">הכנסות קבועות ומשתנות צפויות מול ממוצע/יעדים</div>
+                </div>
+              </div>
+              <button type="button" class="fin-plan-add-btn" id="finPlanAddBtn">+ הכנסה צפויה</button>
+            </div>
+            <div class="fin-plan-grid" id="finPlanSummary"></div>
+            <div id="finPlanBody" class="fin-plan-list"></div>
+          </article>
 
           <article class="card" id="finPromptsCard" style="display:none;">
             <div class="card-head">
@@ -1550,6 +1676,43 @@
     </div>
   </div>
 
+  <!-- Monthly Income Plan Modal (v1.6.7) -->
+  <div class="modal-backdrop" id="finIncomePlanModal">
+    <div class="modal-card" style="max-width:400px;">
+      <h2 id="finIpTitle">📐 תכנון הכנסה</h2>
+      <div class="card-sub" id="finIpMeta"></div>
+      <div class="fin-plan-tabs" id="finIpModeTabs" style="display:none;">
+        <button type="button" class="fin-plan-tab active" data-ip-mode="variable">הכנסה משתנה החודש</button>
+        <button type="button" class="fin-plan-tab" data-ip-mode="custom_regular">הכנסה קבועה חדשה</button>
+      </div>
+      <div class="field">
+        <label for="finIpLabel">שם / תיאור ההכנסה</label>
+        <input type="text" id="finIpLabel" placeholder="למשל: משכורת, החזר מס, בונוס..." maxlength="80" />
+      </div>
+      <div class="field">
+        <label for="finIpAmount">סכום צפוי (₪)</label>
+        <input type="number" id="finIpAmount" min="0" step="50" placeholder="למשל: 5000" />
+      </div>
+      <div class="field" id="finIpScopeWrap" style="display:none;">
+        <label for="finIpScope">טווח העדכון</label>
+        <select id="finIpScope">
+          <option value="month">לחודש נוכחי בלבד</option>
+          <option value="permanent">קבוע לכל חודש</option>
+        </select>
+      </div>
+      <div class="field" id="finIpNoteWrap" style="display:none;">
+        <label for="finIpNote">הערה (אופציונלי)</label>
+        <input type="text" id="finIpNote" placeholder="למשל: צפוי ב־15 לחודש" maxlength="120" />
+      </div>
+      <label class="check-row" id="finIpEnabledWrap" style="display:none;"><input type="checkbox" id="finIpEnabled" checked /> כלול בתכנון החודשי</label>
+      <div style="display:flex;gap:8px;">
+        <button type="button" class="primary-btn" id="finIpSaveBtn">שמור</button>
+        <button type="button" class="ghost-btn" id="finIpDeleteBtn" style="height:42px;width:110px;display:none;">איפוס / מחיקה</button>
+      </div>
+      <button type="button" class="ghost-btn" id="finIpCloseBtn">ביטול</button>
+    </div>
+  </div>
+
   <!-- Maaser Settings Modal (v1.4) -->
   <div class="modal-backdrop" id="maaserSettingsModal">
     <div class="modal-card">
@@ -1721,101 +1884,70 @@
     </div>
   </div>
 
-  <!-- Unified Schedule Center & Shabbat Board Modal (v1.6) -->
+  <!-- Unified Schedule Center & Per-Device Multi-Window Shabbat Board (v1.6.8) -->
   <div class="modal-backdrop" id="scheduleCenterModal">
-    <div class="modal-card" style="max-width:500px;">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-        <h2>⏰ תזמונים ולוח שבת</h2>
-        <span class="pill" id="scCenterShabbatBadge">כבוי</span>
-      </div>
-      <div class="sched-tabs">
-        <button type="button" class="sched-tab active" data-spane="spaneShabbat">🕯 לוח שבת</button>
-        <button type="button" class="sched-tab" data-spane="spaneRegular">⏰ ימים וחלונות</button>
-        <button type="button" class="sched-tab" data-spane="spaneOther">🤖 רימון ומצלמה</button>
+    <div class="modal-card" style="max-width:520px;">
+      <!-- View 1: Overview & Device Picker -->
+      <div id="scOverviewView" style="display:flex;flex-direction:column;gap:10px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <h2>⏰ תזמונים ולוח שבת</h2>
+          <span class="pill" id="scCenterShabbatBadge">כבוי</span>
+        </div>
+        <div class="sched-tabs">
+          <button type="button" class="sched-tab active" data-spane="spaneShabbat">🕯 לוח שבת</button>
+          <button type="button" class="sched-tab" data-spane="spaneRegular">⏰ ימים רגילים</button>
+          <button type="button" class="sched-tab" data-spane="spaneOther">🤖 רימון ומצלמה</button>
+        </div>
+
+        <!-- Shabbat Board Pane -->
+        <div class="sched-pane active" id="spaneShabbat">
+          <div class="shabbat-banner" id="shabbatToggleCard">
+            <div>
+              <div style="font-size:13.5px;font-weight:800;">🕯 לוח שבת מרכזי</div>
+              <div class="card-sub">כשמופעל, החלונות למטה רצים גם בשבת</div>
+            </div>
+            <button type="button" class="power-btn" id="shabbatBoardToggleBtn">כבוי</button>
+          </div>
+          <div id="shabbatDevicesSummary" style="display:flex;flex-direction:column;gap:6px;"></div>
+          <div class="card-sub" style="font-weight:700;margin-top:2px;">בחר מכשיר להגדרת חלונות שבת:</div>
+          <div class="sc-dev-picker" id="shabbatDevicePicker"></div>
+        </div>
+
+        <!-- Regular Schedules Pane -->
+        <div class="sched-pane" id="spaneRegular">
+          <div id="regularDevicesSummary" style="display:flex;flex-direction:column;gap:6px;"></div>
+          <div class="card-sub" style="font-weight:700;margin-top:2px;">בחר מכשיר להגדרת חלונות קבועים:</div>
+          <div class="sc-dev-picker" id="regularDevicePicker"></div>
+        </div>
+
+        <!-- Rimon & Camera Pane -->
+        <div class="sched-pane" id="spaneOther">
+          <div class="card-sub" style="font-weight:700;">🤖 תזמוני רימון:</div>
+          <div id="scCenterVacList" style="display:flex;flex-direction:column;gap:5px;"></div>
+          <button type="button" class="ctrl-chip" id="scCenterOpenVacBtn">+ נהל תזמוני רימון</button>
+          <div class="card-sub" style="font-weight:700;margin-top:6px;">📷 חלונות התראות מצלמה:</div>
+          <div id="scCenterCamList" style="display:flex;flex-direction:column;gap:5px;"></div>
+          <button type="button" class="ctrl-chip" id="scCenterOpenCamBtn">+ הוסף חלון מצלמה</button>
+        </div>
+
+        <button type="button" class="ghost-btn" id="scCenterCloseBtn">סגור</button>
       </div>
 
-      <!-- Shabbat Board Pane -->
-      <div class="sched-pane active" id="spaneShabbat">
-        <div class="shabbat-banner" id="shabbatToggleCard">
-          <div>
-            <div style="font-size:13.5px;font-weight:800;">🕯 לוח שבת מרכזי</div>
-            <div class="card-sub">כשמופעל, החלונות למטה רצים גם בשבת</div>
-          </div>
-          <button type="button" class="power-btn" id="shabbatBoardToggleBtn">כבוי</button>
+      <!-- View 2: Per-Device Multi-Window Editor -->
+      <div id="scDeviceEditorView" style="display:none;flex-direction:column;gap:10px;">
+        <div class="sc-editor-head">
+          <button type="button" class="sc-back-btn" id="scEditorBackBtn">→ חזרה</button>
+          <div class="sc-editor-title" id="scEditorTitle">מכשיר</div>
+          <span class="pill info" id="scEditorBoardPill">🕯 שבת</span>
         </div>
-        <div id="shabbatList" style="display:flex;flex-direction:column;gap:6px;"></div>
-      </div>
-
-      <!-- Regular Schedules Pane -->
-      <div class="sched-pane" id="spaneRegular">
-        <div id="regularSchedList" style="display:flex;flex-direction:column;gap:6px;"></div>
-      </div>
-
-      <!-- Shared Add/Edit Form for Shabbat & Regular -->
-      <div class="ctrl-box" id="unifiedSchedFormBox" style="flex-direction:column;align-items:stretch;padding:10px;gap:7px;">
-        <div class="card-sub" style="font-weight:700;" id="hsFormTitle">הוספת חלון חדש</div>
-        <div class="field-row-2">
-          <div class="field"><label for="hsTargetType">מכשיר / פעולה</label>
-            <select id="hsTargetType">
-              <option value="electra_ac">מזגן אלקטרה</option>
-              <option value="tuya_switch">תאורה ושקע</option>
-              <option value="ir_ac">מזגן שלט</option>
-              <option value="scene">קיצור שמור</option>
-            </select>
-          </div>
-          <div class="field"><label for="hsDeviceSelect">בחר</label>
-            <select id="hsDeviceSelect"></select>
-          </div>
-        </div>
-        <div class="field"><label for="hsName">שם קצר</label><input id="hsName" placeholder="למשל: מזגן סלון שבת בוקר" /></div>
-        <div class="field-row-2">
-          <div class="field"><label for="hsStartTime">שעת הפעלה</label><input type="time" id="hsStartTime" value="16:30" /></div>
-          <div class="field"><label for="hsEndTime">כיבוי אוטומטי (רשות)</label><input type="time" id="hsEndTime" value="23:30" /></div>
-        </div>
-        <div id="hsAcOpts" class="field-row-2">
-          <div class="field"><label for="hsAcMode">מצב מזגן</label>
-            <select id="hsAcMode"><option value="HEAT">חימום</option><option value="COOL">קירור</option><option value="FAN">אוורור</option><option value="DRY">ייבוש</option></select>
-          </div>
-          <div class="field"><label for="hsAcTemp">טמפ'</label><input type="number" id="hsAcTemp" min="16" max="30" value="24" /></div>
-        </div>
-        <label class="check-row" id="hsShabatModeWrap"><input type="checkbox" id="hsAcShabat" /> הפעל מצב שבת במזגן</label>
-        <div id="hsShabbatDaysWrap">
-          <div class="card-sub" style="margin-bottom:4px;">ימים בשבת:</div>
-          <div class="chip-group">
-            <button type="button" class="ctrl-chip room-pill active" data-sday="5">ערב שבת (ו')</button>
-            <button type="button" class="ctrl-chip room-pill active" data-sday="6">יום שבת (ש')</button>
-          </div>
-        </div>
-        <div id="hsRegularDaysWrap" style="display:none;">
-          <div class="card-sub" style="margin-bottom:4px;">ימים בשבוע:</div>
-          <div class="days-grid" id="hsDaysGrid">
-            <button type="button" class="day-btn active" data-d="0">א'</button>
-            <button type="button" class="day-btn active" data-d="1">ב'</button>
-            <button type="button" class="day-btn active" data-d="2">ג'</button>
-            <button type="button" class="day-btn active" data-d="3">ד'</button>
-            <button type="button" class="day-btn active" data-d="4">ה'</button>
-            <button type="button" class="day-btn" data-d="5">ו'</button>
-            <button type="button" class="day-btn" data-d="6">ש'</button>
-          </div>
-          <label class="check-row" style="margin-top:6px;"><input type="checkbox" id="hsSkipShabbat" checked /> דלג בשבת ובחג</label>
-        </div>
-        <div style="display:flex;gap:6px;">
-          <button type="button" class="primary-btn" id="hsSaveBtn" style="height:38px;font-size:13px;">שמור חלון</button>
-          <button type="button" class="ghost-btn" id="hsCancelEditBtn" style="width:90px;display:none;">ביטול</button>
+        <div class="card-sub" id="scEditorHint">הוסף שורות עם + והסר עם −. אפשר להשאיר רק שעת הדלקה או רק שעת כיבוי.</div>
+        <div id="devWinRows" style="display:flex;flex-direction:column;gap:8px;"></div>
+        <button type="button" class="ctrl-chip" id="scAddWinRowBtn" style="align-self:flex-start;">+ הוסף חלון נוסף</button>
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="primary-btn" id="scSaveDeviceWinsBtn">שמור חלונות למכשיר</button>
+          <button type="button" class="ghost-btn" id="scClearDeviceWinsBtn" style="height:42px;width:96px;">נקה הכל</button>
         </div>
       </div>
-
-      <!-- Rimon & Camera Pane -->
-      <div class="sched-pane" id="spaneOther">
-        <div class="card-sub" style="font-weight:700;">🤖 תזמוני רימון:</div>
-        <div id="scCenterVacList" style="display:flex;flex-direction:column;gap:5px;"></div>
-        <button type="button" class="ctrl-chip" id="scCenterOpenVacBtn">+ נהל תזמוני רימון</button>
-        <div class="card-sub" style="font-weight:700;margin-top:6px;">📷 חלונות התראות מצלמה:</div>
-        <div id="scCenterCamList" style="display:flex;flex-direction:column;gap:5px;"></div>
-        <button type="button" class="ctrl-chip" id="scCenterOpenCamBtn">+ הוסף חלון מצלמה</button>
-      </div>
-
-      <button type="button" class="ghost-btn" id="scCenterCloseBtn">סגור</button>
     </div>
   </div>
 
@@ -1856,7 +1988,46 @@
     };
     const ALARM_HEB = { armed: "יציאה", home: "בית", disarmed: "מנוטרלת" };
     const DAY_HEB = ["א'", "ב'", "ג'", "ד'", "ה'", "ו'", "ש'"];
-    const FAULT_MAP = { 68: "מיכל מים מלוכלכים מלא" };
+    const FAULT_MAP = {
+      76: "מיכל מים מלוכלכים לא מחובר",
+      86: "מיכל מים מלוכלכים מלא",
+      106: "מיכל מים מלוכלכים — לרוקן ולבדוק",
+      108: "מיכל מים מלוכלכים מלא",
+      109: "מיכל מים מלוכלכים חסום",
+      110: "תקלת שאיבת מים מלוכלכים בעמדה",
+      118: "מיכל מים מלוכלכים מלא",
+      214: "מיכל מים מלוכלכים מלא",
+      10: "מיכל מים נקיים ריק",
+      105: "מיכל מים נקיים חסר או לא יושב טוב",
+      107: "מיכל מים נקיים ריק",
+      116: "מיכל מים נקיים ריק",
+      213: "מיכל מים נקיים ריק",
+      101: "שקית אבק בעמדה מלאה",
+      104: "שקית אבק בעמדה מלאה",
+      121: "שקית אבק בעמדה מלאה",
+      119: "הצפה במגש הניקוי בעמדה",
+      124: "תקלה במגש הניקוי בעמדה",
+      125: "סתימה בניקוז העמדה",
+      12: "מברשת ראשית תקועה",
+      13: "מברשת צד תקועה",
+      47: "רימון חסום",
+      63: "רימון חסום",
+      64: "רימון חסום",
+      80: "רימון תקוע",
+      81: "רימון תקוע",
+      90: "רימון תקוע",
+      91: "רימון תקוע",
+      92: "רימון תקוע",
+      93: "רימון תקוע",
+      94: "רימון תקוע",
+      95: "רימון תקוע",
+      96: "רימון תקוע",
+      97: "רימון תקוע",
+      98: "רימון תקוע",
+      99: "רימון תקוע",
+      200: "רימון תקוע",
+      226: "רימון חסום",
+    };
 
     let appState = null;
     let activeTab = "home";
@@ -1870,7 +2041,8 @@
     let finLoadingFlag = false;
     let expandedCats = new Set();
     let activeInsight = null;
-    const LS_FIN_CACHE_PREFIX = "rl_fin_cache_v163_";
+    const LS_FIN_CACHE_PREFIX = "rl_fin_cache_v167_";
+    let activeIpState = null;
     let recatTarget = null;
     let activeReimbItem = null;
     let activeReimbPickedMap = new Map();
@@ -2194,23 +2366,83 @@
       renderElectraCards(acs);
       renderClimateStrip(snap.climate_sensors || []);
 
-      // 2. IR Remotes
+      // 2. IR ACs (full controls) & other IR remotes
       const irEl = $("irList");
       const rems = snap.ir_remotes || [];
       if (!rems.length) {
-        irEl.innerHTML = `<div class="card-sub">יטען לאחר איפוס מכסת טויה.</div>`;
+        irEl.innerHTML = `<div class="card-sub">${sum.tuya_quota_suspended ? "יטען לאחר איפוס מכסת טויה." : "אין שלטי אינפרה־אדום מוגדרים."}</div>`;
       } else {
         irEl.innerHTML = "";
+        const IR_MODE_NUM = { 0: "COOL", 1: "HEAT", 2: "AUTO", 3: "FAN", 4: "DRY" };
+        const IR_FAN_NUM = { 0: "AUTO", 1: "LOW", 2: "MED", 3: "HIGH" };
         rems.forEach((r) => {
-          const row = document.createElement("div");
-          row.className = "watch-item";
-          row.innerHTML = `<strong>${r.remote_name}</strong><div style="display:flex;gap:5px;"><button data-ir="on" style="border-color:var(--accent-border);background:var(--accent-soft);color:var(--accent);">הדלק</button><button data-ir="off">כבה</button></div>`;
-          row.querySelectorAll("button").forEach((b) => {
-            b.onclick = () => withButtonBusy(b, `${r.remote_name}...`, $("cardIr"), () =>
-              apiFetch("/api/home/ir-ac", { method: "POST", body: JSON.stringify({ device_name: r.remote_name, power: b.dataset.ir }) })
-            );
-          });
-          irEl.appendChild(row);
+          if (r.is_ac) {
+            const st = r.ac_state || {};
+            const isOn = Number(st.power ?? 0) === 1;
+            const curTemp = Number.isFinite(Number(st.temp)) ? Math.max(16, Math.min(30, parseInt(st.temp, 10))) : 24;
+            const curMode = IR_MODE_NUM[st.mode] || "COOL";
+            const curFan = IR_FAN_NUM[st.wind] || "AUTO";
+            const box = document.createElement("div");
+            box.className = "ir-ac-box" + (isOn ? " is-on" : "");
+            box.innerHTML = `
+              <div class="tuya-dev-head">
+                <div class="tuya-dev-meta">
+                  <div class="tuya-dev-ico">${isOn ? (curMode === "HEAT" ? "🔥" : "❄️") : "🌡️"}</div>
+                  <div>
+                    <div class="tuya-dev-name">${escHtml(r.remote_name)}</div>
+                    <div class="card-sub">${escHtml(r.ir_name || "שלט חכם")}${r.ir_online === false ? " · מנותק" : ""}</div>
+                  </div>
+                </div>
+                <button type="button" class="power-btn ${isOn ? "is-on" : ""}" data-ir-act="power">${isOn ? "דלוק" : "כבוי"}</button>
+              </div>
+              <div class="ctrl-row-ac">
+                <div class="ac-stepper">
+                  <button type="button" class="step-btn" data-ir-act="minus" aria-label="הורד">−</button>
+                  <div class="ac-temp-val">${curTemp}°</div>
+                  <button type="button" class="step-btn" data-ir-act="plus" aria-label="העלה">+</button>
+                </div>
+                <div class="ctrl-box" title="מצב עבודה">
+                  ${Object.entries(MODE_META).map(([m, [ico, lbl]]) =>
+                    `<button type="button" class="ico-chip ${isOn && curMode === m ? "active" : ""}" data-ir-mode="${m}" title="${lbl}"><span>${ico}</span><span class="micro">${lbl}</span></button>`
+                  ).join("")}
+                </div>
+              </div>
+              <div class="ctrl-box" title="מאוורר">
+                ${Object.entries(FAN_META).map(([f, [ico, lbl]]) =>
+                  `<button type="button" class="ico-chip ${isOn && curFan === f ? "active" : ""}" data-ir-fan="${f}" title="מאוורר ${lbl}"><span>${ico}</span><span class="micro">${lbl}</span></button>`
+                ).join("")}
+              </div>
+            `;
+            const sendIrPatch = (btn, label, patch) =>
+              withButtonBusy(btn, label, box, async () => {
+                const res = await apiFetch("/api/home/ir-ac", {
+                  method: "POST",
+                  body: JSON.stringify({ device_name: r.remote_name, ...patch }),
+                });
+                if (res.state) renderState(res.state);
+                return res;
+              });
+            box.querySelector('[data-ir-act="power"]').onclick = (e) => sendIrPatch(e.currentTarget, isOn ? `מכבה ${r.remote_name}...` : `מדליק ${r.remote_name}...`, { power: isOn ? "off" : "on" });
+            box.querySelector('[data-ir-act="minus"]').onclick = (e) => sendIrPatch(e.currentTarget, `מוריד ב${r.remote_name}...`, { power: "on", mode: curMode, temperature: Math.max(16, curTemp - 1), fan: curFan });
+            box.querySelector('[data-ir-act="plus"]').onclick = (e) => sendIrPatch(e.currentTarget, `מעלה ב${r.remote_name}...`, { power: "on", mode: curMode, temperature: Math.min(30, curTemp + 1), fan: curFan });
+            box.querySelectorAll("[data-ir-mode]").forEach((b) => {
+              b.onclick = () => sendIrPatch(b, `${r.remote_name} → ${MODE_META[b.dataset.irMode][1]}`, { power: "on", mode: b.dataset.irMode, temperature: curTemp, fan: curFan });
+            });
+            box.querySelectorAll("[data-ir-fan]").forEach((b) => {
+              b.onclick = () => sendIrPatch(b, `מאוורר ${r.remote_name} → ${FAN_META[b.dataset.irFan][1]}`, { power: "on", mode: curMode, temperature: curTemp, fan: b.dataset.irFan });
+            });
+            irEl.appendChild(box);
+          } else {
+            const row = document.createElement("div");
+            row.className = "watch-item";
+            row.innerHTML = `<div style="display:flex;align-items:center;gap:6px;"><span>${/מפזר|חימום|תנור/.test(r.remote_name) ? "🔥" : "📡"}</span><strong>${escHtml(r.remote_name)}</strong></div><div style="display:flex;gap:5px;"><button type="button" data-ir="on" style="border-color:var(--accent-border);background:var(--accent-soft);color:var(--accent);">הדלק</button><button type="button" data-ir="off">כבה</button></div>`;
+            row.querySelectorAll("button").forEach((b) => {
+              b.onclick = () => withButtonBusy(b, `${r.remote_name}...`, $("cardIr"), () =>
+                apiFetch("/api/home/ir-ac", { method: "POST", body: JSON.stringify({ device_name: r.remote_name, power: b.dataset.ir }) })
+              );
+            });
+            irEl.appendChild(row);
+          }
         });
       }
 
@@ -2234,15 +2466,17 @@
         const activeSchedCount = (snap.vacuum_schedules || []).filter((s) => s.enabled).length;
         $("vacScheduleBtn").textContent = activeSchedCount ? `⏰ תזמון (${activeSchedCount})` : "⏰ תזמון";
 
-        // Hide cryptic raw #114 when NOT in error status!
+        // Show only real actionable alerts (68/114 are non-blocking flags on X20+).
         const badges = [];
         if (vac.waterbox_installed) badges.push(`<span class="pill info">💧 מיכל מחובר</span>`);
         if (vac.dry_left_minutes > 0) badges.push(`<span class="pill info">🌬 עוד ${vac.dry_left_minutes} דק'</span>`);
         const fCode = Number(vac.fault || 0);
-        if (fCode && FAULT_MAP[fCode]) {
+        if (vac.alert_label) {
+          badges.push(`<span class="pill warn">⚠ ${escHtml(vac.alert_label)}</span>`);
+        } else if (fCode && FAULT_MAP[fCode]) {
           badges.push(`<span class="pill warn">⚠ ${FAULT_MAP[fCode]}</span>`);
-        } else if (fCode && stCode === 4) {
-          badges.push(`<span class="pill danger">⚠ תקלה (${fCode})</span>`);
+        } else if (stCode === 4) {
+          badges.push(`<span class="pill danger">⚠ תקלה${fCode ? ` (${fCode})` : ""}</span>`);
         }
         $("vacBadges").innerHTML = badges.join("");
 
@@ -2366,8 +2600,11 @@
       }
       if ($("sensorsModal").classList.contains("open")) renderSensorsModal();
 
-      // 5. Switches
-      const devs = (snap.tuya_devices || []).filter((d) => d.category !== "mal" && d.category !== "bjq");
+      // 5. Lights, Multi-Plugs & Smart Switches (per-device-type UI, sensors strictly excluded)
+      const NON_SWITCH_CATS = new Set(["mal", "bjq", "ywbj", "sp", "wnykq", "infrared_ac", "infrared_diy", "wsdcg"]);
+      const devs = (snap.tuya_devices || []).filter(
+        (d) => !NON_SWITCH_CATS.has(d.category) && !(/t\s*&\s*h|sensor|חיישן/i.test(d.name || ""))
+      );
       $("switchesCountPill").textContent = `${devs.length}`;
       const sc = $("switchesContainer");
       sc.innerHTML = "";
@@ -2378,19 +2615,66 @@
         devs.forEach((d) => { (byRoom[d.room || "כללי"] = byRoom[d.room || "כללי"] || []).push(d); });
         Object.entries(byRoom).forEach(([room, items]) => {
           const lbl = document.createElement("div"); lbl.className = "room-label"; lbl.textContent = room; sc.appendChild(lbl);
-          const grid = document.createElement("div"); grid.className = "switches-grid";
+          const stack = document.createElement("div"); stack.style.cssText = "display:flex;flex-direction:column;gap:8px;";
           items.forEach((d) => {
-            const tile = document.createElement("button");
-            tile.className = "switch-tile" + (d.is_on ? " is-on" : "");
-            tile.innerHTML = `<div class="sw-top"><span>${d.category === "cz" ? "🔌" : "💡"}</span><span class="pill ${d.is_on ? "on" : ""}">${d.is_on ? "פעיל" : "כבוי"}</span></div><div class="sw-name">${d.name}</div><div class="sw-meta">${d.power_w ? d.power_w + "W" : (d.is_on ? "דלוק" : "כבוי")}</div>`;
-            tile.onclick = () => withButtonBusy(tile, `${d.name}...`, $("cardSwitches"), async () => {
-              const res = await apiFetch("/api/home/switch", { method: "POST", body: JSON.stringify({ device_name: d.name, state: d.is_on ? "off" : "on" }) });
-              if (res.state) renderState(res.state);
-              return res;
+            const kind = d.device_kind || (d.category === "dj" ? "light" : d.category === "pc" ? "multi_plug" : d.category === "cz" ? "plug" : "switch");
+            const isOn = Boolean(d.is_on);
+            const ico = kind === "light" || d.category === "tdq" && /תאור|מנור|אור/.test(d.name || "") ? "💡" : "🔌";
+            const metaParts = [];
+            if (d.online === false) metaParts.push("מנותק");
+            if (d.power_w !== null && d.power_w !== undefined) metaParts.push(`${d.power_w}W`);
+            if (kind === "light" && d.brightness_pct) metaParts.push(`בהירות ${d.brightness_pct}%`);
+            const card = document.createElement("div");
+            card.className = "tuya-dev-card" + (isOn ? " is-on" : "");
+            const sendSw = (btn, label, payload) =>
+              withButtonBusy(btn, label, card, async () => {
+                const res = await apiFetch("/api/home/switch", { method: "POST", body: JSON.stringify({ device_name: d.name, ...payload }) });
+                if (res.state) renderState(res.state);
+                return res;
+              });
+
+            let extraHtml = "";
+            if (kind === "light") {
+              extraHtml = `
+                <div class="tuya-sub-chips">
+                  ${[25, 50, 75, 100].map((pct) => `<button type="button" class="tuya-sub-chip ${d.brightness_pct && Math.abs(d.brightness_pct - pct) <= 12 ? "active" : ""}" data-bri="${pct}">${pct}%</button>`).join("")}
+                  <button type="button" class="tuya-sub-chip" data-ct="0">חם</button>
+                  <button type="button" class="tuya-sub-chip" data-ct="50">לבן</button>
+                  <button type="button" class="tuya-sub-chip" data-ct="100">קר</button>
+                </div>`;
+            } else if (kind === "multi_plug" && Array.isArray(d.switches) && d.switches.length > 1) {
+              extraHtml = `<div class="tuya-sub-chips">${d.switches.map((sw) =>
+                `<button type="button" class="tuya-sub-chip ${sw.is_on ? "active" : ""}" data-dp="${escHtml(sw.code)}" data-dpon="${sw.is_on ? "1" : "0"}">${escHtml(sw.label)}: ${sw.is_on ? "דלוק" : "כבוי"}</button>`
+              ).join("")}</div>`;
+            }
+
+            card.innerHTML = `
+              <div class="tuya-dev-head">
+                <div class="tuya-dev-meta">
+                  <div class="tuya-dev-ico">${ico}</div>
+                  <div style="min-width:0;">
+                    <div class="tuya-dev-name">${escHtml(d.name)}</div>
+                    <div class="card-sub">${escHtml(metaParts.join(" · ") || (isOn ? "פעיל" : "כבוי"))}</div>
+                  </div>
+                </div>
+                <button type="button" class="power-btn ${isOn ? "is-on" : ""}" data-sw-pwr>${isOn ? "דלוק" : "כבוי"}</button>
+              </div>
+              ${extraHtml}
+            `;
+            card.querySelector("[data-sw-pwr]").onclick = (e) => sendSw(e.currentTarget, `${d.name}...`, { state: isOn ? "off" : "on" });
+            card.querySelectorAll("[data-bri]").forEach((b) => {
+              b.onclick = () => sendSw(b, `בהירות ${b.dataset.bri}%...`, { state: "on", brightness: Number(b.dataset.bri) });
             });
-            grid.appendChild(tile);
+            card.querySelectorAll("[data-ct]").forEach((b) => {
+              b.onclick = () => sendSw(b, `גוון אור...`, { state: "on", color_temp: Number(b.dataset.ct) });
+            });
+            card.querySelectorAll("[data-dp]").forEach((b) => {
+              const nextState = b.dataset.dpon === "1" ? "off" : "on";
+              b.onclick = () => sendSw(b, `${d.name}...`, { state: `${b.dataset.dp}=${nextState}` });
+            });
+            stack.appendChild(card);
           });
-          sc.appendChild(grid);
+          sc.appendChild(stack);
         });
       }
     }
@@ -2453,95 +2737,374 @@
       }
     }
 
-    // ---- Unified Schedule Center & Shabbat Board (v1.6) ----
+    // ---- Unified Schedule Center & Per-Device Multi-Window Shabbat Board (v1.6.8) ----
     let activeSchedPane = "spaneShabbat";
-    let editingHomeSchedId = null;
-    let hsRegularDays = new Set([0, 1, 2, 3, 4]);
-    let hsShabbatDays = new Set([5, 6]);
+    let editingDevCtx = null; // { board, target_type, device_name, icon }
+    let editingDevWins = []; // array of window draft objects
 
-    function populateHsDeviceSelect(targetType, selectedVal = "") {
-      const sel = $("hsDeviceSelect");
-      sel.innerHTML = "";
-      let opts = [];
-      if (targetType === "electra_ac") opts = (appState?.electra_acs || []).map((a) => ({ v: a.name, l: a.name }));
-      else if (targetType === "tuya_switch") opts = (appState?.tuya_devices || []).filter((d) => d.category !== "mal" && d.category !== "bjq").map((d) => ({ v: d.name, l: `${d.name} (${d.room || "כללי"})` }));
-      else if (targetType === "ir_ac") opts = (appState?.ir_remotes || []).map((r) => ({ v: r.remote_name, l: r.remote_name }));
-      else if (targetType === "scene") opts = (getConfig().scenes || []).map((s) => ({ v: s.command, l: `${s.icon || "⚡"} ${s.name}` }));
-      if (!opts.length) opts = [{ v: "", l: "אין מכשירים טעונים כרגע" }];
-      opts.forEach((o) => {
-        const opt = document.createElement("option");
-        opt.value = o.v; opt.textContent = o.l;
-        if (selectedVal && o.v === selectedVal) opt.selected = true;
-        sel.appendChild(opt);
+    const NON_SW_CATS_SCHED = new Set(["mal", "bjq", "ywbj", "sp", "wnykq", "infrared_ac", "infrared_diy", "wsdcg"]);
+    const MODE_SHORT_HEB = { HEAT: "🔥 חימום", COOL: "❄️ קירור", FAN: "💨 אוורור", DRY: "💧 ייבוש", AUTO: "A אוטו" };
+    const FAN_SHORT_HEB = { AUTO: "אוטו", LOW: "נמוך", MED: "בינוני", HIGH: "גבוה" };
+
+    function getSchedulableDevices() {
+      const list = [];
+      (appState?.electra_acs || []).forEach((ac) => {
+        list.push({ target_type: "electra_ac", device_name: ac.name, icon: "❄️", label: `מזגן ${ac.name}` });
       });
-      const showAc = targetType === "electra_ac" || targetType === "ir_ac";
-      $("hsAcOpts").style.display = showAc ? "grid" : "none";
-      $("hsShabatModeWrap").style.display = targetType === "electra_ac" ? "flex" : "none";
+      (appState?.ir_remotes || []).forEach((r) => {
+        list.push({
+          target_type: "ir_ac",
+          device_name: r.remote_name,
+          icon: r.is_ac ? "📡" : "🔥",
+          label: r.remote_name,
+        });
+      });
+      (appState?.tuya_devices || [])
+        .filter((d) => !NON_SW_CATS_SCHED.has(d.category) && !(/t\s*&\s*h|sensor|חיישן/i.test(d.name || "")))
+        .forEach((d) => {
+          const ico = d.device_kind === "light" ? "💡" : "🔌";
+          list.push({ target_type: "tuya_switch", device_name: d.name, icon: ico, label: d.name });
+        });
+      if (appState?.xiaomi_vacuum) {
+        list.push({ target_type: "xiaomi_vacuum", device_name: "רימון", icon: "🤖", label: "רימון (שואב)" });
+      }
+      return list;
+    }
+
+    function devIconFor(targetType, deviceName) {
+      const hit = getSchedulableDevices().find((d) => d.target_type === targetType && d.device_name === deviceName);
+      if (hit) return hit.icon;
+      if (targetType === "electra_ac") return "❄️";
+      if (targetType === "ir_ac") return "📡";
+      if (targetType === "xiaomi_vacuum") return "🤖";
+      if (targetType === "scene") return "⚡";
+      return "🔌";
+    }
+
+    function fmtWinChip(s) {
+      const dTxt = s.recurring
+        ? (s.board === "shabbat"
+          ? ((s.days || []).includes(5) && (s.days || []).includes(6) ? "ו'+ש'" : (s.days || []).includes(5) ? "ו'" : "ש'")
+          : (s.days || []).map((d) => DAY_HEB[d]).join(","))
+        : (s.date_iso || "חד־פעמי");
+      let tTxt = "";
+      if (s.time_hhmm && s.end_time_hhmm) tTxt = `${s.time_hhmm}–${s.end_time_hhmm}`;
+      else if (s.time_hhmm) tTxt = `הדלקה ${s.time_hhmm}`;
+      else if (s.end_time_hhmm) tTxt = `כיבוי ${s.end_time_hhmm}`;
+      let extra = "";
+      const p = s.params || {};
+      if ((s.target_type === "electra_ac" || s.target_type === "ir_ac") && p.power !== "off" && s.time_hhmm) {
+        const m = MODE_SHORT_HEB[p.mode] || "";
+        const tmp = p.temperature ? `${p.temperature}°` : "";
+        const fn = p.fan ? (FAN_SHORT_HEB[p.fan] || p.fan) : "";
+        const sh = p.shabat === "on" ? " · שבת" : "";
+        extra = ` · ${[m, tmp, fn].filter(Boolean).join(" ")}${sh}`;
+      } else if (s.target_type === "xiaomi_vacuum" && s.time_hhmm) {
+        extra = (p.rooms && p.rooms.length) ? ` · ${p.rooms.join(",")}` : " · כל הבית";
+      }
+      return `${dTxt} · ${tTxt}${extra}`;
+    }
+
+    function newDraftWindow(board, targetType, copyFrom = null) {
+      const defDays = copyFrom && Array.isArray(copyFrom.days) && copyFrom.days.length
+        ? [...copyFrom.days]
+        : (board === "shabbat" ? [5, 6] : [0, 1, 2, 3, 4]);
+      const baseParams = copyFrom && copyFrom.params
+        ? JSON.parse(JSON.stringify(copyFrom.params))
+        : (targetType === "electra_ac"
+          ? { power: "on", mode: "HEAT", temperature: 24, fan: "AUTO", shabat: "off" }
+          : targetType === "ir_ac"
+            ? { power: "on", mode: "HEAT", temperature: 24, fan: "AUTO" }
+            : targetType === "xiaomi_vacuum"
+              ? { rooms: [], suction: "strong", mop_level: "medium" }
+              : { state: "on" });
+      return {
+        id: "",
+        enabled: true,
+        days: defDays,
+        time_hhmm: "",
+        end_time_hhmm: "",
+        skip_shabbat: board !== "shabbat",
+        params: baseParams,
+        _openCfg: false,
+      };
+    }
+
+    function openDeviceWindowEditor(board, targetType, deviceName, icon = "") {
+      editingDevCtx = {
+        board: board === "shabbat" ? "shabbat" : "regular",
+        target_type: targetType,
+        device_name: deviceName,
+        icon: icon || devIconFor(targetType, deviceName),
+      };
+      const existing = (appState?.home_schedules || []).filter(
+        (s) => (s.board || "regular") === editingDevCtx.board && s.target_type === targetType && s.device_name === deviceName
+      );
+      editingDevWins = existing.length
+        ? existing.map((s) => ({
+            id: s.id || "",
+            enabled: s.enabled !== false,
+            days: Array.isArray(s.days) && s.days.length ? [...s.days] : (editingDevCtx.board === "shabbat" ? [5, 6] : [0, 1, 2, 3, 4]),
+            time_hhmm: s.time_hhmm || "",
+            end_time_hhmm: s.end_time_hhmm || "",
+            skip_shabbat: s.skip_shabbat !== false,
+            params: JSON.parse(JSON.stringify(s.params || {})),
+            _openCfg: false,
+          }))
+        : [newDraftWindow(editingDevCtx.board, targetType)];
+
+      $("scEditorTitle").textContent = `${editingDevCtx.icon} ${deviceName}`;
+      $("scEditorBoardPill").textContent = editingDevCtx.board === "shabbat" ? "🕯 לוח שבת" : "⏰ ימים רגילים";
+      $("scOverviewView").style.display = "none";
+      $("scDeviceEditorView").style.display = "flex";
+      renderDeviceWindowRows();
+    }
+
+    function closeDeviceWindowEditor() {
+      editingDevCtx = null;
+      editingDevWins = [];
+      $("scDeviceEditorView").style.display = "none";
+      $("scOverviewView").style.display = "flex";
+      renderScheduleCenter();
+    }
+
+    function fmtParamsLine(targetType, params) {
+      const p = params || {};
+      if (targetType === "electra_ac" || targetType === "ir_ac") {
+        return [
+          MODE_SHORT_HEB[p.mode || "HEAT"] || p.mode,
+          `${p.temperature || 24}°`,
+          `מאוורר ${FAN_SHORT_HEB[p.fan || "AUTO"] || p.fan}`,
+          p.shabat === "on" ? "מצב שבת" : "",
+        ].filter(Boolean).join(" · ");
+      }
+      if (targetType === "xiaomi_vacuum") {
+        const rms = (p.rooms && p.rooms.length) ? p.rooms.join(", ") : "כל הבית";
+        return `${rms} · שאיבה ${p.suction || "strong"} · מים ${p.mop_level || "medium"}`;
+      }
+      return "";
+    }
+
+    function renderDeviceWindowRows() {
+      const host = $("devWinRows");
+      if (!editingDevCtx) return;
+      const { board, target_type: tType } = editingDevCtx;
+      const hasMultiFn = tType === "electra_ac" || tType === "ir_ac" || tType === "xiaomi_vacuum";
+      if (!editingDevWins.length) {
+        host.innerHTML = `<div class="card-sub" style="text-align:center;padding:8px;">אין חלונות למכשיר — לחץ למטה להוסיף חלון.</div>`;
+        return;
+      }
+      host.innerHTML = "";
+      editingDevWins.forEach((w, idx) => {
+        const row = document.createElement("div");
+        row.className = "dev-win-row";
+        const isSh = board === "shabbat";
+        const shDayKey = (w.days.includes(5) && w.days.includes(6)) ? "5,6" : (w.days.includes(5) ? "5" : "6");
+
+        let dayHtml = "";
+        if (isSh) {
+          dayHtml = `<select class="dev-win-day" data-sh-day>
+            <option value="5,6" ${shDayKey === "5,6" ? "selected" : ""}>ו' + ש'</option>
+            <option value="5" ${shDayKey === "5" ? "selected" : ""}>ערב שבת (ו')</option>
+            <option value="6" ${shDayKey === "6" ? "selected" : ""}>יום שבת (ש')</option>
+          </select>`;
+        } else {
+          dayHtml = `<div class="days-grid" style="width:100%;">${DAY_HEB.map((dl, di) =>
+            `<button type="button" class="day-btn ${w.days.includes(di) ? "active" : ""}" data-rday="${di}" style="padding:4px 0;font-size:11px;">${dl}</button>`
+          ).join("")}</div>`;
+        }
+
+        let drawerHtml = "";
+        if (hasMultiFn && w._openCfg) {
+          if (tType === "electra_ac" || tType === "ir_ac") {
+            const p = w.params || {};
+            drawerHtml = `<div class="dev-win-drawer">
+              <div class="field-row-2">
+                <div class="field"><label>מצב</label>
+                  <select data-p-mode>
+                    <option value="HEAT" ${(p.mode || "HEAT") === "HEAT" ? "selected" : ""}>חימום</option>
+                    <option value="COOL" ${p.mode === "COOL" ? "selected" : ""}>קירור</option>
+                    <option value="FAN" ${p.mode === "FAN" ? "selected" : ""}>אוורור</option>
+                    <option value="DRY" ${p.mode === "DRY" ? "selected" : ""}>ייבוש</option>
+                    <option value="AUTO" ${p.mode === "AUTO" ? "selected" : ""}>אוטו</option>
+                  </select>
+                </div>
+                <div class="field"><label>טמפ'</label><input type="number" min="16" max="30" data-p-temp value="${p.temperature || 24}" /></div>
+              </div>
+              <div class="field"><label>עוצמת מאוורר</label>
+                <select data-p-fan>
+                  <option value="AUTO" ${(p.fan || "AUTO") === "AUTO" ? "selected" : ""}>אוטו</option>
+                  <option value="LOW" ${p.fan === "LOW" ? "selected" : ""}>נמוך</option>
+                  <option value="MED" ${p.fan === "MED" ? "selected" : ""}>בינוני</option>
+                  <option value="HIGH" ${p.fan === "HIGH" ? "selected" : ""}>גבוה</option>
+                </select>
+              </div>
+              ${tType === "electra_ac" ? `<label class="check-row"><input type="checkbox" data-p-shabat ${p.shabat === "on" ? "checked" : ""} /> הפעל מצב שבת במזגן</label>` : ""}
+            </div>`;
+          } else if (tType === "xiaomi_vacuum") {
+            const p = w.params || {};
+            const selRooms = new Set(p.rooms || []);
+            const hiddenSet = new Set(getConfig().hidden_rooms || []);
+            const roomChips = (appState?.xiaomi_rooms || []).filter((rm) => !hiddenSet.has(rm.name)).map((rm) =>
+              `<button type="button" class="ctrl-chip room-pill ${selRooms.has(rm.name) ? "active" : ""}" data-p-room="${escHtml(rm.name)}">${escHtml(rm.name)}</button>`
+            ).join("");
+            drawerHtml = `<div class="dev-win-drawer">
+              <div class="card-sub">חדרים (ריק = כל הבית):</div>
+              <div class="chip-group">${roomChips}</div>
+              <div class="field-row-2">
+                <div class="field"><label>שאיבה</label>
+                  <select data-p-suc>
+                    <option value="silent" ${p.suction === "silent" ? "selected" : ""}>שקט</option>
+                    <option value="basic" ${p.suction === "basic" ? "selected" : ""}>רגיל</option>
+                    <option value="strong" ${(p.suction || "strong") === "strong" ? "selected" : ""}>חזק</option>
+                    <option value="turbo" ${p.suction === "turbo" ? "selected" : ""}>טורבו</option>
+                  </select>
+                </div>
+                <div class="field"><label>מים</label>
+                  <select data-p-mop>
+                    <option value="low" ${p.mop_level === "low" ? "selected" : ""}>מעט</option>
+                    <option value="medium" ${(p.mop_level || "medium") === "medium" ? "selected" : ""}>רגיל</option>
+                    <option value="high" ${p.mop_level === "high" ? "selected" : ""}>הרבה</option>
+                  </select>
+                </div>
+              </div>
+            </div>`;
+          }
+        }
+
+        row.innerHTML = `
+          <div class="dev-win-top">
+            ${isSh ? dayHtml : `<span class="card-sub" style="font-weight:700;">חלון ${idx + 1}</span>`}
+            <div class="dev-win-btns">
+              ${hasMultiFn ? `<button type="button" class="dev-win-ico-btn cfg ${w._openCfg ? "active" : ""}" data-win-cfg title="ערוך פונקציות לחלון">⚙</button>` : ""}
+              <button type="button" class="dev-win-ico-btn add" data-win-add title="הוסף חלון מתחת">+</button>
+              <button type="button" class="dev-win-ico-btn del" data-win-del title="הסר חלון">−</button>
+            </div>
+          </div>
+          ${!isSh ? dayHtml : ""}
+          <div class="dev-win-times">
+            <label class="dev-win-time-field"><span>הדלקה (אופציונלי)</span><input type="time" data-win-start value="${escHtml(w.time_hhmm)}" /></label>
+            <label class="dev-win-time-field"><span>כיבוי (אופציונלי)</span><input type="time" data-win-end value="${escHtml(w.end_time_hhmm)}" /></label>
+          </div>
+          ${hasMultiFn ? `<div class="dev-win-summary-bar"><span data-win-sum>${escHtml(fmtParamsLine(tType, w.params))}</span></div>` : ""}
+          ${drawerHtml}
+        `;
+
+        if (isSh) {
+          row.querySelector("[data-sh-day]").onchange = (e) => {
+            w.days = e.target.value.split(",").map(Number);
+          };
+        } else {
+          row.querySelectorAll("[data-rday]").forEach((b) => {
+            b.onclick = () => {
+              const d = Number(b.dataset.rday);
+              if (w.days.includes(d)) w.days = w.days.filter((x) => x !== d);
+              else w.days = [...w.days, d].sort((a, c) => a - c);
+              b.classList.toggle("active");
+            };
+          });
+        }
+        row.querySelector("[data-win-start]").onchange = (e) => { w.time_hhmm = e.target.value; };
+        row.querySelector("[data-win-end]").onchange = (e) => { w.end_time_hhmm = e.target.value; };
+        const cfgBtn = row.querySelector("[data-win-cfg]");
+        if (cfgBtn) cfgBtn.onclick = () => { w._openCfg = !w._openCfg; renderDeviceWindowRows(); };
+        row.querySelector("[data-win-add]").onclick = () => {
+          editingDevWins.splice(idx + 1, 0, newDraftWindow(board, tType, w));
+          renderDeviceWindowRows();
+        };
+        row.querySelector("[data-win-del]").onclick = () => {
+          editingDevWins.splice(idx, 1);
+          renderDeviceWindowRows();
+        };
+
+        // Wire inline drawer fields
+        const sumEl = row.querySelector("[data-win-sum]");
+        const updSum = () => { if (sumEl) sumEl.textContent = fmtParamsLine(tType, w.params); };
+        const pMode = row.querySelector("[data-p-mode]");
+        if (pMode) pMode.onchange = (e) => { w.params.mode = e.target.value; updSum(); };
+        const pTemp = row.querySelector("[data-p-temp]");
+        if (pTemp) pTemp.onchange = (e) => { w.params.temperature = Math.max(16, Math.min(30, parseInt(e.target.value, 10) || 24)); updSum(); };
+        const pFan = row.querySelector("[data-p-fan]");
+        if (pFan) pFan.onchange = (e) => { w.params.fan = e.target.value; updSum(); };
+        const pShabat = row.querySelector("[data-p-shabat]");
+        if (pShabat) pShabat.onchange = (e) => { w.params.shabat = e.target.checked ? "on" : "off"; updSum(); };
+        const pSuc = row.querySelector("[data-p-suc]");
+        if (pSuc) pSuc.onchange = (e) => { w.params.suction = e.target.value; updSum(); };
+        const pMop = row.querySelector("[data-p-mop]");
+        if (pMop) pMop.onchange = (e) => { w.params.mop_level = e.target.value; updSum(); };
+        row.querySelectorAll("[data-p-room]").forEach((rb) => {
+          rb.onclick = () => {
+            const rn = rb.dataset.pRoom;
+            w.params.rooms = Array.isArray(w.params.rooms) ? w.params.rooms : [];
+            if (w.params.rooms.includes(rn)) w.params.rooms = w.params.rooms.filter((x) => x !== rn);
+            else w.params.rooms.push(rn);
+            rb.classList.toggle("active");
+            updSum();
+          };
+        });
+
+        host.appendChild(row);
+      });
     }
 
     function openScheduleCenter(pane = "spaneShabbat") {
       activeSchedPane = pane;
-      editingHomeSchedId = null;
+      editingDevCtx = null;
+      editingDevWins = [];
+      $("scDeviceEditorView").style.display = "none";
+      $("scOverviewView").style.display = "flex";
       document.querySelectorAll(".sched-tab").forEach((t) => t.classList.toggle("active", t.dataset.spane === pane));
       document.querySelectorAll(".sched-pane").forEach((p) => p.classList.toggle("active", p.id === pane));
-      const showForm = pane !== "spaneOther";
-      $("unifiedSchedFormBox").style.display = showForm ? "flex" : "none";
-      $("hsShabbatDaysWrap").style.display = pane === "spaneShabbat" ? "block" : "none";
-      $("hsRegularDaysWrap").style.display = pane === "spaneRegular" ? "block" : "none";
-      $("hsFormTitle").textContent = pane === "spaneShabbat" ? "הוספת חלון ללוח שבת" : "הוספת חלון / תזמון";
-      $("hsCancelEditBtn").style.display = "none";
-      populateHsDeviceSelect($("hsTargetType").value);
       renderScheduleCenter();
       $("scheduleCenterModal").classList.add("open");
     }
 
-    function fmtSchedSub(s) {
-      const daysTxt = s.recurring ? (s.days || []).map((d) => DAY_HEB[d]).join(",") : (s.date_iso || "חד־פעמי");
-      const winTxt = s.end_time_hhmm ? `${s.time_hhmm}–${s.end_time_hhmm}` : s.time_hhmm;
-      let extra = "";
-      if (s.target_type === "electra_ac" && s.params) {
-        extra = s.params.power === "off" ? " · כיבוי" : ` · ${s.params.mode || ""} ${s.params.temperature || ""}°${s.params.shabat === "on" ? " · שבת" : ""}`;
+    function renderGroupedDeviceSummaries(hostId, board, list) {
+      const host = $(hostId);
+      if (!list.length) {
+        host.innerHTML = `<div class="card-sub" style="text-align:center;">אין עדיין חלונות מוגדרים — בחר מכשיר למטה.</div>`;
+        return;
       }
-      return `${daysTxt} · ${winTxt}${extra}`;
+      const groups = new Map();
+      list.forEach((s) => {
+        const key = `${s.target_type}::${s.device_name}`;
+        if (!groups.has(key)) groups.set(key, { target_type: s.target_type, device_name: s.device_name, items: [] });
+        groups.get(key).items.push(s);
+      });
+      host.innerHTML = "";
+      groups.forEach((g) => {
+        const card = document.createElement("div");
+        card.className = "sc-dev-summary";
+        const ico = devIconFor(g.target_type, g.device_name);
+        card.innerHTML = `
+          <div class="sc-dev-summary-head">
+            <span>${ico} ${escHtml(g.device_name)}</span>
+            <span class="pill">${g.items.length} חלונות · ✎</span>
+          </div>
+          <div class="sc-dev-chips">
+            ${g.items.map((it) => `<span class="sc-win-chip">${escHtml(fmtWinChip(it))}</span>`).join("")}
+          </div>
+        `;
+        card.onclick = () => openDeviceWindowEditor(board, g.target_type, g.device_name, ico);
+        host.appendChild(card);
+      });
     }
 
-    function renderSchedRows(hostId, list) {
+    function renderDevicePicker(hostId, board) {
       const host = $(hostId);
-      if (!list.length) { host.innerHTML = `<div class="card-sub" style="text-align:center;">אין תזמונים מוגדרים כאן.</div>`; return; }
+      const devs = getSchedulableDevices();
+      if (!devs.length) {
+        host.innerHTML = `<div class="card-sub">אין מכשירים טעונים כרגע.</div>`;
+        return;
+      }
       host.innerHTML = "";
-      list.forEach((s) => {
-        const row = document.createElement("div"); row.className = "item-row";
-        row.innerHTML = `<div class="item-row-info"><strong>${escHtml(s.name)}</strong><div class="item-row-sub">${escHtml(fmtSchedSub(s))}</div></div><div class="mini-btns"><button type="button" class="mini-btn" data-tog>${s.enabled ? "פעיל" : "כבוי"}</button><button type="button" class="mini-btn" data-edit>✎</button><button type="button" class="mini-btn del" data-del>✕</button></div>`;
-        row.querySelector("[data-tog]").onclick = async () => {
-          const r = await apiFetch("/api/home/schedules", { method: "POST", body: JSON.stringify({ op: "toggle", id: s.id, enabled: !s.enabled }) });
-          if (r.state) renderState(r.state); renderScheduleCenter();
-        };
-        row.querySelector("[data-edit]").onclick = () => {
-          editingHomeSchedId = s.id;
-          $("hsTargetType").value = s.target_type;
-          populateHsDeviceSelect(s.target_type, s.target_type === "scene" ? (s.params?.command || "") : s.device_name);
-          $("hsName").value = s.name;
-          $("hsStartTime").value = s.time_hhmm;
-          $("hsEndTime").value = s.end_time_hhmm || "";
-          if (s.params?.mode) $("hsAcMode").value = s.params.mode;
-          if (s.params?.temperature) $("hsAcTemp").value = String(s.params.temperature);
-          $("hsAcShabat").checked = s.params?.shabat === "on";
-          $("hsSkipShabbat").checked = s.skip_shabbat !== false;
-          if (s.board === "shabbat") {
-            hsShabbatDays = new Set(s.days || [5, 6]);
-            document.querySelectorAll("[data-sday]").forEach((b) => b.classList.toggle("active", hsShabbatDays.has(Number(b.dataset.sday))));
-          } else {
-            hsRegularDays = new Set(s.days || [0, 1, 2, 3, 4]);
-            document.querySelectorAll("#hsDaysGrid .day-btn").forEach((b) => b.classList.toggle("active", hsRegularDays.has(Number(b.dataset.d))));
-          }
-          $("hsFormTitle").textContent = "עריכת חלון";
-          $("hsCancelEditBtn").style.display = "block";
-        };
-        row.querySelector("[data-del]").onclick = async () => {
-          const r = await apiFetch("/api/home/schedules", { method: "POST", body: JSON.stringify({ op: "delete", id: s.id }) });
-          if (r.state) renderState(r.state); renderScheduleCenter();
-        };
-        host.appendChild(row);
+      devs.forEach((d) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "sc-pick-btn";
+        btn.innerHTML = `<span>${d.icon}</span><span>${escHtml(d.label)}</span>`;
+        btn.onclick = () => openDeviceWindowEditor(board, d.target_type, d.device_name, d.icon);
+        host.appendChild(btn);
       });
     }
 
@@ -2555,8 +3118,10 @@
       badge.className = "pill " + (shabbatOn ? "on" : "");
 
       const all = appState?.home_schedules || [];
-      renderSchedRows("shabbatList", all.filter((s) => s.board === "shabbat"));
-      renderSchedRows("regularSchedList", all.filter((s) => s.board !== "shabbat"));
+      renderGroupedDeviceSummaries("shabbatDevicesSummary", "shabbat", all.filter((s) => s.board === "shabbat"));
+      renderGroupedDeviceSummaries("regularDevicesSummary", "regular", all.filter((s) => s.board !== "shabbat"));
+      renderDevicePicker("shabbatDevicePicker", "shabbat");
+      renderDevicePicker("regularDevicePicker", "regular");
 
       const vList = appState?.vacuum_schedules || [];
       $("scCenterVacList").innerHTML = vList.length
@@ -3688,6 +4253,165 @@
       });
     }
 
+    function openIncomePlanModal(mode, item = null) {
+      activeIpState = { mode, item };
+      const tabsEl = $("finIpModeTabs");
+      const scopeWrap = $("finIpScopeWrap");
+      const noteWrap = $("finIpNoteWrap");
+      const enWrap = $("finIpEnabledWrap");
+      const delBtn = $("finIpDeleteBtn");
+      const titleEl = $("finIpTitle");
+      const metaEl = $("finIpMeta");
+
+      if (mode === "new") {
+        activeIpState.newKind = "variable";
+        tabsEl.style.display = "grid";
+        tabsEl.querySelectorAll(".fin-plan-tab").forEach((t) => t.classList.toggle("active", t.dataset.ipMode === "variable"));
+        titleEl.textContent = "📐 הוספת הכנסה צפויה";
+        metaEl.textContent = `חודש: ${finData?.monthLabel || finMonth}`;
+        $("finIpLabel").value = "";
+        $("finIpAmount").value = "";
+        $("finIpNote").value = "";
+        $("finIpEnabled").checked = true;
+        scopeWrap.style.display = "none";
+        noteWrap.style.display = "block";
+        enWrap.style.display = "none";
+        delBtn.style.display = "none";
+      } else if (mode === "edit_variable" && item) {
+        tabsEl.style.display = "none";
+        titleEl.textContent = "✎ עריכת הכנסה משתנה צפויה";
+        metaEl.textContent = `חודש: ${finData?.monthLabel || finMonth}`;
+        $("finIpLabel").value = item.label || "";
+        $("finIpAmount").value = item.amount ? String(item.amount) : "";
+        $("finIpNote").value = item.note || "";
+        scopeWrap.style.display = "none";
+        noteWrap.style.display = "block";
+        enWrap.style.display = "none";
+        delBtn.textContent = "מחק";
+        delBtn.style.display = "inline-flex";
+      } else if (mode === "edit_regular" && item) {
+        tabsEl.style.display = "none";
+        titleEl.textContent = `✎ ${item.label || "הכנסה קבועה"}`;
+        metaEl.textContent = item.isCustom
+          ? "הכנסה קבועה שהוספת ידנית"
+          : `ממוצע היסטורי (${item.monthsSeen || 0} חוד'): ${fmtIls(item.avgAmount)}${item.received ? ` · נכנס החודש: ${fmtIls(item.actualAmount)}` : " · טרם נכנס החודש"}`;
+        $("finIpLabel").value = item.label || "";
+        $("finIpAmount").value = item.expectedAmount ? String(item.expectedAmount) : "";
+        $("finIpScope").value = item.overrideScope === "permanent" ? "permanent" : "month";
+        $("finIpEnabled").checked = item.enabled !== false;
+        scopeWrap.style.display = "block";
+        noteWrap.style.display = "none";
+        enWrap.style.display = "flex";
+        if (item.isCustom) {
+          delBtn.textContent = "מחק קבועה";
+          delBtn.style.display = "inline-flex";
+        } else if (item.overrideScope) {
+          delBtn.textContent = "חזור לממוצע";
+          delBtn.style.display = "inline-flex";
+        } else {
+          delBtn.style.display = "none";
+        }
+      }
+      $("finIncomePlanModal").classList.add("open");
+    }
+
+    function renderFinanceMonthlyPlan(plan) {
+      const card = $("finPlanCard");
+      const sumEl = $("finPlanSummary");
+      const bodyEl = $("finPlanBody");
+      if (!plan) {
+        card.style.display = "none";
+        return;
+      }
+      card.style.display = "flex";
+      const net = Number(plan.plannedNetBalance || 0);
+      const netCls = net >= 0 ? "pos" : "neg";
+      const incNow = Number(finData?.totalIncome || 0);
+      const expNow = Number(finData?.totalExpenses || 0);
+
+      sumEl.innerHTML = `
+        <div class="fin-plan-cell">
+          <div class="fin-plan-lbl">הכנסות צפויות</div>
+          <div class="fin-plan-val" style="color:var(--emerald);">${fmtIls(plan.expectedTotalIncome)}</div>
+          <div class="fin-plan-sub">נכנס ${fmtIls(incNow)}${plan.remainingExpectedIncome > 0 ? `<br>צפוי עוד ${fmtIls(plan.remainingExpectedIncome)}` : ""}</div>
+        </div>
+        <div class="fin-plan-cell">
+          <div class="fin-plan-lbl">הוצאות צפויות</div>
+          <div class="fin-plan-val">${fmtIls(plan.expectedTotalExpenses)}</div>
+          <div class="fin-plan-sub">הוצא ${fmtIls(expNow)}${plan.remainingExpectedExpenses > 0 ? `<br>נותר ${fmtIls(plan.remainingExpectedExpenses)}` : ""}</div>
+        </div>
+        <div class="fin-plan-cell ${netCls}">
+          <div class="fin-plan-lbl">${plan.isPlanningActive ? "מאזן מתוכנן" : "מאזן סופי"}</div>
+          <div class="fin-plan-val" style="color:${net >= 0 ? "var(--emerald)" : "var(--red)"};">${fmtIls(net, true)}</div>
+          <div class="fin-plan-sub">${plan.isPlanningActive ? "צפי סוף חודש" : "חודש סגור"}</div>
+        </div>
+      `;
+
+      const regList = plan.regularItems || [];
+      const varList = plan.variableItems || [];
+      const parts = [];
+      if (regList.length) {
+        parts.push(`<div class="fin-plan-sec-lbl">הכנסות קבועות (לחיצה לעריכת סכום צפוי):</div>`);
+        regList.forEach((it, idx) => {
+          let pillHtml = "";
+          if (!it.enabled) pillHtml = `<span class="pill">מוחרג</span>`;
+          else if (it.received) pillHtml = `<span class="pill on fin-num">✓ נכנס ${fmtIls(it.actualAmount)}</span>`;
+          else pillHtml = `<span class="pill info fin-num">צפוי ${fmtIls(it.expectedAmount)}</span>`;
+          const subTxt = it.isCustom
+            ? "מותאם אישית"
+            : `ממוצע: ${fmtIls(it.avgAmount)}${it.overrideScope === "month" ? " · עודכן החודש" : it.overrideScope === "permanent" ? " · קבוע ידני" : ""}`;
+          parts.push(`<div class="fin-plan-row ${it.enabled ? "" : "disabled"}" data-plan-reg="${idx}">
+            <div style="min-width:0;flex:1;">
+              <div class="fin-plan-row-title">${escHtml(it.label)}</div>
+              <div class="fin-plan-row-sub">${subTxt}</div>
+            </div>
+            <div class="fin-plan-row-end">${pillHtml}</div>
+          </div>`);
+        });
+      }
+      if (varList.length) {
+        parts.push(`<div class="fin-plan-sec-lbl">הכנסות משתנות / חד־פעמיות צפויות החודש:</div>`);
+        varList.forEach((v, idx) => {
+          parts.push(`<div class="fin-plan-row" data-plan-var="${idx}">
+            <div style="min-width:0;flex:1;">
+              <div class="fin-plan-row-title">${escHtml(v.label)}</div>
+              <div class="fin-plan-row-sub">${v.note ? escHtml(v.note) : "הכנסה משתנה צפויה"}</div>
+            </div>
+            <div class="fin-plan-row-end">
+              <span class="pill info fin-num">+${fmtIls(v.amount)}</span>
+              <button type="button" class="mini-btn del" data-plan-var-del="${escHtml(v.id)}" title="מחק">✕</button>
+            </div>
+          </div>`);
+        });
+      }
+      if (!regList.length && !varList.length) {
+        parts.push(`<div class="fin-empty" style="padding:8px;">טרם זוהו הכנסות קבועות — אפשר להוסיף דרך "+ הכנסה צפויה".</div>`);
+      }
+      bodyEl.innerHTML = parts.join("");
+      bodyEl.querySelectorAll("[data-plan-reg]").forEach((row) => {
+        row.onclick = () => {
+          const it = regList[Number(row.dataset.planReg)];
+          if (it) openIncomePlanModal("edit_regular", it);
+        };
+      });
+      bodyEl.querySelectorAll("[data-plan-var]").forEach((row) => {
+        row.onclick = (e) => {
+          if (e.target.closest("[data-plan-var-del]")) return;
+          const v = varList[Number(row.dataset.planVar)];
+          if (v) openIncomePlanModal("edit_variable", v);
+        };
+      });
+      bodyEl.querySelectorAll("[data-plan-var-del]").forEach((btn) => {
+        btn.onclick = (e) => {
+          e.stopPropagation();
+          runFinanceAction("delete_expected_variable_income", {
+            month: finMonth || getCurrentIlMonth(),
+            id: btn.dataset.planVarDel,
+          }, "ההכנסה הצפויה נמחקה");
+        };
+      });
+    }
+
     function renderFinanceCategories(categories) {
       const list = categories || [];
       $("finCatsCountPill").textContent = list.length;
@@ -3701,14 +4425,22 @@
       const maxAmt = Math.max(1, ...list.map((c) => Number(c.amount || 0)));
       host.innerHTML = list.map((c) => {
         const isOpen = expandedCats.has(c.name);
-        const totalPct = Math.max(3, Math.round((c.amount / maxAmt) * 100));
-        const fixW = c.amount > 0 ? Math.round((c.fixedAmount / c.amount) * totalPct) : 0;
+        const noSpend = Boolean(c.noSpendYet) || Number(c.amount || 0) <= 0;
+        const totalPct = noSpend ? 0 : Math.max(3, Math.round((c.amount / maxAmt) * 100));
+        const fixW = (!noSpend && c.amount > 0) ? Math.round((c.fixedAmount / c.amount) * totalPct) : 0;
         const varW = Math.max(0, totalPct - fixW);
         const avgVal = c.avgBaseline ?? c.avg3m ?? 0;
         const hasTarget = Number(c.targetAmount || 0) > 0;
         let deltaPill = "";
         let metaRight = "";
-        if (hasTarget) {
+        if (noSpend) {
+          deltaPill = `<span class="fin-mini-pill">טרם הוצא</span>`;
+          if (hasTarget) {
+            metaRight = `🎯 ${fmtIls(c.targetAmount)}${avgVal > 0 ? ` · ממוצע ${bm}ח': ${fmtIls(avgVal)}` : ""}`;
+          } else {
+            metaRight = avgVal > 0 ? `ממוצע ${bm} חוד': ${fmtIls(avgVal)}` : "ללא היסטוריה";
+          }
+        } else if (hasTarget) {
           const tSign = c.targetDeltaPct > 0 ? "+" : "";
           const tTip = `הוצאת ${fmtIls(c.amount)} מול יעד ${c.targetScope === "month" ? "חודשי" : "קבוע"} (${fmtIls(c.targetAmount)})`;
           deltaPill = `<span class="fin-delta-pill fin-num" style="${deltaTrafficStyle(c.targetDeltaPct)}" title="${escHtml(tTip)}">${tSign}${Math.round(c.targetDeltaPct)}% מהיעד</span>`;
@@ -3723,29 +4455,33 @@
         } else {
           metaRight = "ללא היסטוריה";
         }
-        const barHtml = c.isFee
-          ? `<div class="fin-mini-seg-fee" style="width:${totalPct}%;"></div>`
-          : `<div class="fin-mini-seg-a" style="width:${fixW}%;"></div><div class="fin-mini-seg-b" style="width:${varW}%;"></div>`;
+        const barHtml = noSpend
+          ? ""
+          : (c.isFee
+            ? `<div class="fin-mini-seg-fee" style="width:${totalPct}%;"></div>`
+            : `<div class="fin-mini-seg-a" style="width:${fixW}%;"></div><div class="fin-mini-seg-b" style="width:${varW}%;"></div>`);
         let childrenHtml = "";
         if (isOpen) {
           const kids = allTxs
             .filter((t) => !t.isIncome && !t.isExcluded && t.amount > 0 && t.category === c.name)
             .sort((a, b) => (b.date || "").localeCompare(a.date || "") || Number(b.amount || 0) - Number(a.amount || 0));
-          childrenHtml = `<div class="fin-cat-children">` + kids.map((t) => `
-            <div class="fin-cat-child-row">
-              <div style="min-width:0;flex:1;">
-                <div style="font-weight:700;word-break:break-word;">${escHtml(t.businessName)}</div>
-                <div style="font-size:10.5px;color:var(--muted);">${escHtml(fmtShortDate(t.date))} · ${escHtml(t.sourceLabel)}${t.isFixed ? " · קבוע" : ""}${t.comment ? " · " + escHtml(t.comment) : ""}</div>
+          childrenHtml = kids.length
+            ? `<div class="fin-cat-children">` + kids.map((t) => `
+              <div class="fin-cat-child-row">
+                <div style="min-width:0;flex:1;">
+                  <div style="font-weight:700;word-break:break-word;">${escHtml(t.businessName)}</div>
+                  <div style="font-size:10.5px;color:var(--muted);">${escHtml(fmtShortDate(t.date))} · ${escHtml(t.sourceLabel)}${t.isFixed ? " · קבוע" : ""}${t.comment ? " · " + escHtml(t.comment) : ""}</div>
+                </div>
+                <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+                  <button type="button" class="fin-recat-btn" data-recat-txid="${escHtml(t.id)}" title="שנה קטגוריה">🏷</button>
+                  <span class="fin-num" style="font-weight:800;white-space:nowrap;">${fmtIls(t.amount)}</span>
+                </div>
               </div>
-              <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
-                <button type="button" class="fin-recat-btn" data-recat-txid="${escHtml(t.id)}" title="שנה קטגוריה">🏷</button>
-                <span class="fin-num" style="font-weight:800;white-space:nowrap;">${fmtIls(t.amount)}</span>
-              </div>
-            </div>
-          `).join("") + `</div>`;
+            `).join("") + `</div>`
+            : `<div class="fin-cat-children"><div class="fin-empty" style="padding:8px;">טרם נרשמו הוצאות בקטגוריה זו החודש.</div></div>`;
         }
         return `<div class="fin-cat-acc">
-          <div class="fin-cat-row ${isOpen ? "expanded" : ""} ${c.isFee ? "fee-cat" : ""}" data-cat-name="${escHtml(c.name)}">
+          <div class="fin-cat-row ${isOpen ? "expanded" : ""} ${c.isFee ? "fee-cat" : ""} ${noSpend ? "no-spend" : ""}" data-cat-name="${escHtml(c.name)}">
             <div class="fin-cat-top">
               <div class="fin-cat-name">
                 <span class="fin-cat-chev">${isOpen ? "▴" : "▾"}</span>
@@ -3763,7 +4499,7 @@
               ${barHtml}
             </div>
             <div class="fin-cat-meta">
-              <span>${c.sharePct}% מההוצאות${c.fixedAmount > 0 ? ` · קבוע ${fmtIls(c.fixedAmount)}` : ""}</span>
+              <span>${noSpend ? "0% מההוצאות" : `${c.sharePct}% מההוצאות${c.fixedAmount > 0 ? ` · קבוע ${fmtIls(c.fixedAmount)}` : ""}`}</span>
               <span>${metaRight}</span>
             </div>
           </div>
@@ -3884,6 +4620,7 @@
       $("finMonthSub").textContent = fromCache ? `${baseSub} · מרענן ברקע...` : baseSub;
       $("finBody").style.display = "flex";
       renderFinanceKpis(data);
+      renderFinanceMonthlyPlan(data.monthlyPlan);
       renderFinancePrompts(data);
       renderFinanceReimbursements(data.reimbursementTracker);
       renderFinanceInsights(data.insights || []);
@@ -4393,47 +5130,68 @@
       renderScheduleCenter();
       showToast(r.message, "ok", 2200);
     };
-    $("hsTargetType").onchange = () => populateHsDeviceSelect($("hsTargetType").value);
-    document.querySelectorAll("[data-sday]").forEach((b) => {
-      b.onclick = () => { const d = Number(b.dataset.sday); if (hsShabbatDays.has(d)) hsShabbatDays.delete(d); else hsShabbatDays.add(d); b.classList.toggle("active"); };
-    });
-    document.querySelectorAll("#hsDaysGrid .day-btn").forEach((b) => {
-      b.onclick = () => { const d = Number(b.dataset.d); if (hsRegularDays.has(d)) hsRegularDays.delete(d); else hsRegularDays.add(d); b.classList.toggle("active"); };
-    });
-    $("hsCancelEditBtn").onclick = () => {
-      editingHomeSchedId = null; $("hsName").value = ""; $("hsCancelEditBtn").style.display = "none";
-      $("hsFormTitle").textContent = activeSchedPane === "spaneShabbat" ? "הוספת חלון ללוח שבת" : "הוספת חלון / תזמון";
+    // Per-Device Multi-Window Schedule Editor Events (v1.6.8)
+    $("scEditorBackBtn").onclick = closeDeviceWindowEditor;
+    $("scAddWinRowBtn").onclick = () => {
+      if (!editingDevCtx) return;
+      const last = editingDevWins.length ? editingDevWins[editingDevWins.length - 1] : null;
+      editingDevWins.push(newDraftWindow(editingDevCtx.board, editingDevCtx.target_type, last));
+      renderDeviceWindowRows();
     };
-    $("hsSaveBtn").onclick = async () => {
-      const isShabbat = activeSchedPane === "spaneShabbat";
-      const tType = $("hsTargetType").value;
-      const devVal = $("hsDeviceSelect").value;
-      if (!devVal) { showToast("בחר מכשיר קודם", "err"); return; }
-      const params = tType === "electra_ac"
-        ? { power: "on", mode: $("hsAcMode").value, temperature: Number($("hsAcTemp").value) || 24, shabat: $("hsAcShabat").checked ? "on" : "off" }
-        : tType === "tuya_switch" ? { state: "on" }
-        : tType === "ir_ac" ? { power: "on", mode: $("hsAcMode").value, temperature: Number($("hsAcTemp").value) || 24 }
-        : { command: devVal };
-      const body = {
-        op: editingHomeSchedId ? "edit" : "add",
-        id: editingHomeSchedId || "",
-        board: isShabbat ? "shabbat" : "regular",
-        target_type: tType,
-        device_name: tType === "scene" ? "קיצור" : devVal,
-        name: $("hsName").value.trim() || (tType === "scene" ? "קיצור" : devVal),
+    $("scSaveDeviceWinsBtn").onclick = async () => {
+      if (!editingDevCtx) return;
+      const validWins = editingDevWins.filter((w) => (w.time_hhmm || "").trim() || (w.end_time_hhmm || "").trim());
+      if (editingDevWins.length > 0 && validWins.length !== editingDevWins.length) {
+        showToast("יש שורה בלי שעת הדלקה או כיבוי — מלא לפחות אחת או מחק עם −", "err", 3400);
+        return;
+      }
+      if (validWins.some((w) => !w.days || !w.days.length)) {
+        showToast("בחר לפחות יום אחד בכל חלון", "err", 3000);
+        return;
+      }
+      const cleanPayload = validWins.map((w) => ({
+        id: w.id || "",
+        enabled: w.enabled !== false,
         recurring: true,
-        days: Array.from(isShabbat ? hsShabbatDays : hsRegularDays),
-        time_hhmm: $("hsStartTime").value,
-        end_time_hhmm: $("hsEndTime").value,
-        skip_shabbat: isShabbat ? false : $("hsSkipShabbat").checked,
-        params,
-      };
+        days: w.days,
+        time_hhmm: (w.time_hhmm || "").trim(),
+        end_time_hhmm: (w.end_time_hhmm || "").trim(),
+        skip_shabbat: editingDevCtx.board === "shabbat" ? false : Boolean(w.skip_shabbat),
+        params: w.params || {},
+      }));
       try {
-        const r = await apiFetch("/api/home/schedules", { method: "POST", body: JSON.stringify(body) });
+        showToast("שומר חלונות...", "sending", 0);
+        const r = await apiFetch("/api/home/schedules", {
+          method: "POST",
+          body: JSON.stringify({
+            op: "save_device_windows",
+            board: editingDevCtx.board,
+            target_type: editingDevCtx.target_type,
+            device_name: editingDevCtx.device_name,
+            windows: cleanPayload,
+          }),
+        });
         if (r.state) renderState(r.state);
-        editingHomeSchedId = null; $("hsName").value = ""; $("hsCancelEditBtn").style.display = "none";
-        renderScheduleCenter();
-        showToast(r.message, "ok", 2200);
+        showToast(r.message || "נשמר", "ok", 2200);
+        closeDeviceWindowEditor();
+      } catch (e) { showToast(e.message, "err", 3400); }
+    };
+    $("scClearDeviceWinsBtn").onclick = async () => {
+      if (!editingDevCtx) return;
+      try {
+        const r = await apiFetch("/api/home/schedules", {
+          method: "POST",
+          body: JSON.stringify({
+            op: "save_device_windows",
+            board: editingDevCtx.board,
+            target_type: editingDevCtx.target_type,
+            device_name: editingDevCtx.device_name,
+            windows: [],
+          }),
+        });
+        if (r.state) renderState(r.state);
+        showToast(r.message || "החלונות נוקו", "ok", 2200);
+        closeDeviceWindowEditor();
       } catch (e) { showToast(e.message, "err", 3400); }
     };
 
@@ -4639,6 +5397,66 @@
       await runFinanceAction("delete_budget", {
         category: cname, scope, month: finMonth || getCurrentIlMonth(),
       }, `היעד הוסר מ־${cname}`);
+    };
+
+    // Monthly Income Plan modal events (v1.6.7)
+    $("finPlanAddBtn").onclick = () => openIncomePlanModal("new", null);
+    $("finIpCloseBtn").onclick = () => { $("finIncomePlanModal").classList.remove("open"); activeIpState = null; };
+    document.querySelectorAll("#finIpModeTabs .fin-plan-tab").forEach((t) => {
+      t.onclick = () => {
+        if (!activeIpState) return;
+        const m = t.dataset.ipMode;
+        activeIpState.newKind = m;
+        document.querySelectorAll("#finIpModeTabs .fin-plan-tab").forEach((b) => b.classList.toggle("active", b === t));
+        $("finIpNoteWrap").style.display = m === "variable" ? "block" : "none";
+      };
+    });
+    $("finIpSaveBtn").onclick = async () => {
+      if (!activeIpState) return;
+      const label = $("finIpLabel").value.trim();
+      const amt = Number($("finIpAmount").value || 0);
+      const { mode, item, newKind } = activeIpState;
+      const ym = finMonth || getCurrentIlMonth();
+      if (!label) { showToast("נא להזין שם הכנסה", "err"); return; }
+      if (!(amt > 0) && mode !== "edit_regular") { showToast("נא להזין סכום גדול מ־0", "err"); return; }
+      $("finIncomePlanModal").classList.remove("open");
+      activeIpState = null;
+      if (mode === "new" && newKind === "custom_regular") {
+        await runFinanceAction("set_regular_income", { isCustom: true, label, amount: amt, enabled: true }, "הכנסה קבועה נוספה");
+      } else if (mode === "new" || mode === "edit_variable") {
+        await runFinanceAction("add_expected_variable_income", {
+          id: item?.id || "", month: ym, label, amount: amt, note: $("finIpNote").value.trim(),
+        }, mode === "new" ? "הכנסה צפויה נוספה" : "ההכנסה עודכנה");
+      } else if (mode === "edit_regular" && item) {
+        const enabled = $("finIpEnabled").checked;
+        if (item.isCustom) {
+          const scope = $("finIpScope").value;
+          if (scope === "month") {
+            await runFinanceAction("set_regular_income", { key: item.key, label, amount: amt, enabled, scope: "month", month: ym }, "הסכום עודכן לחודש זה");
+          } else {
+            await runFinanceAction("set_regular_income", { isCustom: true, id: item.key, label, amount: amt, enabled }, "ההכנסה הקבועה עודכנה");
+          }
+        } else {
+          await runFinanceAction("set_regular_income", {
+            key: item.key, label, amount: amt, enabled, scope: $("finIpScope").value, month: ym,
+          }, "הסכום הצפוי עודכן");
+        }
+      }
+    };
+    $("finIpDeleteBtn").onclick = async () => {
+      if (!activeIpState || !activeIpState.item) return;
+      const { mode, item } = activeIpState;
+      const ym = finMonth || getCurrentIlMonth();
+      $("finIncomePlanModal").classList.remove("open");
+      activeIpState = null;
+      if (mode === "edit_variable") {
+        await runFinanceAction("delete_expected_variable_income", { month: ym, id: item.id }, "ההכנסה הצפויה נמחקה");
+      } else if (mode === "edit_regular") {
+        await runFinanceAction("delete_regular_income", {
+          isCustom: Boolean(item.isCustom), key: item.key,
+          scope: item.overrideScope || "month", month: ym,
+        }, item.isCustom ? "ההכנסה הקבועה נמחקה" : "הסכום חזר לממוצע");
+      }
     };
     $("finRecatSaveBtn").onclick = async () => {
       if (!recatTarget) return;
